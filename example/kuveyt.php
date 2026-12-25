@@ -17,6 +17,7 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
+use OmniPayment\Models\Request\PartialRefundRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
@@ -122,4 +123,19 @@ echo $cancel->status->value . PHP_EOL;
 // $refund = $client->refund(new RefundRequest(
 //     referenceTransactionId: $orderId,
 //     orderId: $orderId,
+// ));
+
+// Kısmi iade ayrı bir satışta denenir.
+// $partial = $client->partialRefund(new PartialRefundRequest(
+//     referenceTransactionId: $orderId,
+//     amount: 5000,
+//     orderId: $orderId,
+// ));
+
+// Non-secure satış allow_non_secure ister.
+// $nonSecure = PaymentClient::kuveyt($config + ['allow_non_secure' => true]);
+// $sale = $nonSecure->pay(new PaymentRequest(
+//     amount: $amount,
+//     card: $card,
+//     order: new Order('SIP-10046'),
 // ));

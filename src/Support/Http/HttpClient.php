@@ -28,14 +28,26 @@ final class HttpClient
      */
     public function post(string $url, string $body, array $headers = []): string
     {
+        return $this->request('POST', $url, $body, $headers);
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    public function request(string $method, string $url, string $body = '', array $headers = []): string
+    {
         try {
-            $response = $this->guzzle->request('POST', $url, [
+            $options = [
                 'headers' => $headers + [
                     'User-Agent' => 'omnipayment-php/0.1.0',
                     'Accept' => '*/*',
                 ],
-                'body' => $body,
-            ]);
+            ];
+            if ($body !== '' || !in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
+                $options['body'] = $body;
+            }
+
+            $response = $this->guzzle->request($method, $url, $options);
         } catch (GuzzleException $e) {
             throw new GatewayException('HTTP request failed: ' . $e->getMessage(), previous: $e);
         }

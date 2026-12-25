@@ -20,6 +20,7 @@ use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
 use OmniPayment\Models\Request\PartialRefundRequest;
 use OmniPayment\Models\Request\PaymentFormRequest;
+use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
 use OmniPayment\Models\Request\QueryRequest;
@@ -135,6 +136,12 @@ echo $cancel->status->value . PHP_EOL;
 //     referenceTransactionId: $orderId,
 //     amount: 5000,
 //     orderId: $orderId,
+// ));
+
+// Satış: pay() ortak ödeme formunu raw içinde döner. Ayrı bir sipariş no kullanın.
+// $pending = $client->pay(new PaymentRequest(
+//     amount: $amount,
+//     order: new Order('SIP-10046'),
 // ));
 // $refund = $client->refund(new RefundRequest(
 //     referenceTransactionId: $orderId,

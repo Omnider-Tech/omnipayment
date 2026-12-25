@@ -26,6 +26,7 @@ final class PaymentFormRequest
         public readonly ?array $billingAddress = null,
         public readonly ?array $shippingAddress = null,
         public readonly ?array $basketItems = null,
+        public readonly ?string $cardUserKey = null,
     ) {
     }
 }

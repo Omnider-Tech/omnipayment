@@ -24,7 +24,7 @@ Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 - Garanti 3D Ortak Ödeme form, `orderinq` sorgu, `void` iptal, `refund` iade, `preauth` ve `postauth`
 - Kuveyt Türk 3D Model form, SOAP sorgu, iptal ve iade
 - Vakıf Katılım ortak ödeme form, sipariş sorgu, iptal, iade ve capture
-- iyzico Checkout Form, sipariş sorgu, iptal, iade, ön provizyon ve capture
+- iyzico Checkout Form, Non3D, 3D, taksit, BIN, kart saklama, Pay with iyzico, Link, pazaryeri, raporlama, abonelik, PayPos ve health check
 - Mock HTTP testleri; gerçek merchant şifresi, PAN ve CVV repoya girmez
 
 ## Gereksinimler
@@ -43,132 +43,132 @@ Paket Packagist’te yayınlanana kadar yerel path ile kurulabilir.
 
 ## Desteklenen bankalar ve metotlar
 
-Yeni banka eklendiğinde bu tabloya bir sütun eklenir. `Evet` ilgili bankanın o metodu desteklediğini gösterir.
+Yeni banka eklendiğinde bu tabloya bir sütun eklenir. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili bankanın o işlemi desteklediğini gösterir.
 
-| Metot | Vakıfbank | Setcard | Multinet | Akbank | Garanti | Kuveyt | Vakıf Katılım | NestPay bankaları | PayFor bankaları |
+| İşlem | Vakıfbank | Setcard | Multinet | Akbank | Garanti | Kuveyt | Vakıf Katılım | NestPay bankaları | PayFor bankaları |
 |-------|-----------|---------|----------|--------|---------|--------|---------------|-------------------|------------------|
-| `pay` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `createThreeDForm` | Evet | — | — | — | — | Evet | — | — | — |
-| `verify` | Evet | — | — | — | — | Evet | — | — | — |
-| `createPaymentForm` | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
-| `verifyPaymentForm` | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
-| `preAuth` | Evet | — | — | — | Evet | — | — | Evet | Evet |
-| `capture` | Evet | — | — | — | Evet | — | Evet | Evet | Evet |
-| `cancel` | Evet | — | — | Evet | Evet | Evet | Evet | Evet | Evet |
-| `refund` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `partialRefund` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `reversal` | Evet | Evet | Evet | — | — | — | — | — | — |
-| `query` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `queryDetailed` | — | Evet | — | — | — | — | — | — | — |
-| `queryInstallments` | Evet | — | — | — | — | — | — | — | — |
-| `vftPay` | Evet | — | — | — | — | — | — | — | — |
-| `createCustomer` | Evet | — | — | — | — | — | — | — | — |
-| `updateCustomer` | Evet | — | — | — | — | — | — | — | — |
-| `tokenize` | Evet | — | — | — | — | — | — | — | — |
-| `updateCard` | Evet | — | — | — | — | — | — | — | — |
-| `listCards` | Evet | — | — | — | — | — | — | — | — |
-| `deleteCard` | Evet | — | — | — | — | — | — | — | — |
-| `verifyCard` | Evet | — | — | — | — | — | — | — | — |
-| `queryCampaigns` | Evet | — | — | — | — | — | — | — | — |
-| `queryPoints` | Evet | — | — | — | — | — | — | — | — |
-| `payWithPoints` | Evet | — | — | — | — | — | — | — | — |
-| `agricultureSale` | Evet | — | — | — | — | — | — | — | — |
-| `agricultureFlexSale` | Evet | — | — | — | — | — | — | — | — |
-| `agricultureLimit` | Evet | — | — | — | — | — | — | — | — |
-| `agriculturePlan` | Evet | — | — | — | — | — | — | — | — |
-| `agricultureFlexRefund` | Evet | — | — | — | — | — | — | — | — |
-| `createRecurring` | Evet | — | — | — | — | — | — | — | — |
-| `queryRecurring` | Evet | — | — | — | — | — | — | — | — |
-| `updateRecurring` | Evet | — | — | — | — | — | — | — | — |
-| `settlement` | Evet | — | — | — | — | — | — | — | — |
-| `settlementDetail` | Evet | — | — | — | — | — | — | — | — |
-| `openBatch` | Evet | — | — | — | — | — | — | — | — |
+| Satış (`pay`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| 3D Secure formu oluşturma (`createThreeDForm`) | Evet | — | — | — | — | Evet | — | — | — |
+| 3D Secure dönüş doğrulama (`verify`) | Evet | — | — | — | — | Evet | — | — | — |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
+| Ön provizyon (`preAuth`) | Evet | — | — | — | Evet | — | — | Evet | Evet |
+| Provizyon kapama (`capture`) | Evet | — | — | — | Evet | — | Evet | Evet | Evet |
+| İptal (`cancel`) | Evet | — | — | Evet | Evet | Evet | Evet | Evet | Evet |
+| İade (`refund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Teknik iptal (`reversal`) | Evet | Evet | Evet | — | — | — | — | — | — |
+| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Detaylı işlem sorgulama (`queryDetailed`) | — | Evet | — | — | — | — | — | — | — |
+| Taksit sorgulama (`queryInstallments`) | Evet | — | — | — | — | — | — | — | — |
+| Vade farklı taksitli satış (`vftPay`) | Evet | — | — | — | — | — | — | — | — |
+| Müşteri oluşturma (`createCustomer`) | Evet | — | — | — | — | — | — | — | — |
+| Müşteri güncelleme (`updateCustomer`) | Evet | — | — | — | — | — | — | — | — |
+| Kart kaydetme (`tokenize`) | Evet | — | — | — | — | — | — | — | — |
+| Kayıtlı kart güncelleme (`updateCard`) | Evet | — | — | — | — | — | — | — | — |
+| Kayıtlı kartları listeleme (`listCards`) | Evet | — | — | — | — | — | — | — | — |
+| Kayıtlı kart silme (`deleteCard`) | Evet | — | — | — | — | — | — | — | — |
+| Kart doğrulama (`verifyCard`) | Evet | — | — | — | — | — | — | — | — |
+| Kampanya sorgulama (`queryCampaigns`) | Evet | — | — | — | — | — | — | — | — |
+| Puan sorgulama (`queryPoints`) | Evet | — | — | — | — | — | — | — | — |
+| Puan ile satış (`payWithPoints`) | Evet | — | — | — | — | — | — | — | — |
+| Tarım kart satışı (`agricultureSale`) | Evet | — | — | — | — | — | — | — | — |
+| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | Evet | — | — | — | — | — | — | — | — |
+| Tarım kart limit sorgulama (`agricultureLimit`) | Evet | — | — | — | — | — | — | — | — |
+| Tarım kart vade planı sorgulama (`agriculturePlan`) | Evet | — | — | — | — | — | — | — | — |
+| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | Evet | — | — | — | — | — | — | — | — |
+| Tekrarlayan ödeme oluşturma (`createRecurring`) | Evet | — | — | — | — | — | — | — | — |
+| Tekrarlayan ödeme sorgulama (`queryRecurring`) | Evet | — | — | — | — | — | — | — | — |
+| Tekrarlayan ödeme güncelleme (`updateRecurring`) | Evet | — | — | — | — | — | — | — | — |
+| Mutabakat özeti (`settlement`) | Evet | — | — | — | — | — | — | — | — |
+| Mutabakat detayı (`settlementDetail`) | Evet | — | — | — | — | — | — | — | — |
+| Açık gün sonu sorgulama (`openBatch`) | Evet | — | — | — | — | — | — | — | — |
 
 ### NestPay bankaları
 
-Bu bankalar ortak `NestPayGateway` sınıfını kullanır. `Evet` ilgili bankanın o metodu desteklediğini gösterir. `finansbank_nestpay`, QNB ile aynı gateway’dir.
+Bu bankalar ortak `NestPayGateway` sınıfını kullanır. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili bankanın o işlemi desteklediğini gösterir. `finansbank_nestpay`, QNB ile aynı gateway’dir.
 
-| Metot | Akbank NestPay | İş Bankası | Halkbank | Ziraat | TEB | QNB | ING | Şekerbank | Anadolubank |
+| İşlem | Akbank NestPay | İş Bankası | Halkbank | Ziraat | TEB | QNB | ING | Şekerbank | Anadolubank |
 |-------|----------------|------------|----------|--------|-----|-----|-----|-----------|-------------|
-| `pay` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `createThreeDForm` | — | — | — | — | — | — | — | — | — |
-| `verify` | — | — | — | — | — | — | — | — | — |
-| `createPaymentForm` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `verifyPaymentForm` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `preAuth` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `capture` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `cancel` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `refund` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `partialRefund` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `reversal` | — | — | — | — | — | — | — | — | — |
-| `query` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| `queryDetailed` | — | — | — | — | — | — | — | — | — |
-| `queryInstallments` | — | — | — | — | — | — | — | — | — |
-| `vftPay` | — | — | — | — | — | — | — | — | — |
-| `createCustomer` | — | — | — | — | — | — | — | — | — |
-| `updateCustomer` | — | — | — | — | — | — | — | — | — |
-| `tokenize` | — | — | — | — | — | — | — | — | — |
-| `updateCard` | — | — | — | — | — | — | — | — | — |
-| `listCards` | — | — | — | — | — | — | — | — | — |
-| `deleteCard` | — | — | — | — | — | — | — | — | — |
-| `verifyCard` | — | — | — | — | — | — | — | — | — |
-| `queryCampaigns` | — | — | — | — | — | — | — | — | — |
-| `queryPoints` | — | — | — | — | — | — | — | — | — |
-| `payWithPoints` | — | — | — | — | — | — | — | — | — |
-| `agricultureSale` | — | — | — | — | — | — | — | — | — |
-| `agricultureFlexSale` | — | — | — | — | — | — | — | — | — |
-| `agricultureLimit` | — | — | — | — | — | — | — | — | — |
-| `agriculturePlan` | — | — | — | — | — | — | — | — | — |
-| `agricultureFlexRefund` | — | — | — | — | — | — | — | — | — |
-| `createRecurring` | — | — | — | — | — | — | — | — | — |
-| `queryRecurring` | — | — | — | — | — | — | — | — | — |
-| `updateRecurring` | — | — | — | — | — | — | — | — | — |
-| `settlement` | — | — | — | — | — | — | — | — | — |
-| `settlementDetail` | — | — | — | — | — | — | — | — | — |
-| `openBatch` | — | — | — | — | — | — | — | — | — |
+| Satış (`pay`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| 3D Secure formu oluşturma (`createThreeDForm`) | — | — | — | — | — | — | — | — | — |
+| 3D Secure dönüş doğrulama (`verify`) | — | — | — | — | — | — | — | — | — |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Ön provizyon (`preAuth`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Provizyon kapama (`capture`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| İptal (`cancel`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| İade (`refund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Teknik iptal (`reversal`) | — | — | — | — | — | — | — | — | — |
+| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Detaylı işlem sorgulama (`queryDetailed`) | — | — | — | — | — | — | — | — | — |
+| Taksit sorgulama (`queryInstallments`) | — | — | — | — | — | — | — | — | — |
+| Vade farklı taksitli satış (`vftPay`) | — | — | — | — | — | — | — | — | — |
+| Müşteri oluşturma (`createCustomer`) | — | — | — | — | — | — | — | — | — |
+| Müşteri güncelleme (`updateCustomer`) | — | — | — | — | — | — | — | — | — |
+| Kart kaydetme (`tokenize`) | — | — | — | — | — | — | — | — | — |
+| Kayıtlı kart güncelleme (`updateCard`) | — | — | — | — | — | — | — | — | — |
+| Kayıtlı kartları listeleme (`listCards`) | — | — | — | — | — | — | — | — | — |
+| Kayıtlı kart silme (`deleteCard`) | — | — | — | — | — | — | — | — | — |
+| Kart doğrulama (`verifyCard`) | — | — | — | — | — | — | — | — | — |
+| Kampanya sorgulama (`queryCampaigns`) | — | — | — | — | — | — | — | — | — |
+| Puan sorgulama (`queryPoints`) | — | — | — | — | — | — | — | — | — |
+| Puan ile satış (`payWithPoints`) | — | — | — | — | — | — | — | — | — |
+| Tarım kart satışı (`agricultureSale`) | — | — | — | — | — | — | — | — | — |
+| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | — | — | — | — | — | — | — | — | — |
+| Tarım kart limit sorgulama (`agricultureLimit`) | — | — | — | — | — | — | — | — | — |
+| Tarım kart vade planı sorgulama (`agriculturePlan`) | — | — | — | — | — | — | — | — | — |
+| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | — | — | — | — | — | — | — | — | — |
+| Tekrarlayan ödeme oluşturma (`createRecurring`) | — | — | — | — | — | — | — | — | — |
+| Tekrarlayan ödeme sorgulama (`queryRecurring`) | — | — | — | — | — | — | — | — | — |
+| Tekrarlayan ödeme güncelleme (`updateRecurring`) | — | — | — | — | — | — | — | — | — |
+| Mutabakat özeti (`settlement`) | — | — | — | — | — | — | — | — | — |
+| Mutabakat detayı (`settlementDetail`) | — | — | — | — | — | — | — | — | — |
+| Açık gün sonu sorgulama (`openBatch`) | — | — | — | — | — | — | — | — | — |
 
 ### PayFor bankaları
 
-Bu bankalar ortak `PayForGateway` sınıfını kullanır. `Evet` ilgili bankanın o metodu desteklediğini gösterir. `finansbank_payfor`, QNB PayFor ile aynı gateway’dir. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır.
+Bu bankalar ortak `PayForGateway` sınıfını kullanır. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili bankanın o işlemi desteklediğini gösterir. `finansbank_payfor`, QNB PayFor ile aynı gateway’dir. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır.
 
-| Metot | QNB PayFor | Enpara | Ziraat Katılım |
+| İşlem | QNB PayFor | Enpara | Ziraat Katılım |
 |-------|------------|--------|----------------|
-| `pay` | Evet | Evet | Evet |
-| `createThreeDForm` | — | — | — |
-| `verify` | — | — | — |
-| `createPaymentForm` | Evet | Evet | Evet |
-| `verifyPaymentForm` | Evet | Evet | Evet |
-| `preAuth` | Evet | Evet | Evet |
-| `capture` | Evet | Evet | Evet |
-| `cancel` | Evet | Evet | Evet |
-| `refund` | Evet | Evet | Evet |
-| `partialRefund` | Evet | Evet | Evet |
-| `reversal` | — | — | — |
-| `query` | Evet | Evet | Evet |
-| `queryDetailed` | — | — | — |
-| `queryInstallments` | — | — | — |
-| `vftPay` | — | — | — |
-| `createCustomer` | — | — | — |
-| `updateCustomer` | — | — | — |
-| `tokenize` | — | — | — |
-| `updateCard` | — | — | — |
-| `listCards` | — | — | — |
-| `deleteCard` | — | — | — |
-| `verifyCard` | — | — | — |
-| `queryCampaigns` | — | — | — |
-| `queryPoints` | — | — | — |
-| `payWithPoints` | — | — | — |
-| `agricultureSale` | — | — | — |
-| `agricultureFlexSale` | — | — | — |
-| `agricultureLimit` | — | — | — |
-| `agriculturePlan` | — | — | — |
-| `agricultureFlexRefund` | — | — | — |
-| `createRecurring` | — | — | — |
-| `queryRecurring` | — | — | — |
-| `updateRecurring` | — | — | — |
-| `settlement` | — | — | — |
-| `settlementDetail` | — | — | — |
-| `openBatch` | — | — | — |
+| Satış (`pay`) | Evet | Evet | Evet |
+| 3D Secure formu oluşturma (`createThreeDForm`) | — | — | — |
+| 3D Secure dönüş doğrulama (`verify`) | — | — | — |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet | Evet | Evet |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet | Evet | Evet |
+| Ön provizyon (`preAuth`) | Evet | Evet | Evet |
+| Provizyon kapama (`capture`) | Evet | Evet | Evet |
+| İptal (`cancel`) | Evet | Evet | Evet |
+| İade (`refund`) | Evet | Evet | Evet |
+| Kısmi iade (`partialRefund`) | Evet | Evet | Evet |
+| Teknik iptal (`reversal`) | — | — | — |
+| İşlem sorgulama (`query`) | Evet | Evet | Evet |
+| Detaylı işlem sorgulama (`queryDetailed`) | — | — | — |
+| Taksit sorgulama (`queryInstallments`) | — | — | — |
+| Vade farklı taksitli satış (`vftPay`) | — | — | — |
+| Müşteri oluşturma (`createCustomer`) | — | — | — |
+| Müşteri güncelleme (`updateCustomer`) | — | — | — |
+| Kart kaydetme (`tokenize`) | — | — | — |
+| Kayıtlı kart güncelleme (`updateCard`) | — | — | — |
+| Kayıtlı kartları listeleme (`listCards`) | — | — | — |
+| Kayıtlı kart silme (`deleteCard`) | — | — | — |
+| Kart doğrulama (`verifyCard`) | — | — | — |
+| Kampanya sorgulama (`queryCampaigns`) | — | — | — |
+| Puan sorgulama (`queryPoints`) | — | — | — |
+| Puan ile satış (`payWithPoints`) | — | — | — |
+| Tarım kart satışı (`agricultureSale`) | — | — | — |
+| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | — | — | — |
+| Tarım kart limit sorgulama (`agricultureLimit`) | — | — | — |
+| Tarım kart vade planı sorgulama (`agriculturePlan`) | — | — | — |
+| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | — | — | — |
+| Tekrarlayan ödeme oluşturma (`createRecurring`) | — | — | — |
+| Tekrarlayan ödeme sorgulama (`queryRecurring`) | — | — | — |
+| Tekrarlayan ödeme güncelleme (`updateRecurring`) | — | — | — |
+| Mutabakat özeti (`settlement`) | — | — | — |
+| Mutabakat detayı (`settlementDetail`) | — | — | — |
+| Açık gün sonu sorgulama (`openBatch`) | — | — | — |
 
 Vakıfbank alt bayi işlemleri ayrı bir metot değildir; config içindeki `merchant_type` ve `sub_merchant_id` ile açılır.
 
@@ -289,56 +289,82 @@ Vakıf Katılım tutarı minor unit gider: `14990`. Ortak ödeme formunda `HashP
 
 ## Harici Ödeme Kuruluşu
 
-iyzico banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. `Evet` ilgili kuruluşun o metodu desteklediğini gösterir.
+iyzico banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili kuruluşun o işlemi desteklediğini gösterir.
 
-| Metot | iyzico |
+| İşlem | iyzico |
 |-------|--------|
-| `pay` | Evet |
-| `createThreeDForm` | — |
-| `verify` | — |
-| `createPaymentForm` | Evet |
-| `verifyPaymentForm` | Evet |
-| `preAuth` | Evet |
-| `capture` | Evet |
-| `cancel` | Evet |
-| `refund` | Evet |
-| `partialRefund` | Evet |
-| `reversal` | — |
-| `query` | Evet |
-| `queryDetailed` | — |
-| `queryInstallments` | — |
-| `vftPay` | — |
-| `createCustomer` | — |
-| `updateCustomer` | — |
-| `tokenize` | — |
-| `updateCard` | — |
-| `listCards` | — |
-| `deleteCard` | — |
-| `verifyCard` | — |
-| `queryCampaigns` | — |
-| `queryPoints` | — |
-| `payWithPoints` | — |
-| `agricultureSale` | — |
-| `agricultureFlexSale` | — |
-| `agricultureLimit` | — |
-| `agriculturePlan` | — |
-| `agricultureFlexRefund` | — |
-| `createRecurring` | — |
-| `queryRecurring` | — |
-| `updateRecurring` | — |
-| `settlement` | — |
-| `settlementDetail` | — |
-| `openBatch` | — |
+| Satış (`pay`) | Evet |
+| 3D Secure formu oluşturma (`createThreeDForm`) | Evet |
+| 3D Secure dönüş doğrulama (`verify`) | Evet |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet |
+| Ön provizyon (`preAuth`) | Evet |
+| Provizyon kapama (`capture`) | Evet |
+| İptal (`cancel`) | Evet |
+| İade (`refund`) | Evet |
+| Kısmi iade (`partialRefund`) | Evet |
+| Teknik iptal (`reversal`) | Evet |
+| İşlem sorgulama (`query`) | Evet |
+| Detaylı işlem sorgulama (`queryDetailed`) | Evet |
+| Taksit sorgulama (`queryInstallments`) | Evet |
+| Vade farklı taksitli satış (`vftPay`) | Evet |
+| Müşteri oluşturma (`createCustomer`) | Evet |
+| Müşteri güncelleme (`updateCustomer`) | Evet |
+| Kart kaydetme (`tokenize`) | Evet |
+| Kayıtlı kart güncelleme (`updateCard`) | — |
+| Kayıtlı kartları listeleme (`listCards`) | Evet |
+| Kayıtlı kart silme (`deleteCard`) | Evet |
+| Kart doğrulama (`verifyCard`) | — |
+| Kampanya sorgulama (`queryCampaigns`) | — |
+| Puan sorgulama (`queryPoints`) | — |
+| Puan ile satış (`payWithPoints`) | — |
+| Tarım kart satışı (`agricultureSale`) | — |
+| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | — |
+| Tarım kart limit sorgulama (`agricultureLimit`) | — |
+| Tarım kart vade planı sorgulama (`agriculturePlan`) | — |
+| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | — |
+| Tekrarlayan ödeme oluşturma (`createRecurring`) | Evet |
+| Tekrarlayan ödeme sorgulama (`queryRecurring`) | Evet |
+| Tekrarlayan ödeme güncelleme (`updateRecurring`) | Evet |
+| Mutabakat özeti (`settlement`) | Evet |
+| Mutabakat detayı (`settlementDetail`) | Evet |
+| Açık gün sonu sorgulama (`openBatch`) | Evet |
+| BIN sorgulama (`queryBin`) | Evet |
+| Pay with iyzico formu (`createPayWithIyzicoForm`) | Evet |
+| 3D ön provizyon formu (`createThreeDPreAuthForm`) | Evet |
+| Alt üye işyeri oluşturma (`createSubMerchant`) | Evet |
+| Alt üye işyeri güncelleme (`updateSubMerchant`) | Evet |
+| Alt üye işyeri sorgulama (`retrieveSubMerchant`) | Evet |
+| Pazaryeri kalem onaylama (`approveItem`) | Evet |
+| Pazaryeri kalem reddetme (`disapproveItem`) | Evet |
+| Pazaryeri kalem güncelleme (`updatePaymentItem`) | Evet |
+| iyzico Link oluşturma (`createLink`) | Evet |
+| Hızlı iyzico Link oluşturma (`createFastLink`) | Evet |
+| iyzico Link güncelleme (`updateLink`) | Evet |
+| iyzico Link durumu güncelleme (`updateLinkStatus`) | Evet |
+| iyzico Link arama (`searchLinks`) | Evet |
+| iyzico Link sorgulama (`retrieveLink`) | Evet |
+| iyzico Link silme (`deleteLink`) | Evet |
+| Kaydırarak işlem raporu (`reportingScroll`) | Evet |
+| Günlük işlem raporu (`reportingTransactions`) | Evet |
+| Ödeme detay raporu (`reportingPayment`) | Evet |
+| Tamamlanan ödemeler raporu (`payoutCompleted`) | Evet |
+| Geri dönen ödemeler raporu (`bouncedPayments`) | Evet |
+| Abonelik API isteği (`subscriptionRequest`) | Evet |
+| PayPos / SoftPOS işlemi (`payPos`) | Evet |
+| Servis sağlık kontrolü (`healthCheck`) | Evet |
 
-iyzico `pay()` ve `createPaymentForm()` kart istemez. Kart ve 3D Secure iyzico Checkout Form sayfasında alınır. `buyer` zorunludur; `createPaymentForm()` isteğinde veya config içinde verilir. Aynı `order.id` ikinci kez kullanılmamalıdır. İade, iptal, sorgu ve capture `paymentId` ister. `verifyPaymentForm()` callback `token` ile Checkout Form sonucunu alır; callback yoksa boş `payload` ile `payment/detail` sorgusuna düşer.
+iyzico `pay()` kart yoksa Checkout Form açar. Kart veya saklı kart token’ı varsa Non3D satış yapılır; bunun için `allow_non_secure` gerekir. 3D için `createThreeDForm()` / `verify()` kullanılır, ardından `pay()` `mpiTransactionId` ile tamamlanır. `buyer` zorunludur; istekte veya config içinde verilir. Aynı `order.id` ikinci kez kullanılmamalıdır. İade, iptal, sorgu ve capture `paymentId` ister. Kalem iadesi `transactionId` olarak `paymentTransactionId` alır. `verifyPaymentForm()` callback `token` ile Checkout Form sonucunu alır; callback yoksa boş `payload` ile `payment/detail` sorgusuna düşer.
 
-iyzico config alanları: `api_key`, `secret_key`, `test_mode`, `timeout`, `locale` (`tr` / `en`), `client_ip`, `success_url` (`pay()` için gerekli), isteğe bağlı `error_url`, `api_base_url`, `buyer`, `billing_address`, `shipping_address`, `basket_items`, `enabled_installments`.
+Kart saklama `tokenize()` / `listCards()` / `deleteCard()` ile `/cardstorage` uçlarına gider. Taksit `queryInstallments()`, BIN `queryBin()` ile sorgulanır. Pay with iyzico `createPayWithIyzicoForm()`, Link / pazaryeri / raporlama / abonelik / PayPos / health check `PaymentClient` üzerindeki iyzico metotlarıyla çağrılır. PayPos, iyzico koleksiyonundaki Paynet SoftPOS uçlarıdır ve ayrı `paypos_secret_key` ister.
 
-iyzico tutarı ondalık gider: `14990` → `"149.90"`. İstekler `IYZWSv2` HMAC-SHA256 ile imzalanır; `secret_key` forma konmaz. Initialize cevabı `conversationId:token`, retrieve cevabı `paymentStatus:paymentId:currency:basketId:conversationId:paidPrice:price:token` ile doğrulanır. Kullanım: [`example/iyzico.php`](example/iyzico.php).
+iyzico config alanları: `api_key`, `secret_key`, `test_mode`, `timeout`, `locale` (`tr` / `en`), `client_ip`, `success_url` (`pay()` için gerekli), isteğe bağlı `error_url`, `api_base_url`, `buyer`, `billing_address`, `shipping_address`, `basket_items`, `enabled_installments`, `allow_non_secure`, `card_user_key`, `register_card`, `pricing_plan_reference_code`, `paypos_secret_key`, `paypos_base_url`.
+
+iyzico tutarı ondalık gider: `14990` → `"149.90"`. İstekler `IYZWSv2` HMAC-SHA256 ile imzalanır; `secret_key` forma konmaz. Initialize cevabı `conversationId:token`, retrieve cevabı `paymentStatus:paymentId:currency:basketId:conversationId:paidPrice:price:token`, 3D callback `conversationData:conversationId:mdStatus:paymentId:status` ile doğrulanır. Kullanım: [`example/iyzico.php`](example/iyzico.php).
 
 ### iyzico test ortamı
 
-`test_mode` açıkken istekler iyzico sandbox ortamına gider, para çekilmez. API anahtarları sandbox panelinden alınır; herkese açık ortak anahtar yoktur. Kart ve 3D Secure Checkout Form sayfasında girilir.
+`test_mode` açıkken istekler iyzico sandbox ortamına gider, para çekilmez. API anahtarları sandbox panelinden alınır; herkese açık ortak anahtar yoktur. Checkout Form’da kart sayfada girilir. Non3D ve 3D API satışında test kartı istekte verilir.
 
 | Alan | Değer |
 |------|--------|

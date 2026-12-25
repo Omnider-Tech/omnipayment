@@ -67,6 +67,11 @@ final class PaymentFormRequest
             );
         }
 
+        $cardUserKey = trim((string) ($request->cardUserKey ?? $config['card_user_key'] ?? $config['cardUserKey'] ?? ''));
+        if ($cardUserKey !== '') {
+            $payload['cardUserKey'] = $cardUserKey;
+        }
+
         if ($txnType === 'preauth') {
             $payload['paymentGroup'] = 'PRODUCT';
         }
@@ -86,7 +91,7 @@ final class PaymentFormRequest
      * @param array<string, mixed> $config
      * @return array<string, mixed>
      */
-    private static function buyer(PaymentFormRequestModel $request, array $config, string $clientIp): array
+    public static function buyer(PaymentFormRequestModel $request, array $config, string $clientIp): array
     {
         $source = $request->buyer ?? (is_array($config['buyer'] ?? null) ? $config['buyer'] : []);
         $email = trim((string) ($source['email'] ?? $request->customerEmail ?? ''));
@@ -122,7 +127,7 @@ final class PaymentFormRequest
      * @param array<string, mixed> $buyer
      * @return array<string, string>
      */
-    private static function address(?array $requestAddress, mixed $configAddress, array $buyer, string $label): array
+    public static function address(?array $requestAddress, mixed $configAddress, array $buyer, string $label): array
     {
         $source = $requestAddress ?? (is_array($configAddress) ? $configAddress : []);
         $contact = trim((string) ($source['contactName'] ?? $source['contact_name'] ?? ''));
@@ -149,7 +154,7 @@ final class PaymentFormRequest
      * @param array<string, mixed> $config
      * @return list<array<string, mixed>>
      */
-    private static function basketItems(PaymentFormRequestModel $request, array $config, string $orderId, string $price): array
+    public static function basketItems(PaymentFormRequestModel $request, array $config, string $orderId, string $price): array
     {
         $items = $request->basketItems ?? (is_array($config['basket_items'] ?? $config['basketItems'] ?? null)
             ? ($config['basket_items'] ?? $config['basketItems'])
@@ -195,6 +200,22 @@ final class PaymentFormRequest
             }
             if (!in_array($normalized[$index]['itemType'], ['PHYSICAL', 'VIRTUAL'], true)) {
                 throw new PaymentException("iyzico basketItems[{$index}].itemType must be PHYSICAL or VIRTUAL.");
+            }
+            $subMerchantKey = self::optional($item['subMerchantKey'] ?? $item['sub_merchant_key'] ?? null);
+            if ($subMerchantKey !== null) {
+                $normalized[$index]['subMerchantKey'] = $subMerchantKey;
+            }
+            $subMerchantPrice = $item['subMerchantPrice'] ?? $item['sub_merchant_price'] ?? null;
+            if ($subMerchantPrice !== null && $subMerchantPrice !== '') {
+                $normalized[$index]['subMerchantPrice'] = is_int($subMerchantPrice)
+                    ? Currency::toDecimal($subMerchantPrice)
+                    : IyzicoJson::formatPrice($subMerchantPrice);
+            }
+            $withholding = $item['withholdingTax'] ?? $item['withholding_tax'] ?? null;
+            if ($withholding !== null && $withholding !== '') {
+                $normalized[$index]['withholdingTax'] = is_int($withholding)
+                    ? Currency::toDecimal($withholding)
+                    : IyzicoJson::formatPrice($withholding);
             }
         }
 

@@ -13,6 +13,7 @@ use OmniPayment\Contracts\SupportsCardDeletion;
 use OmniPayment\Contracts\SupportsCardList;
 use OmniPayment\Contracts\SupportsCardVerification;
 use OmniPayment\Contracts\SupportsInstallmentQuery;
+use OmniPayment\Contracts\SupportsIyzicoServices;
 use OmniPayment\Contracts\SupportsPoints;
 use OmniPayment\Contracts\SupportsRecurring;
 use OmniPayment\Contracts\SupportsPartialRefund;
@@ -688,6 +689,210 @@ final class PaymentClient
         $gateway = $this->gateway;
 
         return $gateway->queryCampaigns($request);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function queryBin(string $binNumber, ?string $conversationId = null): array
+    {
+        return $this->iyzicoServices()->queryBin($binNumber, $conversationId);
+    }
+
+    public function createPayWithIyzicoForm(PaymentFormRequest $request): PaymentFormResponse
+    {
+        return $this->iyzicoServices()->createPayWithIyzicoForm($request);
+    }
+
+    public function createThreeDPreAuthForm(ThreeDFormRequest $request): ThreeDFormResponse
+    {
+        return $this->iyzicoServices()->createThreeDPreAuthForm($request);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function createSubMerchant(array $payload): array
+    {
+        return $this->iyzicoServices()->createSubMerchant($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function updateSubMerchant(array $payload): array
+    {
+        return $this->iyzicoServices()->updateSubMerchant($payload);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveSubMerchant(string $subMerchantExternalId): array
+    {
+        return $this->iyzicoServices()->retrieveSubMerchant($subMerchantExternalId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function approveItem(string $paymentTransactionId): array
+    {
+        return $this->iyzicoServices()->approveItem($paymentTransactionId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function disapproveItem(string $paymentTransactionId): array
+    {
+        return $this->iyzicoServices()->disapproveItem($paymentTransactionId);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function updatePaymentItem(array $payload): array
+    {
+        return $this->iyzicoServices()->updatePaymentItem($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function createLink(array $payload): array
+    {
+        return $this->iyzicoServices()->createLink($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function createFastLink(array $payload): array
+    {
+        return $this->iyzicoServices()->createFastLink($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function updateLink(string $token, array $payload): array
+    {
+        return $this->iyzicoServices()->updateLink($token, $payload);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function updateLinkStatus(string $token, string $status): array
+    {
+        return $this->iyzicoServices()->updateLinkStatus($token, $status);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function searchLinks(int $page = 1, int $count = 10): array
+    {
+        return $this->iyzicoServices()->searchLinks($page, $count);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveLink(string $token): array
+    {
+        return $this->iyzicoServices()->retrieveLink($token);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function deleteLink(string $token): array
+    {
+        return $this->iyzicoServices()->deleteLink($token);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function reportingScroll(?string $transactionDate = null, ?string $conversationId = null): array
+    {
+        return $this->iyzicoServices()->reportingScroll($transactionDate, $conversationId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function reportingTransactions(string $transactionDate, int $page = 1): array
+    {
+        return $this->iyzicoServices()->reportingTransactions($transactionDate, $page);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function reportingPayment(string $paymentId): array
+    {
+        return $this->iyzicoServices()->reportingPayment($paymentId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function payoutCompleted(string $date): array
+    {
+        return $this->iyzicoServices()->payoutCompleted($date);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function bouncedPayments(string $date): array
+    {
+        return $this->iyzicoServices()->bouncedPayments($date);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function subscriptionRequest(string $method, string $path, ?array $payload = null): array
+    {
+        return $this->iyzicoServices()->subscriptionRequest($method, $path, $payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function payPos(string $operation, array $payload): array
+    {
+        return $this->iyzicoServices()->payPos($operation, $payload);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function healthCheck(): array
+    {
+        return $this->iyzicoServices()->healthCheck();
+    }
+
+    private function iyzicoServices(): SupportsIyzicoServices
+    {
+        $this->assertCapability(SupportsIyzicoServices::class);
+
+        /** @var PaymentGatewayInterface&SupportsIyzicoServices $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway;
     }
 
     /**
