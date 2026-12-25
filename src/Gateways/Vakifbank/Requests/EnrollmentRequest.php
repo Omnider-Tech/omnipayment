@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Vakifbank\Requests;
 
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Models\Request\ThreeDFormRequest;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Installment;
@@ -38,7 +39,7 @@ final class EnrollmentRequest
             'Pan' => preg_replace('/\D+/', '', $request->card->number) ?? $request->card->number,
             'ExpiryDate' => $request->card->expiryYyMm(),
             'PurchaseAmount' => Currency::toDecimal($request->amount),
-            'Currency' => Currency::numeric($request->currency),
+            'Currency' => VakifbankCurrency::numericCode($request->currency),
             'BrandName' => $request->card->brandCode(),
             'SuccessUrl' => $request->successUrl,
             'FailureUrl' => $request->failureUrl,

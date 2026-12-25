@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Vakifbank\Responses;
 
 use OmniPayment\Models\Response\CardVerificationResponse as CardVerificationResponseModel;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 
 final class CardVerificationResponse
@@ -28,7 +29,7 @@ final class CardVerificationResponse
                 : Currency::toMinor((string) $amount),
             currency: is_array($currency) || $currency === null || $currency === ''
                 ? null
-                : Currency::alpha((string) $currency),
+                : VakifbankCurrency::alpha((string) $currency),
             resultCode: self::stringOrNull($raw['ResultCode'] ?? null),
             resultDetail: self::stringOrNull($raw['ResultDetail'] ?? null),
             raw: $raw,

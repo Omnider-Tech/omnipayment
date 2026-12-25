@@ -74,12 +74,56 @@ final class KuveytGatewayTest extends TestCase
         $body = (string) $this->history[0]['request']->getBody();
         $this->assertStringContainsString('<MerchantOrderId>SIP-10045</MerchantOrderId>', $body);
         $this->assertStringContainsString('<Amount>14990</Amount>', $body);
+        $this->assertStringContainsString('<CurrencyCode>0949</CurrencyCode>', $body);
         $this->assertStringContainsString('<CardNumber>5188961939192544</CardNumber>', $body);
         $this->assertStringNotContainsString('api123', $body);
         $this->assertSame(
             'https://boatest.kuveytturk.com.tr/boa.virtualpos.services/Home/ThreeDModelPayGate',
             (string) $this->history[0]['request']->getUri(),
         );
+    }
+
+    public function testCreateThreeDFormMapsUsdAndTl(): void
+    {
+        $gateway = new KuveytGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                new Response(200, ['Content-Type' => 'text/html'], '<html><form>3d</form></html>'),
+                new Response(200, ['Content-Type' => 'text/html'], '<html><form>3d</form></html>'),
+            ]),
+        ]);
+
+        $gateway->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: new Card('5188961939192544', '06', '2025', '929', 'Test User'),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-USD'),
+            currency: 'USD',
+        ));
+        $gateway->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: new Card('5188961939192544', '06', '2025', '929', 'Test User'),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-TL'),
+            currency: 'TL',
+        ));
+
+        $this->assertStringContainsString('<CurrencyCode>0840</CurrencyCode>', (string) $this->history[0]['request']->getBody());
+        $this->assertStringContainsString('<CurrencyCode>0949</CurrencyCode>', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testCreateThreeDFormRejectsUnsupportedCurrency(): void
+    {
+        $this->expectException(GatewayException::class);
+        (new KuveytGateway($this->config()))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: new Card('5188961939192544', '06', '2025', '929', 'Test User'),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-GBP'),
+            currency: 'GBP',
+        ));
     }
 
     public function testVerifyAcceptsSignedAuthenticationResponse(): void
@@ -138,19 +182,6 @@ final class KuveytGatewayTest extends TestCase
             amount: 14990,
             order: new Order('SIP-10045'),
             card: new Card('5188961939192544', '06', '2025', '929', 'Test User'),
-        ));
-    }
-
-    public function testCreateThreeDFormRejectsUnsupportedCurrency(): void
-    {
-        $this->expectException(GatewayException::class);
-        (new KuveytGateway($this->config()))->createThreeDForm(new ThreeDFormRequest(
-            amount: 14990,
-            card: new Card('5188961939192544', '06', '2025', '929', 'Test User'),
-            successUrl: 'https://www.store.com/success',
-            failureUrl: 'https://www.store.com/fail',
-            order: new Order('SIP-10045'),
-            currency: 'GBP',
         ));
     }
 

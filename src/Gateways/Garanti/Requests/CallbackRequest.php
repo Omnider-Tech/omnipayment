@@ -6,10 +6,9 @@ namespace OmniPayment\Gateways\Garanti\Requests;
 
 use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\Garanti\Support\GarantiXml;
+use OmniPayment\Gateways\Garanti\GarantiCurrency;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
-use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\GarantiHash;
-use Throwable;
 
 final class CallbackRequest
 {
@@ -46,9 +45,7 @@ final class CallbackRequest
             throw new VerificationException('amount is required for Garanti payment form verification.');
         }
 
-        try {
-            Currency::numeric($request->currency);
-        } catch (Throwable) {
+        if (GarantiCurrency::tryFromRequest($request->currency) === null) {
             throw new VerificationException("Garanti currency [{$request->currency}] is not supported.");
         }
 

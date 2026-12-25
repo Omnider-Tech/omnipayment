@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Models\AgricultureInstallment;
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
@@ -105,7 +106,9 @@ $form = $client->createThreeDForm(new ThreeDFormRequest(
     failureUrl: $failureUrl,
     order: new Order('order-1001'),
     clientIp: '1.1.1.1',
+    currency: VakifbankCurrency::Try->value,
 ));
+// Dövizli POS: currency: VakifbankCurrency::Usd->value  → Currency 840
 // ThreeDFormResponse örneği:
 // enrolled: true
 // status: Y
@@ -121,7 +124,7 @@ if ($_POST !== []) {
         payload: $_POST,
         verifyEnrollmentRequestId: $form->verifyEnrollmentRequestId,
         amount: 1050,
-        currency: 'TRY',
+        currency: VakifbankCurrency::Try->value,
     ));
     // VerifyResponse örneği:
     // success: true
@@ -136,7 +139,7 @@ if ($_POST !== []) {
 
     $payment = $client->pay(new PaymentRequest(
         amount: 1050,
-        currency: 'TRY',
+        currency: VakifbankCurrency::Try->value,
         card: $card,
         order: new Order('order-1001'),
         clientIp: '1.1.1.1',
@@ -162,7 +165,7 @@ if ($_POST !== []) {
 // ---------------------------------------------------------------------------
 $sale = $nonSecure->pay(new PaymentRequest(
     amount: 1050,
-    currency: 'TRY',
+    currency: VakifbankCurrency::Try->value,
     card: $card,
     order: new Order('order-1001'),
     clientIp: '1.1.1.1',
@@ -194,7 +197,7 @@ echo $installmentSale->installment . PHP_EOL;
 // ---------------------------------------------------------------------------
 $auth = $nonSecure->preAuth(new PreAuthRequest(
     amount: 1050,
-    currency: 'TRY',
+    currency: VakifbankCurrency::Try->value,
     card: $card,
     clientIp: '1.1.1.1',
 ));
@@ -570,7 +573,7 @@ echo $subSale->resultCode . PHP_EOL;
 // ---------------------------------------------------------------------------
 $surcharge = $nonSecure->pay(new PaymentRequest(
     amount: 199,
-    currency: 'TRY',
+    currency: VakifbankCurrency::Try->value,
     card: $card,
     order: new Order('surcharge-1001'),
     clientIp: '1.1.1.1',

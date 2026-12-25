@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\Kuveyt\KuveytCurrency;
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
@@ -84,7 +85,9 @@ $form = $client->createThreeDForm(new ThreeDFormRequest(
     successUrl: $successUrl,
     failureUrl: $failureUrl,
     order: new Order($orderId),
+    currency: KuveytCurrency::Try->value,
 ));
+// Dövizli POS: currency: KuveytCurrency::Usd->value  → CurrencyCode 0840
 echo $form->html;
 
 if ($_POST !== []) {

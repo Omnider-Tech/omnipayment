@@ -11,7 +11,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/vakif_katilim.php`]
 ## Tahsilat
 
 - Tutar SDK’da minor unit’tir: `14990`.
-- Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`.
+- Para birimi istekte `currency` ile verilir: `TRY`, `USD`, `EUR`, `GBP`, `JPY`, `RUB`. `VakifKatilimCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Bankaya 4 haneli kod gider: `0949`, `0840`, `0978`, `0826`, `0392`, `0810`.
 - `pay()` ve `createPaymentForm()` kart istemez.
 - Ortak ödeme formunda `HashPassword` gider; açık `password` konmaz.
 - `verifyPaymentForm()` callback’i doğrular; MD varsa provizyon alır, ardından sipariş sorgular. `MerchantOrderId` ve varsa `HashData` doğrulanır.

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace OmniPayment\Gateways\VakifKatilim\Support;
 
-use OmniPayment\Support\Currency;
+use OmniPayment\Exceptions\GatewayException;
+use OmniPayment\Gateways\VakifKatilim\VakifKatilimCurrency;
 use SimpleXMLElement;
 
 final class VakifKatilimXml
@@ -51,7 +52,12 @@ final class VakifKatilimXml
 
     public static function currency(string $currency): string
     {
-        return str_pad(Currency::numeric($currency), 4, '0', STR_PAD_LEFT);
+        $parsed = VakifKatilimCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
+            throw new GatewayException("Vakıf Katılım currency [{$currency}] is not supported.");
+        }
+
+        return $parsed->numeric();
     }
 
     public static function installment(int $installment): string

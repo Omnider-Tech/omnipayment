@@ -8,6 +8,7 @@ use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Exceptions\PointException;
 use OmniPayment\Models\Request\PointQueryRequest;
 use OmniPayment\Models\Request\PointSaleRequest;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 
 final class PointRequest
@@ -71,7 +72,7 @@ final class PointRequest
             'TransactionType' => 'PointSale',
             'TransactionId' => self::transactionId($request->transactionId),
             'PointAmount' => Currency::toDecimal($request->amount),
-            'PointCode' => $request->pointCode !== '' ? $request->pointCode : Currency::numeric($request->currency),
+            'PointCode' => $request->pointCode !== '' ? $request->pointCode : VakifbankCurrency::numericCode($request->currency),
             'Pan' => preg_replace('/\D+/', '', $request->card->number) ?? $request->card->number,
             'Expiry' => $request->card->expiryYyyyMm(),
             'ClientIp' => $request->clientIp,

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Garanti\Requests;
 
 use OmniPayment\Exceptions\PaymentException;
+use OmniPayment\Gateways\Garanti\GarantiCurrency;
 use OmniPayment\Models\Request\PaymentFormRequest as PaymentFormRequestModel;
-use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\GarantiHash;
 
 final class PaymentFormRequest
@@ -31,7 +31,7 @@ final class PaymentFormRequest
         bool $secure3d,
         GarantiHash $hash,
     ): array {
-        self::assertCurrency($request->currency);
+        $currency = self::requireCurrency($request->currency);
 
         if ($request->amount <= 0) {
             throw new PaymentException('Garanti amount must be greater than 0.');
@@ -81,7 +81,7 @@ final class PaymentFormRequest
             'refreshtime' => '1',
             'txntype' => $txnType,
             'txnamount' => (string) $request->amount,
-            'txncurrencycode' => Currency::numeric($request->currency),
+            'txncurrencycode' => $currency->numeric(),
             'txninstallmentcount' => $installment > 1 ? (string) $installment : '',
         ];
 
@@ -90,13 +90,19 @@ final class PaymentFormRequest
         return $data;
     }
 
-    public static function assertCurrency(string $currency): void
+    public static function requireCurrency(string $currency): GarantiCurrency
     {
-        try {
-            Currency::numeric($currency);
-        } catch (\Throwable) {
+        $parsed = GarantiCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
             throw new PaymentException("Garanti currency [{$currency}] is not supported.");
         }
+
+        return $parsed;
+    }
+
+    public static function assertCurrency(string $currency): void
+    {
+        self::requireCurrency($currency);
     }
 
     private static function assertHttpsUrl(string $url, string $field): void

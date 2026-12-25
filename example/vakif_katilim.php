@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\VakifKatilim\VakifKatilimCurrency;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -84,7 +85,10 @@ $form = $client->createPaymentForm(new PaymentFormRequest(
     order: new Order($orderId),
     successUrl: $successUrl,
     errorUrl: $errorUrl,
+    currency: VakifKatilimCurrency::Try->value,
 ));
+// Dövizli POS: currency: VakifKatilimCurrency::Usd->value  → FECCurrencyCode 0840
+// RUB: currency: VakifKatilimCurrency::Rub->value  → FECCurrencyCode 0810
 echo $form->html;
 
 $payload = $_POST !== [] ? $_POST : $_GET;

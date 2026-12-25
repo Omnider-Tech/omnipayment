@@ -9,6 +9,7 @@ use OmniPayment\Exceptions\QueryException;
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Request\InstallmentQueryRequest;
 use OmniPayment\Models\Request\PaymentRequest as PaymentRequestModel;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Installment;
 
@@ -43,7 +44,7 @@ final class InstallmentRequest
                 ? $request->transactionId
                 : bin2hex(random_bytes(16)),
             'CurrencyAmount' => Currency::toDecimal($request->amount),
-            'CurrencyCode' => Currency::numeric($request->currency),
+            'CurrencyCode' => VakifbankCurrency::numericCode($request->currency),
             'NumberOfInstallments' => (string) $request->installment,
             'Pan' => preg_replace('/\D+/', '', $request->card->number) ?? $request->card->number,
             'Expiry' => $request->card->expiryYyyyMm(),
@@ -109,7 +110,7 @@ final class InstallmentRequest
                 ? $request->transactionId
                 : bin2hex(random_bytes(16)),
             'CurrencyAmount' => Currency::toDecimal($request->amount),
-            'CurrencyCode' => Currency::numeric($request->currency),
+            'CurrencyCode' => VakifbankCurrency::numericCode($request->currency),
             'NumberOfInstallments' => (string) $request->installment,
             'Pan' => preg_replace('/\D+/', '', $request->card->number) ?? $request->card->number,
             'Expiry' => $request->card->expiryYyyyMm(),

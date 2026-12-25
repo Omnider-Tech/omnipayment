@@ -8,7 +8,7 @@ use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\Vakifbank\Requests\CallbackRequest;
 use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Models\Response\VerifyResponse;
-use OmniPayment\Support\Currency;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Hash\PayFlexHash;
 
 final class CallbackResponse
@@ -47,7 +47,7 @@ final class CallbackResponse
             mpiTransactionId: $callback->verifyEnrollmentRequestId,
             raw: $callback->raw,
             amount: $callback->amountMinor,
-            currency: Currency::alpha($callback->purchCurrency),
+            currency: VakifbankCurrency::alpha($callback->purchCurrency),
             installment: $callback->installment ?? 1,
         );
     }

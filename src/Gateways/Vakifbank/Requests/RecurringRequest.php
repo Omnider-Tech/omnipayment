@@ -9,6 +9,7 @@ use OmniPayment\Exceptions\RecurringException;
 use OmniPayment\Models\Request\RecurringQueryRequest;
 use OmniPayment\Models\Request\RecurringRequest as RecurringRequestModel;
 use OmniPayment\Models\Request\RecurringUpdateRequest;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 
 final class RecurringRequest
@@ -64,7 +65,7 @@ final class RecurringRequest
                 ? $request->transactionId
                 : bin2hex(random_bytes(16)),
             'CurrencyAmount' => Currency::toDecimal($request->amount),
-            'CurrencyCode' => Currency::numeric($request->currency),
+            'CurrencyCode' => VakifbankCurrency::numericCode($request->currency),
             'Pan' => preg_replace('/\D+/', '', $request->card->number) ?? $request->card->number,
             'Expiry' => $request->card->expiryYyyyMm(),
             'IsRecurring' => 'true',

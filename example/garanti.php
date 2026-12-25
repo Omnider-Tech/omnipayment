@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\Garanti\GarantiCurrency;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -90,7 +91,10 @@ $form = $client->createPaymentForm(new PaymentFormRequest(
     order: new Order($orderId),
     successUrl: $successUrl,
     errorUrl: $errorUrl,
+    currency: GarantiCurrency::Try->value,
 ));
+// Dövizli POS: currency: GarantiCurrency::Usd->value  → txncurrencycode 840
+// RUB: currency: GarantiCurrency::Rub->value  → txncurrencycode 810
 echo $form->html;
 
 if ($_GET !== [] || $_POST !== []) {

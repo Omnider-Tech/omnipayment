@@ -13,7 +13,7 @@ Alt bayi işlemleri ayrı bir metot değildir; `merchant_type` ve `sub_merchant_
 ## Tahsilat
 
 - Tutar SDK’da minor unit’tir: `1050` = 10.50. Bankaya `10.50` gider.
-- Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`.
+- Para birimi istekte `currency` ile verilir: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. `VakifbankCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır.
 - `pay()` kart ve `clientIp` ister.
 - Surcharge satış `pay()` üzerinden `surchargeAmount` ile yapılır.
 - Half secure kapalıdır; 3D yalnızca full secure (`Status=Y`, `MdStatus=1`, ECI `02|05`) kabul edilir.

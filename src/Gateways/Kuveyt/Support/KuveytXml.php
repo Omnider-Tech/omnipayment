@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Kuveyt\Support;
 
 use OmniPayment\Exceptions\GatewayException;
-use OmniPayment\Support\Currency;
+use OmniPayment\Gateways\Kuveyt\KuveytCurrency;
 use SimpleXMLElement;
 
 final class KuveytXml
@@ -76,12 +76,12 @@ final class KuveytXml
 
     public static function currency(string $currency): string
     {
-        $numeric = Currency::numeric($currency);
-        if (!in_array($numeric, ['949', '840', '978'], true)) {
+        $parsed = KuveytCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
             throw new GatewayException("Kuveyt currency [{$currency}] is not supported.");
         }
 
-        return str_pad($numeric, 4, '0', STR_PAD_LEFT);
+        return $parsed->numeric();
     }
 
     public static function installment(int $installment): string

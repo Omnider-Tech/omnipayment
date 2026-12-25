@@ -8,6 +8,7 @@ use OmniPayment\Models\Response\OpenBatchResponse;
 use OmniPayment\Models\Response\SettlementDetailResponse;
 use OmniPayment\Models\Response\SettlementResponse as SettlementResponseModel;
 use OmniPayment\Models\Response\SettlementTotal;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 
 final class SettlementResponse
@@ -105,7 +106,7 @@ final class SettlementResponse
                     type: $type,
                     count: self::intValue($item['TotalCount'] ?? 0),
                     amount: Currency::toMinor(trim((string) ($item['TotalAmount'] ?? '0'))),
-                    currency: $currencyCode === '0' ? 'TRY' : Currency::alpha($currencyCode),
+                    currency: $currencyCode === '0' ? 'TRY' : VakifbankCurrency::alpha($currencyCode),
                 );
             }
         }

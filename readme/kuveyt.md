@@ -11,7 +11,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/kuveyt.php`](../exa
 ## Tahsilat
 
 - Tutar SDK’da minor unit’tir: `14990`.
-- Para birimleri: `TRY`, `USD`, `EUR`.
+- Para birimi istekte `currency` ile verilir: `TRY`, `USD`, `EUR`. `KuveytCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Bankaya 4 haneli kod gider: `0949`, `0840`, `0978`.
 - Hash SHA-1 + Base64’tür; `password` XML’e konmaz.
 - `createThreeDForm()` bankanın HTML’ini döner.
 - Callback `AuthenticationResponse` altındadır.

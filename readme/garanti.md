@@ -11,7 +11,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/garanti.php`](../ex
 ## Tahsilat
 
 - Tutar SDK’da minor unit’tir: `14990` = 149.90 TL. Garanti’ye `14990` gider.
-- Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`.
+- Para birimi istekte `currency` ile verilir: `TRY`, `USD`, `EUR`, `GBP`, `JPY`, `RUB`. `GarantiCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. RUB bankaya `810` gider.
 - `pay()` ve `createPaymentForm()` kart istemez.
 - Aynı `order.id` ikinci kez kullanılmamalıdır.
 - Form SHA-512 ile imzalanır; `password` ve `store_key` forma konmaz.

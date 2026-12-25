@@ -109,6 +109,47 @@ final class VakifbankGatewayTest extends TestCase
         $this->assertSame(1, $response->installment);
     }
 
+    public function testNonSecureSaleMapsUsdAndTl(): void
+    {
+        $gateway = $this->gateway([
+            new Response(200, [], $this->vposXml('Sale', 'tx-usd-1')),
+            new Response(200, [], $this->vposXml('Sale', 'tx-tl-1')),
+        ], ['allow_non_secure' => true]);
+
+        $gateway->pay(new PaymentRequest(
+            amount: 1050,
+            currency: 'USD',
+            card: new Card('5521010140829928', '12', '2029', '000'),
+            order: new Order('order-usd'),
+            clientIp: '1.1.1.1',
+            transactionId: 'tx-usd-1',
+        ));
+        $gateway->pay(new PaymentRequest(
+            amount: 1050,
+            currency: 'TL',
+            card: new Card('5521010140829928', '12', '2029', '000'),
+            order: new Order('order-tl'),
+            clientIp: '1.1.1.1',
+            transactionId: 'tx-tl-1',
+        ));
+
+        $this->assertStringContainsString('<CurrencyCode>840</CurrencyCode>', (string) $this->history[0]['request']->getBody());
+        $this->assertStringContainsString('<CurrencyCode>949</CurrencyCode>', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testNonSecureSaleRejectsUnsupportedCurrency(): void
+    {
+        $gateway = $this->gateway([], ['allow_non_secure' => true]);
+        $this->expectException(\OmniPayment\Exceptions\GatewayException::class);
+        $gateway->pay(new PaymentRequest(
+            amount: 1050,
+            currency: 'CHF',
+            card: new Card('5521010140829928', '12', '2029', '000'),
+            order: new Order('order-chf'),
+            clientIp: '1.1.1.1',
+        ));
+    }
+
     public function testNonSecureSaleIsDisabledByDefaultAndRequiresCvv(): void
     {
         $gateway = $this->gateway([]);

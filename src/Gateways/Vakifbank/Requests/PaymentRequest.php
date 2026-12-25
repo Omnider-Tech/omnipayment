@@ -8,6 +8,7 @@ use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Request\PaymentRequest as PaymentRequestModel;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Installment;
 
@@ -102,7 +103,7 @@ final class PaymentRequest
                 ? $request->transactionId
                 : bin2hex(random_bytes(16)),
             'CurrencyAmount' => Currency::toDecimal($request->amount),
-            'CurrencyCode' => Currency::numeric($request->currency),
+            'CurrencyCode' => VakifbankCurrency::numericCode($request->currency),
             'PanCode' => (string) $request->panCode,
             'CustomerNumber' => (string) $request->customerNumber,
             'ClientIp' => $clientIp,
@@ -180,7 +181,7 @@ final class PaymentRequest
             'TerminalNo' => $terminalNo,
             'TransactionType' => $type,
             'CurrencyAmount' => Currency::toDecimal($amount),
-            'CurrencyCode' => Currency::numeric($currency),
+            'CurrencyCode' => VakifbankCurrency::numericCode($currency),
             'Pan' => preg_replace('/\D+/', '', $card->number) ?? $card->number,
             'Expiry' => $card->expiryYyyyMm(),
             'ClientIp' => $clientIp,

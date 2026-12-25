@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Vakifbank\Requests;
 
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Models\Request\VerifyRequest;
-use OmniPayment\Support\Currency;
 use OmniPayment\Support\Installment;
 
 final class CallbackRequest
@@ -88,7 +88,14 @@ final class CallbackRequest
             throw new VerificationException('Vakıfbank 3D callback amount does not match enrollment.', $this->raw);
         }
 
-        if (Currency::numeric($request->currency) !== Currency::numeric($this->purchCurrency)) {
+        try {
+            $requestCurrency = VakifbankCurrency::numericCode($request->currency);
+            $callbackCurrency = VakifbankCurrency::numericCode($this->purchCurrency);
+        } catch (\Throwable) {
+            throw new VerificationException('Vakıfbank 3D callback currency does not match enrollment.', $this->raw);
+        }
+
+        if ($requestCurrency !== $callbackCurrency) {
             throw new VerificationException('Vakıfbank 3D callback currency does not match enrollment.', $this->raw);
         }
 

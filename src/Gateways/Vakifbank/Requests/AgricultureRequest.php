@@ -12,6 +12,7 @@ use OmniPayment\Models\Request\AgricultureCardRequest;
 use OmniPayment\Models\Request\AgricultureFlexRefundRequest;
 use OmniPayment\Models\Request\AgricultureFlexSaleRequest;
 use OmniPayment\Models\Request\AgricultureSaleRequest;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 
 final class AgricultureRequest
@@ -194,7 +195,7 @@ final class AgricultureRequest
             'TransactionType' => $type,
             'TransactionId' => self::transactionId($transactionId),
             'CurrencyAmount' => Currency::toDecimal($amount),
-            'CurrencyCode' => Currency::numeric($currency),
+            'CurrencyCode' => VakifbankCurrency::numericCode($currency),
             'Pan' => preg_replace('/\D+/', '', $card->number) ?? $card->number,
             'Expiry' => $card->expiryYyyyMm(),
             'ClientIp' => $clientIp,

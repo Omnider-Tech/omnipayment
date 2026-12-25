@@ -107,6 +107,47 @@ final class GarantiGatewayTest extends TestCase
         $this->assertStringNotContainsString('test-store-key', $form->html);
     }
 
+    public function testCreatePaymentFormMapsUsdTlAndRub(): void
+    {
+        $usd = (new GarantiGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-USD'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'USD',
+        ));
+        $tl = (new GarantiGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-TL'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'TL',
+        ));
+        $rub = (new GarantiGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-RUB'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'RUB',
+        ));
+
+        $this->assertSame('840', $usd->fields['txncurrencycode']);
+        $this->assertSame('949', $tl->fields['txncurrencycode']);
+        $this->assertSame('810', $rub->fields['txncurrencycode']);
+    }
+
+    public function testCreatePaymentFormRejectsUnsupportedCurrency(): void
+    {
+        $this->expectException(PaymentException::class);
+        (new GarantiGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-CHF'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'CHF',
+        ));
+    }
+
     public function testPayReturnsPendingForm(): void
     {
         $response = (new GarantiGateway($this->config([

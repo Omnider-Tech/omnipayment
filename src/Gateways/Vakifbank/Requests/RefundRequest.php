@@ -13,6 +13,7 @@ use OmniPayment\Models\Request\CaptureRequest;
 use OmniPayment\Models\Request\PartialRefundRequest;
 use OmniPayment\Models\Request\RefundRequest as RefundRequestModel;
 use OmniPayment\Models\Request\ReversalRequest;
+use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
 use OmniPayment\Support\Currency;
 
 final class RefundRequest
@@ -124,7 +125,7 @@ final class RefundRequest
             'TransactionType' => 'Capture',
             'TransactionId' => self::transactionId($request->transactionId),
             'CurrencyAmount' => Currency::toDecimal($request->amount),
-            'CurrencyCode' => Currency::numeric($request->currency),
+            'CurrencyCode' => VakifbankCurrency::numericCode($request->currency),
             'ReferenceTransactionId' => $request->referenceTransactionId,
             'ClientIp' => $request->clientIp,
         ];

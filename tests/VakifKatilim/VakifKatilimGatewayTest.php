@@ -71,6 +71,47 @@ final class VakifKatilimGatewayTest extends TestCase
         $this->assertStringNotContainsString('api-pass', $form->html);
     }
 
+    public function testCreatePaymentFormMapsUsdTlAndRub(): void
+    {
+        $usd = (new VakifKatilimGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-USD'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'USD',
+        ));
+        $tl = (new VakifKatilimGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-TL'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'TL',
+        ));
+        $rub = (new VakifKatilimGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-RUB'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'RUB',
+        ));
+
+        $this->assertSame('0840', $usd->fields['FECCurrencyCode']);
+        $this->assertSame('0949', $tl->fields['FECCurrencyCode']);
+        $this->assertSame('0810', $rub->fields['FECCurrencyCode']);
+    }
+
+    public function testCreatePaymentFormRejectsUnsupportedCurrency(): void
+    {
+        $this->expectException(GatewayException::class);
+        (new VakifKatilimGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-CHF'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'CHF',
+        ));
+    }
+
     public function testPayReturnsPendingForm(): void
     {
         $response = (new VakifKatilimGateway($this->config([

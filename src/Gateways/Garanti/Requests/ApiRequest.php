@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace OmniPayment\Gateways\Garanti\Requests;
 
-use OmniPayment\Support\Currency;
+use OmniPayment\Exceptions\GatewayException;
+use OmniPayment\Gateways\Garanti\GarantiCurrency;
 use OmniPayment\Support\Hash\GarantiHash;
 
 final class ApiRequest
@@ -60,7 +61,7 @@ final class ApiRequest
             'Type' => 'orderinq',
             'ListPageNum' => '0',
             'Amount' => (string) $amount,
-            'CurrencyCode' => Currency::numeric($currency),
+            'CurrencyCode' => self::currencyCode($currency),
             'CardholderPresentCode' => '0',
             'MotoInd' => 'N',
         ];
@@ -74,7 +75,7 @@ final class ApiRequest
         return [
             'Type' => 'void',
             'Amount' => (string) $amount,
-            'CurrencyCode' => Currency::numeric($currency),
+            'CurrencyCode' => self::currencyCode($currency),
             'OriginalRetrefNum' => $retrefNum,
             'CardholderPresentCode' => '0',
             'MotoInd' => 'N',
@@ -89,7 +90,7 @@ final class ApiRequest
         return [
             'Type' => 'refund',
             'Amount' => (string) $amount,
-            'CurrencyCode' => Currency::numeric($currency),
+            'CurrencyCode' => self::currencyCode($currency),
             'OriginalRetrefNum' => $retrefNum,
             'CardholderPresentCode' => '0',
             'MotoInd' => 'N',
@@ -104,10 +105,20 @@ final class ApiRequest
         return [
             'Type' => 'postauth',
             'Amount' => (string) $amount,
-            'CurrencyCode' => Currency::numeric($currency),
+            'CurrencyCode' => self::currencyCode($currency),
             'OriginalRetrefNum' => $retrefNum,
             'CardholderPresentCode' => '0',
             'MotoInd' => 'N',
         ];
+    }
+
+    private static function currencyCode(string $currency): string
+    {
+        $parsed = GarantiCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
+            throw new GatewayException("Garanti currency [{$currency}] is not supported.");
+        }
+
+        return $parsed->numeric();
     }
 }
