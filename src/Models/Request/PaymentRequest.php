@@ -25,6 +25,13 @@ final class PaymentRequest
         public readonly ?string $panCode = null,
         public readonly ?string $customerNumber = null,
         public readonly ?int $surchargeAmount = null,
+        public readonly ?string $paymentCode = null,
+        public readonly ?int $salesMediaType = null,
+        public readonly ?int $applicationId = null,
+        public readonly ?bool $useStoredCard = null,
+        public readonly ?string $balanceTransferId = null,
+        public readonly ?int $productId = null,
+        public readonly ?int $walletId = null,
     ) {
     }
 

@@ -14,6 +14,8 @@ use OmniPayment\Contracts\SupportsCardList;
 use OmniPayment\Contracts\SupportsCardVerification;
 use OmniPayment\Contracts\SupportsInstallmentQuery;
 use OmniPayment\Contracts\SupportsIyzicoServices;
+use OmniPayment\Contracts\SupportsMetropolServices;
+use OmniPayment\Contracts\SupportsOtp;
 use OmniPayment\Contracts\SupportsPoints;
 use OmniPayment\Contracts\SupportsRecurring;
 use OmniPayment\Contracts\SupportsPartialRefund;
@@ -25,6 +27,7 @@ use OmniPayment\Contracts\SupportsRefund;
 use OmniPayment\Contracts\SupportsReversal;
 use OmniPayment\Contracts\SupportsSettlementQuery;
 use OmniPayment\Contracts\SupportsThreeD;
+use OmniPayment\Contracts\SupportsTokenFlexServices;
 use OmniPayment\Contracts\SupportsTokenization;
 use OmniPayment\Exceptions\GatewayException;
 use OmniPayment\Gateways\Akbank\AkbankGateway;
@@ -37,12 +40,14 @@ use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
 use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
+use OmniPayment\Gateways\Metropol\MetropolGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
 use OmniPayment\Gateways\QnbNestpay\QnbNestpayGateway;
 use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
 use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
+use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
 use OmniPayment\Gateways\VakifKatilim\VakifKatilimGateway;
 use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
@@ -69,6 +74,7 @@ use OmniPayment\Models\Request\PointSaleRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
 use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
+use OmniPayment\Models\Request\ResendOtpRequest;
 use OmniPayment\Models\Request\RecurringQueryRequest;
 use OmniPayment\Models\Request\RecurringRequest;
 use OmniPayment\Models\Request\RecurringUpdateRequest;
@@ -79,6 +85,7 @@ use OmniPayment\Models\Request\SettlementRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
 use OmniPayment\Models\Request\TokenizeRequest;
 use OmniPayment\Models\Request\UpdateCardRequest;
+use OmniPayment\Models\Request\VerifyOtpRequest;
 use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Models\Response\AgricultureLimitResponse;
 use OmniPayment\Models\Response\AgriculturePlanResponse;
@@ -91,6 +98,7 @@ use OmniPayment\Models\Response\DeleteCardResponse;
 use OmniPayment\Models\Response\InstallmentQueryResponse;
 use OmniPayment\Models\Response\ListCardsResponse;
 use OmniPayment\Models\Response\OpenBatchResponse;
+use OmniPayment\Models\Response\OtpResponse;
 use OmniPayment\Models\Response\PartialRefundResponse;
 use OmniPayment\Models\Response\PaymentFormResponse;
 use OmniPayment\Models\Response\PaymentResponse;
@@ -140,6 +148,24 @@ final class PaymentClient
     public static function multinet(array $config, array $options = []): self
     {
         return new self(new MultinetGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function tokenflex(array $config, array $options = []): self
+    {
+        return new self(new TokenFlexGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function metropol(array $config, array $options = []): self
+    {
+        return new self(new MetropolGateway($config, $options));
     }
 
     /**
@@ -439,6 +465,26 @@ final class PaymentClient
         $gateway = $this->gateway;
 
         return $gateway->capture($request);
+    }
+
+    public function verifyOtp(VerifyOtpRequest $request): OtpResponse
+    {
+        $this->assertCapability(SupportsOtp::class);
+
+        /** @var PaymentGatewayInterface&SupportsOtp $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->verifyOtp($request);
+    }
+
+    public function resendOtp(ResendOtpRequest $request): OtpResponse
+    {
+        $this->assertCapability(SupportsOtp::class);
+
+        /** @var PaymentGatewayInterface&SupportsOtp $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->resendOtp($request);
     }
 
     public function preAuth(PreAuthRequest $request): PreAuthResponse
@@ -880,9 +926,95 @@ final class PaymentClient
     /**
      * @return array<string, mixed>
      */
+    public function usableWallets(string $cardNo): array
+    {
+        return $this->metropolServices()->usableWallets($cardNo);
+    }
+
     public function healthCheck(): array
     {
-        return $this->iyzicoServices()->healthCheck();
+        if ($this->gateway instanceof SupportsIyzicoServices) {
+            return $this->iyzicoServices()->healthCheck();
+        }
+
+        return $this->tokenFlexServices()->healthCheck();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function eod(int $batchNo): array
+    {
+        return $this->tokenFlexServices()->eod($batchNo);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function batchSummary(int $batchNo): array
+    {
+        return $this->tokenFlexServices()->batchSummary($batchNo);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function batchTransactions(int $batchNo): array
+    {
+        return $this->tokenFlexServices()->batchTransactions($batchNo);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function transactionsByDate(string $date, ?int $filterMerchantNo = null, ?int $filterTerminalNo = null): array
+    {
+        return $this->tokenFlexServices()->transactionsByDate($date, $filterMerchantNo, $filterTerminalNo);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function allTransactionsByDateRange(string $startDate, string $endDate): array
+    {
+        return $this->tokenFlexServices()->allTransactionsByDateRange($startDate, $endDate);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function nonApplicationTransactions(
+        string $startDate,
+        string $endDate,
+        int $filterMerchantNo,
+        ?int $filterTerminalNo = null,
+    ): array {
+        return $this->tokenFlexServices()->nonApplicationTransactions(
+            $startDate,
+            $endDate,
+            $filterMerchantNo,
+            $filterTerminalNo,
+        );
+    }
+
+    private function metropolServices(): SupportsMetropolServices
+    {
+        $this->assertCapability(SupportsMetropolServices::class);
+
+        /** @var PaymentGatewayInterface&SupportsMetropolServices $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway;
+    }
+
+    private function tokenFlexServices(): SupportsTokenFlexServices
+    {
+        $this->assertCapability(SupportsTokenFlexServices::class);
+
+        /** @var PaymentGatewayInterface&SupportsTokenFlexServices $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway;
     }
 
     private function iyzicoServices(): SupportsIyzicoServices

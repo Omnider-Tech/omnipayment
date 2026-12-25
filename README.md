@@ -6,18 +6,20 @@ Uygulama kodu bankaya özel XML, hash veya uç adresleriyle uğraşmaz. `Payment
 
 Bu paket bağımsızdır. Başka bir ürün veya SDK’ya bağlı değildir.
 
-İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard** ve **Multinet** eklendi. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır. Harici ödeme kuruluşu olarak **iyzico** vardır; banka tablosuna dahil değildir.
+İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard**, **Multinet**, **TokenFlex** ve **Metropol** eklendi; bunlar banka tablosuna dahil değildir. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır. Harici ödeme kuruluşu olarak **iyzico** vardır; banka tablosuna dahil değildir.
 
-Banka dokümanları: [`readme/`](readme/). Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
+Dokümanlar: [`readme/`](readme/). Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 
 ## Ne sağlar
 
-- Tek `PaymentClient` ile banka / yemek kartı / ödeme kuruluşu seçimi (`vakifbank`, `setcard`, `multinet`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`, `iyzico`)
+- Tek `PaymentClient` ile banka / yemek kartı / ödeme kuruluşu seçimi (`vakifbank`, `setcard`, `multinet`, `tokenflex`, `metropol`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`, `iyzico`)
 - Tutarların minor unit tutulması (`1050` = 10.50)
 - 3D Secure, non-secure satış, ön provizyon, iptal, iade, sorgu
 - Bankaya özel yetenekler: taksit, kart saklama, puan, tarım kart, recurring, mutabakat
 - Setcard QR tahsilat, sipariş sorgu, iade, teknik iptal ve Web 1.2 form
 - Multinet 3D form tahsilat, işlem sorgu, iptal, iade ve teknik iptal
+- TokenFlex ödeme kodu / QR tahsilat, OTP, Confirm, Rollback, Void, OIS harcama itirazı, gün sonu ve raporlama
+- Metropol kart + SMS OTP tahsilat, cüzdan seçimi, sorgu, iptal ve iade
 - Akbank 3D Pay Hosting form tahsilat, sipariş dökümü, iptal ve iade
 - NestPay 3D Pay Hosting form, ORDERSTATUS sorgu, iptal, iade, ön provizyon ve capture
 - PayFor 3DHost form, OrderInquiry sorgu, Void iptal, Refund iade, PreAuth ve PostAuth
@@ -45,44 +47,43 @@ Paket Packagist’te yayınlanana kadar yerel path ile kurulabilir.
 
 Yeni banka eklendiğinde bu tabloya bir sütun eklenir. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili bankanın o işlemi desteklediğini gösterir.
 
-| İşlem | Vakıfbank | Setcard | Multinet | Akbank | Garanti | Kuveyt | Vakıf Katılım | NestPay bankaları | PayFor bankaları |
-|-------|-----------|---------|----------|--------|---------|--------|---------------|-------------------|------------------|
-| Satış (`pay`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| 3D Secure formu oluşturma (`createThreeDForm`) | Evet | — | — | — | — | Evet | — | — | — |
-| 3D Secure dönüş doğrulama (`verify`) | Evet | — | — | — | — | Evet | — | — | — |
-| Ortak ödeme formu oluşturma (`createPaymentForm`) | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
-| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
-| Ön provizyon (`preAuth`) | Evet | — | — | — | Evet | — | — | Evet | Evet |
-| Provizyon kapama (`capture`) | Evet | — | — | — | Evet | — | Evet | Evet | Evet |
-| İptal (`cancel`) | Evet | — | — | Evet | Evet | Evet | Evet | Evet | Evet |
-| İade (`refund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| Teknik iptal (`reversal`) | Evet | Evet | Evet | — | — | — | — | — | — |
-| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| Detaylı işlem sorgulama (`queryDetailed`) | — | Evet | — | — | — | — | — | — | — |
-| Taksit sorgulama (`queryInstallments`) | Evet | — | — | — | — | — | — | — | — |
-| Vade farklı taksitli satış (`vftPay`) | Evet | — | — | — | — | — | — | — | — |
-| Müşteri oluşturma (`createCustomer`) | Evet | — | — | — | — | — | — | — | — |
-| Müşteri güncelleme (`updateCustomer`) | Evet | — | — | — | — | — | — | — | — |
-| Kart kaydetme (`tokenize`) | Evet | — | — | — | — | — | — | — | — |
-| Kayıtlı kart güncelleme (`updateCard`) | Evet | — | — | — | — | — | — | — | — |
-| Kayıtlı kartları listeleme (`listCards`) | Evet | — | — | — | — | — | — | — | — |
-| Kayıtlı kart silme (`deleteCard`) | Evet | — | — | — | — | — | — | — | — |
-| Kart doğrulama (`verifyCard`) | Evet | — | — | — | — | — | — | — | — |
-| Kampanya sorgulama (`queryCampaigns`) | Evet | — | — | — | — | — | — | — | — |
-| Puan sorgulama (`queryPoints`) | Evet | — | — | — | — | — | — | — | — |
-| Puan ile satış (`payWithPoints`) | Evet | — | — | — | — | — | — | — | — |
-| Tarım kart satışı (`agricultureSale`) | Evet | — | — | — | — | — | — | — | — |
-| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | Evet | — | — | — | — | — | — | — | — |
-| Tarım kart limit sorgulama (`agricultureLimit`) | Evet | — | — | — | — | — | — | — | — |
-| Tarım kart vade planı sorgulama (`agriculturePlan`) | Evet | — | — | — | — | — | — | — | — |
-| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | Evet | — | — | — | — | — | — | — | — |
-| Tekrarlayan ödeme oluşturma (`createRecurring`) | Evet | — | — | — | — | — | — | — | — |
-| Tekrarlayan ödeme sorgulama (`queryRecurring`) | Evet | — | — | — | — | — | — | — | — |
-| Tekrarlayan ödeme güncelleme (`updateRecurring`) | Evet | — | — | — | — | — | — | — | — |
-| Mutabakat özeti (`settlement`) | Evet | — | — | — | — | — | — | — | — |
-| Mutabakat detayı (`settlementDetail`) | Evet | — | — | — | — | — | — | — | — |
-| Açık gün sonu sorgulama (`openBatch`) | Evet | — | — | — | — | — | — | — | — |
+| İşlem | Vakıfbank | Akbank | Garanti | Kuveyt | Vakıf Katılım | NestPay bankaları | PayFor bankaları |
+|-------|-----------|--------|---------|--------|---------------|-------------------|------------------|
+| Satış (`pay`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| 3D Secure formu oluşturma (`createThreeDForm`) | Evet | — | — | Evet | — | — | — |
+| 3D Secure dönüş doğrulama (`verify`) | Evet | — | — | Evet | — | — | — |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | — | Evet | Evet | — | Evet | Evet | Evet |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | — | Evet | Evet | — | Evet | Evet | Evet |
+| Ön provizyon (`preAuth`) | Evet | — | Evet | — | — | Evet | Evet |
+| Provizyon kapama (`capture`) | Evet | — | Evet | — | Evet | Evet | Evet |
+| İptal (`cancel`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| İade (`refund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Teknik iptal (`reversal`) | Evet | — | — | — | — | — | — |
+| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| Taksit sorgulama (`queryInstallments`) | Evet | — | — | — | — | — | — |
+| Vade farklı taksitli satış (`vftPay`) | Evet | — | — | — | — | — | — |
+| Müşteri oluşturma (`createCustomer`) | Evet | — | — | — | — | — | — |
+| Müşteri güncelleme (`updateCustomer`) | Evet | — | — | — | — | — | — |
+| Kart kaydetme (`tokenize`) | Evet | — | — | — | — | — | — |
+| Kayıtlı kart güncelleme (`updateCard`) | Evet | — | — | — | — | — | — |
+| Kayıtlı kartları listeleme (`listCards`) | Evet | — | — | — | — | — | — |
+| Kayıtlı kart silme (`deleteCard`) | Evet | — | — | — | — | — | — |
+| Kart doğrulama (`verifyCard`) | Evet | — | — | — | — | — | — |
+| Kampanya sorgulama (`queryCampaigns`) | Evet | — | — | — | — | — | — |
+| Puan sorgulama (`queryPoints`) | Evet | — | — | — | — | — | — |
+| Puan ile satış (`payWithPoints`) | Evet | — | — | — | — | — | — |
+| Tarım kart satışı (`agricultureSale`) | Evet | — | — | — | — | — | — |
+| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | Evet | — | — | — | — | — | — |
+| Tarım kart limit sorgulama (`agricultureLimit`) | Evet | — | — | — | — | — | — |
+| Tarım kart vade planı sorgulama (`agriculturePlan`) | Evet | — | — | — | — | — | — |
+| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | Evet | — | — | — | — | — | — |
+| Tekrarlayan ödeme oluşturma (`createRecurring`) | Evet | — | — | — | — | — | — |
+| Tekrarlayan ödeme sorgulama (`queryRecurring`) | Evet | — | — | — | — | — | — |
+| Tekrarlayan ödeme güncelleme (`updateRecurring`) | Evet | — | — | — | — | — | — |
+| Mutabakat özeti (`settlement`) | Evet | — | — | — | — | — | — |
+| Mutabakat detayı (`settlementDetail`) | Evet | — | — | — | — | — | — |
+| Açık gün sonu sorgulama (`openBatch`) | Evet | — | — | — | — | — | — |
 
 ### NestPay bankaları
 
@@ -170,6 +171,36 @@ Bu bankalar ortak `PayForGateway` sınıfını kullanır. İlk sütun işlemin n
 | Mutabakat detayı (`settlementDetail`) | — | — | — |
 | Açık gün sonu sorgulama (`openBatch`) | — | — | — |
 
+## Yemek kartları
+
+Setcard, Multinet, TokenFlex ve Metropol banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili yemek kartının o işlemi desteklediğini gösterir.
+
+| İşlem | Setcard | Multinet | TokenFlex | Metropol |
+|-------|---------|----------|-----------|----------|
+| Satış (`pay`) | Evet | Evet | Evet | Evet |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet | Evet | — | — |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet | Evet | — | — |
+| Provizyon kapama (`capture`) | — | — | Evet | — |
+| İptal (`cancel`) | — | — | Evet | Evet |
+| İade (`refund`) | Evet | Evet | Evet | Evet |
+| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet |
+| Teknik iptal (`reversal`) | Evet | Evet | — | — |
+| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet |
+| OTP doğrulama (`verifyOtp`) | — | — | Evet | Evet |
+| OTP yeniden gönderme (`resendOtp`) | — | — | Evet | Evet |
+| Detaylı işlem sorgulama (`queryDetailed`) | Evet | — | — | — |
+| Mutabakat özeti (`settlement`) | — | — | Evet | — |
+| Mutabakat detayı (`settlementDetail`) | — | — | Evet | — |
+| Açık gün sonu sorgulama (`openBatch`) | — | — | Evet | — |
+| Gün sonu (`eod`) | — | — | Evet | — |
+| Batch özeti (`batchSummary`) | — | — | Evet | — |
+| Batch işlem listesi (`batchTransactions`) | — | — | Evet | — |
+| Günlük işlem listesi (`transactionsByDate`) | — | — | Evet | — |
+| Tarih aralığı işlem listesi (`allTransactionsByDateRange`) | — | — | Evet | — |
+| Application dışı işlem listesi (`nonApplicationTransactions`) | — | — | Evet | — |
+| Servis sağlık kontrolü (`healthCheck`) | — | — | Evet | — |
+| Kullanılabilir cüzdan listesi (`usableWallets`) | — | — | — | Evet |
+
 ## Harici Ödeme Kuruluşu
 
 iyzico banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili kuruluşun o işlemi desteklediğini gösterir.
@@ -237,17 +268,19 @@ iyzico banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablo
 | PayPos / SoftPOS işlemi (`payPos`) | Evet |
 | Servis sağlık kontrolü (`healthCheck`) | Evet |
 
-Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard ve Multinet yalnızca TRY kabul eder. Yeni Akbank bu beş para birimini kabul eder. Vakıfbank istekte `currency` olarak `VakifbankCurrency` değerini alır; verilmezse `TRY` gider. Garanti ve Vakıf Katılım `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Garanti istekte `GarantiCurrency` değerini alır; RUB bankaya `810` gider. Vakıf Katılım istekte `VakifKatilimCurrency` değerini alır; RUB bankaya `0810` gider. NestPay ve PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. NestPay istekte `currency` olarak `NestPayCurrency` değerini alır; verilmezse `TRY` gider. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. Kuveyt istekte `KuveytCurrency` değerini alır; verilmezse `TRY` gider. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider.
+Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet, TokenFlex ve Metropol yalnızca TRY kabul eder. Yeni Akbank bu beş para birimini kabul eder. Vakıfbank istekte `currency` olarak `VakifbankCurrency` değerini alır; verilmezse `TRY` gider. Garanti ve Vakıf Katılım `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Garanti istekte `GarantiCurrency` değerini alır; RUB bankaya `810` gider. Vakıf Katılım istekte `VakifKatilimCurrency` değerini alır; RUB bankaya `0810` gider. NestPay ve PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. NestPay istekte `currency` olarak `NestPayCurrency` değerini alır; verilmezse `TRY` gider. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. Kuveyt istekte `KuveytCurrency` değerini alır; verilmezse `TRY` gider. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider.
 
-## Banka dokümanları
+## Dokümanlar ve örnekler
 
-Config, tahsilat akışı, uçlar ve test ortamı her bankanın kendi dosyasındadır.
+Config, tahsilat akışı, uçlar ve test ortamı her kuruluşun kendi dosyasındadır. Kod örnekleri yalnızca `example/` klasöründedir.
 
-| Banka | Doküman | Örnek |
-|-------|---------|--------|
+| Kuruluş | Doküman | Örnek |
+|---------|---------|--------|
 | Vakıfbank | [`readme/vakifbank.md`](readme/vakifbank.md) | [`example/vakifbank.php`](example/vakifbank.php) |
 | Setcard | [`readme/setcard.md`](readme/setcard.md) | [`example/setcard.php`](example/setcard.php) |
 | Multinet | [`readme/multinet.md`](readme/multinet.md) | [`example/multinet.php`](example/multinet.php) |
+| TokenFlex | [`readme/tokenflex.md`](readme/tokenflex.md) | [`example/tokenflex.php`](example/tokenflex.php) |
+| Metropol | [`readme/metropol.md`](readme/metropol.md) | [`example/metropol.php`](example/metropol.php) |
 | Akbank | [`readme/akbank.md`](readme/akbank.md) | [`example/akbank.php`](example/akbank.php) |
 | Akbank NestPay | [`readme/akbank-nestpay.md`](readme/akbank-nestpay.md) | [`example/akbank_nestpay.php`](example/akbank_nestpay.php) |
 | İş Bankası NestPay | [`readme/isbank-nestpay.md`](readme/isbank-nestpay.md) | [`example/isbank_nestpay.php`](example/isbank_nestpay.php) |
@@ -265,33 +298,6 @@ Config, tahsilat akışı, uçlar ve test ortamı her bankanın kendi dosyasınd
 | Kuveyt Türk | [`readme/kuveyt.md`](readme/kuveyt.md) | [`example/kuveyt.php`](example/kuveyt.php) |
 | Vakıf Katılım | [`readme/vakif-katilim.md`](readme/vakif-katilim.md) | [`example/vakif_katilim.php`](example/vakif_katilim.php) |
 | iyzico | [`readme/iyzico.md`](readme/iyzico.md) | [`example/iyzico.php`](example/iyzico.php) |
-
-## Örnekler
-
-Kod örnekleri yalnızca `example/` klasöründedir.
-
-| Banka | Dosya |
-|-------|--------|
-| Vakıfbank | [`example/vakifbank.php`](example/vakifbank.php) |
-| Setcard | [`example/setcard.php`](example/setcard.php) |
-| Multinet | [`example/multinet.php`](example/multinet.php) |
-| Akbank | [`example/akbank.php`](example/akbank.php) |
-| Akbank NestPay | [`example/akbank_nestpay.php`](example/akbank_nestpay.php) |
-| İş Bankası NestPay | [`example/isbank_nestpay.php`](example/isbank_nestpay.php) |
-| Halkbank NestPay | [`example/halkbank_nestpay.php`](example/halkbank_nestpay.php) |
-| Ziraat NestPay | [`example/ziraat_nestpay.php`](example/ziraat_nestpay.php) |
-| TEB NestPay | [`example/teb_nestpay.php`](example/teb_nestpay.php) |
-| QNB NestPay | [`example/qnb_nestpay.php`](example/qnb_nestpay.php) |
-| ING NestPay | [`example/ingbank_nestpay.php`](example/ingbank_nestpay.php) |
-| Şekerbank NestPay | [`example/sekerbank_nestpay.php`](example/sekerbank_nestpay.php) |
-| Anadolubank NestPay | [`example/anadolubank_nestpay.php`](example/anadolubank_nestpay.php) |
-| QNB PayFor | [`example/qnb_payfor.php`](example/qnb_payfor.php) |
-| Enpara PayFor | [`example/enpara_payfor.php`](example/enpara_payfor.php) |
-| Ziraat Katılım PayFor | [`example/ziraat_katilim_payfor.php`](example/ziraat_katilim_payfor.php) |
-| Garanti BBVA | [`example/garanti.php`](example/garanti.php) |
-| Kuveyt Türk | [`example/kuveyt.php`](example/kuveyt.php) |
-| Vakıf Katılım | [`example/vakif_katilim.php`](example/vakif_katilim.php) |
-| iyzico | [`example/iyzico.php`](example/iyzico.php) |
 
 ## Geliştirme
 
