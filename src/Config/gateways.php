@@ -11,6 +11,8 @@ use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
 use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
 use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
+use OmniPayment\Gateways\Param\ParamGateway;
+use OmniPayment\Gateways\PayTr\PayTrGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Metropol\MetropolGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
@@ -20,6 +22,7 @@ use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
+use OmniPayment\Gateways\Tosla\ToslaGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
 use OmniPayment\Gateways\VakifKatilim\VakifKatilimGateway;
 use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
@@ -50,4 +53,7 @@ return [
     'kuveyt' => KuveytGateway::class,
     'vakif_katilim' => VakifKatilimGateway::class,
     'iyzico' => IyzicoGateway::class,
+    'paytr' => PayTrGateway::class,
+    'param' => ParamGateway::class,
+    'tosla' => ToslaGateway::class,
 ];

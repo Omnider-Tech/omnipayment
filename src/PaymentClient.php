@@ -20,6 +20,8 @@ use OmniPayment\Contracts\SupportsPoints;
 use OmniPayment\Contracts\SupportsRecurring;
 use OmniPayment\Contracts\SupportsPartialRefund;
 use OmniPayment\Contracts\SupportsPaymentForm;
+use OmniPayment\Contracts\SupportsParamServices;
+use OmniPayment\Contracts\SupportsPayTrServices;
 use OmniPayment\Contracts\SupportsPreAuth;
 use OmniPayment\Contracts\SupportsQuery;
 use OmniPayment\Contracts\SupportsQueryDetailed;
@@ -39,6 +41,8 @@ use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
 use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
 use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
+use OmniPayment\Gateways\Param\ParamGateway;
+use OmniPayment\Gateways\PayTr\PayTrGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Metropol\MetropolGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
@@ -48,6 +52,7 @@ use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
+use OmniPayment\Gateways\Tosla\ToslaGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
 use OmniPayment\Gateways\VakifKatilim\VakifKatilimGateway;
 use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
@@ -337,6 +342,33 @@ final class PaymentClient
     public static function iyzico(array $config, array $options = []): self
     {
         return new self(new IyzicoGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function paytr(array $config, array $options = []): self
+    {
+        return new self(new PayTrGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function param(array $config, array $options = []): self
+    {
+        return new self(new ParamGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function tosla(array $config, array $options = []): self
+    {
+        return new self(new ToslaGateway($config, $options));
     }
 
     /**
@@ -742,6 +774,13 @@ final class PaymentClient
      */
     public function queryBin(string $binNumber, ?string $conversationId = null): array
     {
+        if ($this->gateway instanceof SupportsPayTrServices) {
+            return $this->paytrServices()->queryBin($binNumber, $conversationId);
+        }
+        if ($this->gateway instanceof SupportsParamServices) {
+            return $this->paramServices()->queryBin($binNumber, $conversationId);
+        }
+
         return $this->iyzicoServices()->queryBin($binNumber, $conversationId);
     }
 
@@ -812,6 +851,10 @@ final class PaymentClient
      */
     public function createLink(array $payload): array
     {
+        if ($this->gateway instanceof SupportsPayTrServices) {
+            return $this->paytrServices()->createLink($payload);
+        }
+
         return $this->iyzicoServices()->createLink($payload);
     }
 
@@ -862,7 +905,257 @@ final class PaymentClient
      */
     public function deleteLink(string $token): array
     {
+        if ($this->gateway instanceof SupportsPayTrServices) {
+            return $this->paytrServices()->deleteLink($token);
+        }
+
         return $this->iyzicoServices()->deleteLink($token);
+    }
+
+    public function createEftPaymentForm(PaymentFormRequest $request): PaymentFormResponse
+    {
+        return $this->paytrServices()->createEftPaymentForm($request);
+    }
+
+    public function createBkmForm(PaymentFormRequest $request): ThreeDFormResponse
+    {
+        return $this->paytrServices()->createBkmForm($request);
+    }
+
+    public function createStoredCardThreeDForm(
+        PaymentFormRequest $request,
+        string $utoken,
+        string $ctoken,
+        ?string $cvv = null,
+        int $installment = 1,
+    ): ThreeDFormResponse {
+        return $this->paytrServices()->createStoredCardThreeDForm($request, $utoken, $ctoken, $cvv, $installment);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function installmentRates(?string $requestId = null): array
+    {
+        if ($this->gateway instanceof SupportsParamServices) {
+            return $this->paramServices()->installmentRates($requestId);
+        }
+
+        return $this->paytrServices()->installmentRates($requestId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function sendLinkSms(string $id, string $cellPhone): array
+    {
+        return $this->paytrServices()->sendLinkSms($id, $cellPhone);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function sendLinkEmail(string $id, string $email): array
+    {
+        return $this->paytrServices()->sendLinkEmail($id, $email);
+    }
+
+    public function verifyLinkCallback(PaymentFormVerifyRequest $request): PaymentResponse
+    {
+        return $this->paytrServices()->verifyLinkCallback($request);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function transactionHistory(string $startDate, string $endDate, ?string $type = null, ?string $status = null): array
+    {
+        if ($this->gateway instanceof SupportsParamServices) {
+            return $this->paramServices()->transactionHistory($startDate, $endDate, $type, $status);
+        }
+
+        return $this->paytrServices()->transactionHistory($startDate, $endDate);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function companyRates(): array
+    {
+        return $this->paramServices()->companyRates();
+    }
+
+    /**
+     * @param array<string, mixed> $rates
+     * @return array<string, mixed>
+     */
+    public function updateSpecialRates(string $rateId, array $rates): array
+    {
+        return $this->paramServices()->updateSpecialRates($rateId, $rates);
+    }
+
+    public function payLegacy(PaymentRequest $request): PaymentResponse
+    {
+        return $this->paramServices()->payLegacy($request);
+    }
+
+    public function payPosOdeme(PaymentRequest $request): PaymentResponse
+    {
+        return $this->paramServices()->payPosOdeme($request);
+    }
+
+    public function payWns(PaymentRequest $request): PaymentResponse
+    {
+        return $this->paramServices()->payWns($request);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function queryByReceipt(string $dekontId, ?string $orderId = null, ?string $islemId = null): array
+    {
+        return $this->paramServices()->queryByReceipt($dekontId, $orderId, $islemId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function cancelByReceipt(string $dekontId, string $status = 'IPTAL'): array
+    {
+        return $this->paramServices()->cancelByReceipt($dekontId, $status);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function refundByReceipt(string $dekontId, int $amount, string $status = 'IADE'): array
+    {
+        return $this->paramServices()->refundByReceipt($dekontId, $amount, $status);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function sendReceipt(string $dekontId, string $email): array
+    {
+        return $this->paramServices()->sendReceipt($dekontId, $email);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function etsKontrol(string $kisiTc): array
+    {
+        return $this->paramServices()->etsKontrol($kisiTc);
+    }
+
+    public function createSharedPaymentForm(PaymentFormRequest $request): PaymentFormResponse
+    {
+        return $this->paramServices()->createSharedPaymentForm($request);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function sharedPaymentList(string $startDate, string $endDate, ?string $terminalId = null, ?string $kisiTc = null): array
+    {
+        return $this->paramServices()->sharedPaymentList($startDate, $endDate, $terminalId, $kisiTc);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function sendHostReceipt(string $dekontId, string $email, ?string $clientIp = null): array
+    {
+        return $this->paramServices()->sendHostReceipt($dekontId, $email, $clientIp);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function instructionPreview(array $payload): array
+    {
+        return $this->paramServices()->instructionPreview($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function instructionSave(array $payload): array
+    {
+        return $this->paramServices()->instructionSave($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function instructionList(array $payload): array
+    {
+        return $this->paramServices()->instructionList($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function instructionDetail(array $payload): array
+    {
+        return $this->paramServices()->instructionDetail($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function instructionActivate(array $payload): array
+    {
+        return $this->paramServices()->instructionActivate($payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function instructionDeactivate(array $payload): array
+    {
+        return $this->paramServices()->instructionDeactivate($payload);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function encryptInstructionCard(string $cardNumber, string $merchantUid): array
+    {
+        return $this->paramServices()->encryptInstructionCard($cardNumber, $merchantUid);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function platformTransfer(array $payload): array
+    {
+        return $this->paytrServices()->platformTransfer($payload);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function returnedTransfers(string $startDate, string $endDate, bool $dummy = false): array
+    {
+        return $this->paytrServices()->returnedTransfers($startDate, $endDate, $dummy);
+    }
+
+    /**
+     * @param list<array<string, mixed>>|string $transInfo
+     * @return array<string, mixed>
+     */
+    public function sendReturnedFromAccount(string $transId, array|string $transInfo): array
+    {
+        return $this->paytrServices()->sendReturnedFromAccount($transId, $transInfo);
     }
 
     /**
@@ -1022,6 +1315,26 @@ final class PaymentClient
         $this->assertCapability(SupportsIyzicoServices::class);
 
         /** @var PaymentGatewayInterface&SupportsIyzicoServices $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway;
+    }
+
+    private function paytrServices(): SupportsPayTrServices
+    {
+        $this->assertCapability(SupportsPayTrServices::class);
+
+        /** @var PaymentGatewayInterface&SupportsPayTrServices $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway;
+    }
+
+    private function paramServices(): SupportsParamServices
+    {
+        $this->assertCapability(SupportsParamServices::class);
+
+        /** @var PaymentGatewayInterface&SupportsParamServices $gateway */
         $gateway = $this->gateway;
 
         return $gateway;
