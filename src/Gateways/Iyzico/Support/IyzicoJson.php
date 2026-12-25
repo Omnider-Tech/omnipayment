@@ -8,9 +8,6 @@ use OmniPayment\Support\Currency;
 
 final class IyzicoJson
 {
-    /** @var list<string> */
-    public const CURRENCIES = ['TRY', 'USD', 'EUR', 'GBP'];
-
     /**
      * @param array<string, mixed> $payload
      */

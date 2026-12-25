@@ -1,0 +1,32 @@
+# Vakıfbank
+
+Vakıfbank PayFlex / VPOS 7/24 sanal POS’udur. SDK adı `vakifbank`. Kart üye iş yeri formunda alınır. 3D Secure için `createThreeDForm()` / `verify()` kullanılır; ardından `pay()` tamamlanır. Non-secure satış `allow_non_secure` ister.
+
+Ana tablo: [`README.md`](../README.md). Kullanım: [`example/vakifbank.php`](../example/vakifbank.php).
+
+## Config
+
+`merchant_id`, `password`, `terminal_no`, `test_mode`, `timeout`, `allow_non_secure`, `success_url` / `failure_url`, isteğe bağlı `merchant_type` ve `sub_merchant_id`.
+
+Alt bayi işlemleri ayrı bir metot değildir; `merchant_type` ve `sub_merchant_id` ile açılır.
+
+## Tahsilat
+
+- Tutar SDK’da minor unit’tir: `1050` = 10.50. Bankaya `10.50` gider.
+- Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`.
+- `pay()` kart ve `clientIp` ister.
+- Surcharge satış `pay()` üzerinden `surchargeAmount` ile yapılır.
+- Half secure kapalıdır; 3D yalnızca full secure (`Status=Y`, `MdStatus=1`, ECI `02|05`) kabul edilir.
+- Cevaptaki `TransactionId` saklanır; iptal, iade, capture ve sorgu bununla yapılır.
+
+## Ek işlemler
+
+Ön provizyon, capture, iptal, iade, kısmi iade, teknik iptal, sorgu, taksit, müşteri / kart saklama, puan, kampanya, tarım kart, tekrarlayan ödeme ve mutabakat desteklenir. Desteklenen metotlar ana README tablosundadır.
+
+## Uçlar
+
+| Servis | Test | Canlı |
+|--------|------|-------|
+| 3D Enrollment | `https://3dsecuretest.vakifbank.com.tr:4443/MPIAPI/MPI_Enrollment.aspx` | `https://3dsecure.vakifbank.com.tr:4443/MPIAPI/MPI_Enrollment.aspx` |
+| VPOS | `https://onlineodemetest.vakifbank.com.tr:4443/VposService/v3/Vposreq.aspx` | `https://onlineodeme.vakifbank.com.tr:4443/VposService/v3/Vposreq.aspx` |
+| UIService | `https://onlineodemetest.vakifbank.com.tr:4443/UIService/` | `https://onlineodeme.vakifbank.com.tr:4443/UIService/` |

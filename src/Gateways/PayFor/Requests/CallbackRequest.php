@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\PayFor\Requests;
 
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\PayFor\PayForCurrency;
 use OmniPayment\Gateways\PayFor\Support\PayForXml;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\PayForHash;
-use Throwable;
 
 final class CallbackRequest
 {
@@ -45,9 +45,7 @@ final class CallbackRequest
             throw new VerificationException('amount is required for PayFor payment form verification.');
         }
 
-        try {
-            Currency::numeric($request->currency);
-        } catch (Throwable) {
+        if (PayForCurrency::tryFromRequest($request->currency) === null) {
             throw new VerificationException("PayFor currency [{$request->currency}] is not supported.");
         }
 

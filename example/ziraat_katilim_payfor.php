@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\PayFor\PayForCurrency;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -88,7 +89,10 @@ $form = $client->createPaymentForm(new PaymentFormRequest(
     order: new Order($orderId),
     successUrl: $successUrl,
     errorUrl: $errorUrl,
+    currency: PayForCurrency::Try->value,
 ));
+// Dövizli POS: currency: PayForCurrency::Usd->value  → Currency 840
+// EUR 978, GBP 826, JPY 392, RUB 643. TL, TRY ile aynıdır.
 echo $form->html;
 
 if ($_GET !== [] || $_POST !== []) {

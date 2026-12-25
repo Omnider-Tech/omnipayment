@@ -228,7 +228,7 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
     public function cancel(CancelRequest $request): CancelResponse
     {
         $currency = strtoupper(trim((string) ($this->config['currency'] ?? 'TRY'))) ?: 'TRY';
-        PayForPaymentFormRequest::assertCurrency($currency);
+        $currency = PayForPaymentFormRequest::requireCurrency($currency)->value;
         $orderId = $this->orderId(null, $request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CancelException::class);
         $raw = $this->postApi(PayForApiRequest::cancel($currency), $orderId);
 

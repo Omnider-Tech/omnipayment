@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Akbank\Requests;
 
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\Akbank\AkbankCurrency;
 use OmniPayment\Gateways\Akbank\Support\AkbankJson;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Support\Currency;
@@ -45,8 +46,8 @@ final class CallbackRequest
             throw new VerificationException('amount is required for Akbank payment form verification.');
         }
 
-        if (strtoupper($request->currency) !== 'TRY') {
-            throw new VerificationException('Akbank payments support TRY only.');
+        if (AkbankCurrency::tryFromRequest($request->currency) === null) {
+            throw new VerificationException("Akbank currency [{$request->currency}] is not supported.");
         }
 
         $payload = $request->payload;

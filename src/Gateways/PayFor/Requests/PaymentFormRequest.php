@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\PayFor\Requests;
 
 use OmniPayment\Exceptions\PaymentException;
+use OmniPayment\Gateways\PayFor\PayForCurrency;
 use OmniPayment\Gateways\PayFor\Support\PayForXml;
 use OmniPayment\Models\Request\PaymentFormRequest as PaymentFormRequestModel;
-use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\PayForHash;
 
 final class PaymentFormRequest
@@ -26,7 +26,7 @@ final class PaymentFormRequest
         string $txnType,
         PayForHash $hash,
     ): array {
-        self::assertCurrency($request->currency);
+        $currency = self::requireCurrency($request->currency);
 
         if ($request->amount <= 0) {
             throw new PaymentException('PayFor amount must be greater than 0.');
@@ -57,7 +57,7 @@ final class PaymentFormRequest
             'TxnType' => $txnType,
             'PurchAmount' => PayForXml::amount($request->amount),
             'InstallmentCount' => $installment > 1 ? (string) $installment : '0',
-            'Currency' => Currency::numeric($request->currency),
+            'Currency' => $currency->numeric(),
             'OkUrl' => $successUrl,
             'FailUrl' => $errorUrl,
             'Rnd' => bin2hex(random_bytes(10)),
@@ -68,13 +68,19 @@ final class PaymentFormRequest
         return $data;
     }
 
-    public static function assertCurrency(string $currency): void
+    public static function requireCurrency(string $currency): PayForCurrency
     {
-        try {
-            Currency::numeric($currency);
-        } catch (\Throwable) {
+        $parsed = PayForCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
             throw new PaymentException("PayFor currency [{$currency}] is not supported.");
         }
+
+        return $parsed;
+    }
+
+    public static function assertCurrency(string $currency): void
+    {
+        self::requireCurrency($currency);
     }
 
     private static function assertHttpsUrl(string $url, string $field): void

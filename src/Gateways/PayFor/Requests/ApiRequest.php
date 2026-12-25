@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\PayFor\Requests;
 
 use OmniPayment\Gateways\PayFor\Support\PayForXml;
-use OmniPayment\Support\Currency;
 
 final class ApiRequest
 {
@@ -40,7 +39,7 @@ final class ApiRequest
             'SecureType' => 'NonSecure',
             'TxnType' => 'Refund',
             'PurchAmount' => PayForXml::amount($amount),
-            'Currency' => Currency::numeric($currency),
+            'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
         ];
     }
 
@@ -52,7 +51,7 @@ final class ApiRequest
         return [
             'SecureType' => 'NonSecure',
             'TxnType' => 'Void',
-            'Currency' => Currency::numeric($currency),
+            'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
         ];
     }
 
@@ -76,7 +75,7 @@ final class ApiRequest
             'SecureType' => 'NonSecure',
             'TxnType' => 'PostAuth',
             'PurchAmount' => PayForXml::amount($amount),
-            'Currency' => Currency::numeric($currency),
+            'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
         ];
     }
 }

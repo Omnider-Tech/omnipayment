@@ -15,6 +15,7 @@ use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Exceptions\QueryException;
 use OmniPayment\Exceptions\RefundException;
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\Akbank\AkbankCurrency;
 use OmniPayment\Gateways\Akbank\AkbankGateway;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
@@ -138,6 +139,44 @@ final class AkbankGatewayTest extends TestCase
         $this->assertSame($expected, $form->fields['hash']);
         $this->assertStringContainsString('payhosting', $form->html);
         $this->assertStringNotContainsString('test-secret', $form->html);
+    }
+
+    public function testCreatePaymentFormSendsUsdCurrencyCode(): void
+    {
+        $form = (new AkbankGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-USD'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: AkbankCurrency::Usd->value,
+        ));
+
+        $this->assertSame('840', $form->fields['currencyCode']);
+    }
+
+    public function testCreatePaymentFormMapsTlAliasToTry(): void
+    {
+        $form = (new AkbankGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-TL'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'TL',
+        ));
+
+        $this->assertSame('949', $form->fields['currencyCode']);
+    }
+
+    public function testCreatePaymentFormRejectsUnsupportedCurrency(): void
+    {
+        $this->expectException(PaymentException::class);
+        (new AkbankGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-1'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'CHF',
+        ));
     }
 
     public function testCreatePaymentFormRejectsHttpReturnUrl(): void
@@ -424,6 +463,31 @@ final class AkbankGatewayTest extends TestCase
         $this->assertSame('1002', $refund['txnCode'] ?? null);
         $this->assertSame('149.90', $refund['transaction']['amount'] ?? null);
         $this->assertSame(949, $refund['transaction']['currencyCode'] ?? null);
+    }
+
+    public function testRefundSendsUsdCurrencyCode(): void
+    {
+        $gateway = new AkbankGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json($this->historyBody()),
+                $this->json([
+                    'txnCode' => '1002',
+                    'responseCode' => 'VPS-0000',
+                    'hostResponseCode' => '00',
+                    'order' => ['orderId' => 'SIP-10045'],
+                    'transaction' => ['rrn' => '411024360240'],
+                ]),
+            ]),
+        ]);
+
+        $gateway->refund(new RefundRequest(
+            referenceTransactionId: 'SIP-10045',
+            orderId: 'SIP-10045',
+            currency: 'USD',
+        ));
+
+        $refund = json_decode((string) $this->history[1]['request']->getBody(), true);
+        $this->assertSame(840, $refund['transaction']['currencyCode'] ?? null);
     }
 
     public function testPartialRefundSendsRequestedAmount(): void

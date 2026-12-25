@@ -15,6 +15,7 @@ use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Exceptions\QueryException;
 use OmniPayment\Exceptions\RefundException;
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\PayFor\PayForCurrency;
 use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
@@ -105,6 +106,57 @@ final class QnbPayforGatewayTest extends TestCase
         $this->assertArrayNotHasKey('Pan', $form->fields);
         $this->assertSame((new PayForHash())->generateForm($form->fields, 'test-merchant-pass'), $form->fields['Hash']);
         $this->assertStringNotContainsString('test-merchant-pass', $form->html);
+    }
+
+    public function testCreatePaymentFormSendsUsdCurrencyCode(): void
+    {
+        $form = (new QnbPayforGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-USD'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: PayForCurrency::Usd->value,
+        ));
+
+        $this->assertSame('840', $form->fields['Currency']);
+    }
+
+    public function testCreatePaymentFormMapsTlAliasToTry(): void
+    {
+        $form = (new QnbPayforGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-TL'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'TL',
+        ));
+
+        $this->assertSame('949', $form->fields['Currency']);
+    }
+
+    public function testCreatePaymentFormSendsRubCurrencyCode(): void
+    {
+        $form = (new QnbPayforGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-RUB'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: PayForCurrency::Rub->value,
+        ));
+
+        $this->assertSame('643', $form->fields['Currency']);
+    }
+
+    public function testCreatePaymentFormRejectsUnsupportedCurrency(): void
+    {
+        $this->expectException(PaymentException::class);
+        (new QnbPayforGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-1'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'CHF',
+        ));
     }
 
     public function testPayReturnsPendingForm(): void

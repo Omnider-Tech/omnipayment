@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\Akbank\AkbankCurrency;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\PartialRefundRequest;
@@ -94,8 +95,11 @@ $form = $client->createPaymentForm(new PaymentFormRequest(
     order: new Order($orderId),
     successUrl: $successUrl,
     errorUrl: $errorUrl,
+    currency: AkbankCurrency::Try->value,
     customerEmail: 'ali@ornek.com',
 ));
+// Dövizli POS: currency: AkbankCurrency::Usd->value  → currencyCode 840
+// EUR 978, GBP 826, JPY 392. TL, TRY ile aynıdır.
 // PaymentFormResponse örneği:
 // action: https://virtualpospaymentgatewaypre.akbank.com/payhosting
 // orderId: SIP-10045

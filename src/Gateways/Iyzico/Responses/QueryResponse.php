@@ -59,6 +59,34 @@ final class QueryResponse
         return is_int($amount) ? $amount : null;
     }
 
+    public static function basketAmount(QueryResponseModel $query): ?int
+    {
+        return IyzicoJson::amountToMinor($query->raw['price'] ?? null);
+    }
+
+    public static function amountsMatch(QueryResponseModel $query, int $expected): bool
+    {
+        $price = self::basketAmount($query);
+        $paid = self::amount($query);
+
+        if ($price !== null) {
+            return $price === $expected && ($paid === null || $paid > 0);
+        }
+
+        return $paid === null || $paid >= $expected;
+    }
+
+    public static function surchargeAmount(QueryResponseModel $query): ?int
+    {
+        $price = self::basketAmount($query);
+        $paid = self::amount($query);
+        if ($price === null || $paid === null || $paid <= $price) {
+            return null;
+        }
+
+        return $paid - $price;
+    }
+
     public static function transactionId(QueryResponseModel $query): ?string
     {
         $transactionId = $query->transactions[0]['transactionid'] ?? null;

@@ -97,6 +97,9 @@ final class CallbackResponse
 
         self::assertAmount($query, $amount);
 
+        $installment = max(1, (int) ($raw['installment'] ?? 1));
+        $surcharge = QueryResponse::surchargeAmount($query);
+
         return new PaymentResponse(
             success: true,
             status: $authorized ? TransactionStatus::Authorized : TransactionStatus::Paid,
@@ -111,9 +114,12 @@ final class CallbackResponse
                 'retrieve' => $raw,
                 'query' => $query->raw,
                 'amount' => $amount,
+                'paidAmount' => QueryResponse::amount($query),
                 'token' => $callback->token,
             ],
-            installment: max(1, (int) ($raw['installment'] ?? 1)),
+            installment: $installment,
+            vftAmount: $installment > 1 ? QueryResponse::amount($query) : null,
+            surchargeAmount: $surcharge,
         );
     }
 
@@ -146,6 +152,9 @@ final class CallbackResponse
 
         self::assertAmount($query, $amount);
 
+        $installment = max(1, (int) ($query->raw['installment'] ?? 1));
+        $surcharge = QueryResponse::surchargeAmount($query);
+
         return new PaymentResponse(
             success: true,
             status: $authorized ? TransactionStatus::Authorized : TransactionStatus::Paid,
@@ -158,14 +167,17 @@ final class CallbackResponse
             raw: [
                 'query' => $query->raw,
                 'amount' => $amount,
+                'paidAmount' => QueryResponse::amount($query),
             ],
+            installment: $installment,
+            vftAmount: $installment > 1 ? QueryResponse::amount($query) : null,
+            surchargeAmount: $surcharge,
         );
     }
 
     private static function assertAmount(QueryResponseModel $query, int $amount): void
     {
-        $queryAmount = QueryResponse::amount($query);
-        if ($queryAmount !== null && $queryAmount !== $amount) {
+        if (!QueryResponse::amountsMatch($query, $amount)) {
             throw new VerificationException('iyzico query amount does not match.', $query->raw);
         }
     }

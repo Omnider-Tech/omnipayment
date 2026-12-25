@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Akbank\Requests;
 
 use OmniPayment\Exceptions\RefundException;
+use OmniPayment\Gateways\Akbank\AkbankCurrency;
 use OmniPayment\Models\Request\PartialRefundRequest;
 use OmniPayment\Models\Request\RefundRequest as RefundRequestModel;
 use OmniPayment\Support\Currency;
@@ -44,8 +45,9 @@ final class RefundRequest
         string $currency,
         ?string $subMerchantId = null,
     ): array {
-        if (strtoupper($currency) !== 'TRY') {
-            throw new RefundException('Akbank refunds support TRY only.');
+        $parsed = AkbankCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
+            throw new RefundException("Akbank currency [{$currency}] is not supported.");
         }
 
         self::assertPositiveAmount($amount);
@@ -58,7 +60,7 @@ final class RefundRequest
             $subMerchantId,
             [
                 'amount' => Currency::toDecimal($amount),
-                'currencyCode' => (int) Currency::numeric('TRY'),
+                'currencyCode' => $parsed->numericInt(),
             ],
         );
     }

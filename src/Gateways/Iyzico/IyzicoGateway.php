@@ -445,8 +445,7 @@ final class IyzicoGateway implements
 
         $response = IyzicoQueryResponse::fromRaw($raw, $orderId !== '' ? $orderId : $paymentId);
         if (($response->success || $response->status === 'authorized') && $request->amount !== null) {
-            $queryAmount = IyzicoQueryResponse::amount($response);
-            if ($queryAmount !== null && $queryAmount !== $request->amount) {
+            if (!IyzicoQueryResponse::amountsMatch($response, $request->amount)) {
                 throw new QueryException('iyzico query amount does not match.', $raw);
             }
         }
@@ -646,6 +645,7 @@ final class IyzicoGateway implements
 
     public function queryInstallments(InstallmentQueryRequest $request): InstallmentQueryResponse
     {
+        IyzicoPaymentFormRequest::assertCurrency($request->currency);
         $bin = $this->binNumber($request->card);
         $raw = $this->post(self::PATH_INSTALLMENT, IyzicoApiRequest::installment(
             $this->locale,
@@ -678,7 +678,7 @@ final class IyzicoGateway implements
             installment: $request->installment,
             amount: $request->amount,
             vftAmount: $vftAmount,
-            currency: $request->currency,
+            currency: IyzicoPaymentFormRequest::requireCurrency($request->currency)->value,
             transactionId: IyzicoJson::stringOrNull($raw['conversationId'] ?? null),
             resultCode: IyzicoJson::stringOrNull($raw['errorCode'] ?? null) ?? 'success',
             resultDetail: IyzicoJson::stringOrNull($raw['errorMessage'] ?? null) ?? 'success',
@@ -1341,6 +1341,7 @@ final class IyzicoGateway implements
         $paymentId = trim((string) $request->mpiTransactionId);
         $orderId = trim((string) ($request->order?->id ?? $request->transactionId ?? $paymentId));
         $conversationData = is_string($request->cavv) ? $request->cavv : null;
+        IyzicoPaymentFormRequest::assertCurrency($request->currency);
         $legacy = !empty($this->config['threeds_legacy_auth']);
         $path = $legacy ? self::PATH_3D_AUTH : self::PATH_3D_AUTH_V2;
         $raw = $this->post($path, IyzicoApiRequest::completeThreeD(
@@ -1394,6 +1395,8 @@ final class IyzicoGateway implements
             resultDetail: $query->resultDetail,
             raw: $raw,
             installment: max(1, (int) ($raw['installment'] ?? $installment)),
+            vftAmount: max(1, (int) ($raw['installment'] ?? $installment)) > 1 ? IyzicoQueryResponse::amount($query) : null,
+            surchargeAmount: IyzicoQueryResponse::surchargeAmount($query),
         );
     }
 

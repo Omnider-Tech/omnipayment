@@ -62,7 +62,7 @@ final class ApiRequest
             'conversationId' => $conversationId,
             'paymentId' => $paymentId,
             'price' => Currency::toDecimal($amount),
-            'currency' => strtoupper($currency),
+            'currency' => PaymentFormRequest::requireCurrency($currency)->value,
             'ip' => $ip,
         ];
     }
@@ -77,7 +77,7 @@ final class ApiRequest
             'conversationId' => $conversationId,
             'paymentId' => $paymentId,
             'paidPrice' => Currency::toDecimal($amount),
-            'currency' => strtoupper($currency),
+            'currency' => PaymentFormRequest::requireCurrency($currency)->value,
             'ip' => $ip,
         ];
     }
@@ -109,7 +109,7 @@ final class ApiRequest
             'conversationId' => $conversationId,
             'price' => Currency::toDecimal($amount),
             'paidPrice' => Currency::toDecimal($paidAmount),
-            'currency' => strtoupper($currency),
+            'currency' => PaymentFormRequest::requireCurrency($currency)->value,
             'installment' => max(1, $installment),
             'paymentChannel' => 'WEB',
             'basketId' => $conversationId,
@@ -156,7 +156,7 @@ final class ApiRequest
             'paymentId' => $paymentId,
             'paidPrice' => Currency::toDecimal($paidAmount),
             'basketId' => $conversationId,
-            'currency' => strtoupper($currency),
+            'currency' => PaymentFormRequest::requireCurrency($currency)->value,
         ];
     }
 
@@ -176,7 +176,7 @@ final class ApiRequest
             'conversationId' => $conversationId,
             'paymentTransactionId' => $paymentTransactionId,
             'price' => Currency::toDecimal($amount),
-            'currency' => strtoupper($currency),
+            'currency' => PaymentFormRequest::requireCurrency($currency)->value,
             'ip' => $ip,
         ];
     }

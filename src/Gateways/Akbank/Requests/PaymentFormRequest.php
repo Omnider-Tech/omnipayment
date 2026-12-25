@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Akbank\Requests;
 
 use OmniPayment\Exceptions\PaymentException;
+use OmniPayment\Gateways\Akbank\AkbankCurrency;
 use OmniPayment\Gateways\Akbank\Support\AkbankIds;
 use OmniPayment\Models\Request\PaymentFormRequest as PaymentFormRequestModel;
 use OmniPayment\Support\Currency;
@@ -25,9 +26,7 @@ final class PaymentFormRequest
         ?string $subMerchantId,
         AkbankHash $hash,
     ): array {
-        if (strtoupper($request->currency) !== 'TRY') {
-            throw new PaymentException('Akbank payments support TRY only.');
-        }
+        $currency = self::requireCurrency($request->currency);
 
         if ($request->amount <= 0) {
             throw new PaymentException('Akbank amount must be greater than 0.');
@@ -61,7 +60,7 @@ final class PaymentFormRequest
             'orderId' => $orderId,
             'lang' => $lang,
             'amount' => Currency::toDecimal($request->amount),
-            'currencyCode' => Currency::numeric('TRY'),
+            'currencyCode' => $currency->numeric(),
             'installCount' => (string) max(1, $installment),
             'okUrl' => $successUrl,
             'failUrl' => $errorUrl,
@@ -103,6 +102,16 @@ final class PaymentFormRequest
         ], $secretKey);
 
         return $data;
+    }
+
+    public static function requireCurrency(string $currency): AkbankCurrency
+    {
+        $parsed = AkbankCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
+            throw new PaymentException("Akbank currency [{$currency}] is not supported.");
+        }
+
+        return $parsed;
     }
 
     private static function assertHttpsUrl(string $url, string $field): void

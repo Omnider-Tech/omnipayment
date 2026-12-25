@@ -15,6 +15,7 @@ use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Exceptions\QueryException;
 use OmniPayment\Exceptions\RefundException;
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\Iyzico\IyzicoCurrency;
 use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
@@ -106,6 +107,7 @@ final class IyzicoGatewayTest extends TestCase
         $body = json_decode((string) $request->getBody(), true);
         $this->assertIsArray($body);
         $this->assertSame('149.90', $body['price']);
+        $this->assertSame('TRY', $body['currency']);
         $this->assertSame('SIP-10045', $body['basketId']);
         $this->assertSame('https://www.store.com/success', $body['callbackUrl']);
         $this->assertArrayNotHasKey('paymentCard', $body);
@@ -256,6 +258,71 @@ final class IyzicoGatewayTest extends TestCase
         $this->assertSame(TransactionStatus::Failed, $response->status);
     }
 
+    public function testVerifyPaymentFormAcceptsInstallmentPaidPriceAboveBasket(): void
+    {
+        $payload = $this->retrieveResponse();
+        $payload['paidPrice'] = 164.90;
+        $payload['installment'] = 3;
+        $payload['signature'] = (new IyzicoHash())->responseSignature([
+            $payload['paymentStatus'],
+            $payload['paymentId'],
+            $payload['currency'],
+            $payload['basketId'],
+            $payload['conversationId'],
+            '164.9',
+            '149.9',
+            $payload['token'],
+        ], 'test-secret-key');
+
+        $gateway = new IyzicoGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json($payload),
+            ]),
+        ]);
+
+        $response = $gateway->verifyPaymentForm(new PaymentFormVerifyRequest(
+            payload: ['token' => 'token-1'],
+            orderId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame(TransactionStatus::Paid, $response->status);
+        $this->assertSame(3, $response->installment);
+        $this->assertSame(1500, $response->surchargeAmount);
+        $this->assertSame(16490, $response->vftAmount);
+        $this->assertSame(16490, $response->raw['paidAmount'] ?? null);
+    }
+
+    public function testVerifyPaymentFormRejectsBasketPriceMismatch(): void
+    {
+        $payload = $this->retrieveResponse();
+        $payload['price'] = 99.90;
+        $payload['signature'] = (new IyzicoHash())->responseSignature([
+            $payload['paymentStatus'],
+            $payload['paymentId'],
+            $payload['currency'],
+            $payload['basketId'],
+            $payload['conversationId'],
+            '149.9',
+            '99.9',
+            $payload['token'],
+        ], 'test-secret-key');
+
+        $gateway = new IyzicoGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json($payload),
+            ]),
+        ]);
+
+        $this->expectException(VerificationException::class);
+        $gateway->verifyPaymentForm(new PaymentFormVerifyRequest(
+            payload: ['token' => 'token-1'],
+            orderId: 'SIP-10045',
+            amount: 14990,
+        ));
+    }
+
     public function testVerifyPaymentFormFallsBackToQueryWhenCallbackMissing(): void
     {
         $gateway = new IyzicoGateway($this->config(), [
@@ -375,6 +442,46 @@ final class IyzicoGatewayTest extends TestCase
             referenceTransactionId: '24478123',
             amount: 14990,
         ));
+    }
+
+    public function testCreatePaymentFormSendsSelectedCurrency(): void
+    {
+        $gateway = new IyzicoGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json($this->initializeResponse()),
+            ]),
+        ]);
+
+        $gateway->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-USD'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: IyzicoCurrency::Usd->value,
+        ));
+
+        $body = json_decode((string) $this->history[0]['request']->getBody(), true);
+        $this->assertSame('USD', $body['currency'] ?? null);
+    }
+
+    public function testCreatePaymentFormMapsTlAliasToTry(): void
+    {
+        $gateway = new IyzicoGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json($this->initializeResponse()),
+            ]),
+        ]);
+
+        $gateway->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-TL'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'TL',
+        ));
+
+        $body = json_decode((string) $this->history[0]['request']->getBody(), true);
+        $this->assertSame('TRY', $body['currency'] ?? null);
     }
 
     public function testUnsupportedCurrencyIsRejected(): void

@@ -100,9 +100,7 @@ final class AkbankGateway implements PaymentGatewayInterface, SupportsQuery, Sup
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
-        if (strtoupper($request->currency) !== 'TRY') {
-            throw new PaymentException('Akbank payments support TRY only.');
-        }
+        AkbankPaymentFormRequest::requireCurrency($request->currency);
 
         $successUrl = trim((string) ($this->config['success_url'] ?? ''));
         $errorUrl = trim((string) ($this->config['error_url'] ?? ''));
@@ -264,8 +262,8 @@ final class AkbankGateway implements PaymentGatewayInterface, SupportsQuery, Sup
 
     public function refund(RefundRequest $request): RefundResponse
     {
-        if (strtoupper($request->currency) !== 'TRY') {
-            throw new RefundException('Akbank refunds support TRY only.');
+        if (AkbankCurrency::tryFromRequest($request->currency) === null) {
+            throw new RefundException("Akbank currency [{$request->currency}] is not supported.");
         }
 
         $orderId = AkbankRefundRequest::fromRefund($request);
@@ -282,8 +280,8 @@ final class AkbankGateway implements PaymentGatewayInterface, SupportsQuery, Sup
 
     public function partialRefund(PartialRefundRequest $request): PartialRefundResponse
     {
-        if (strtoupper($request->currency) !== 'TRY') {
-            throw new RefundException('Akbank refunds support TRY only.');
+        if (AkbankCurrency::tryFromRequest($request->currency) === null) {
+            throw new RefundException("Akbank currency [{$request->currency}] is not supported.");
         }
 
         $orderId = AkbankRefundRequest::fromPartial($request);

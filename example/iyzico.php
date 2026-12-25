@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\Iyzico\IyzicoCurrency;
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
@@ -126,7 +127,10 @@ $form = $client->createPaymentForm(new PaymentFormRequest(
     order: new Order($orderId),
     successUrl: $successUrl,
     errorUrl: $errorUrl,
+    currency: IyzicoCurrency::Try->value,
 ));
+// currency verilmezse TRY gider. USD, EUR, GBP, CHF, NOK, RUB seçilebilir.
+// currency: IyzicoCurrency::Usd->value
 echo $form->html;
 
 if ($_GET !== [] || $_POST !== []) {

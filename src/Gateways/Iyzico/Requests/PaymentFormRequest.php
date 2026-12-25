@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\Iyzico\Requests;
 
 use OmniPayment\Exceptions\PaymentException;
+use OmniPayment\Gateways\Iyzico\IyzicoCurrency;
 use OmniPayment\Gateways\Iyzico\Support\IyzicoJson;
 use OmniPayment\Models\Request\PaymentFormRequest as PaymentFormRequestModel;
 use OmniPayment\Support\Currency;
@@ -23,7 +24,7 @@ final class PaymentFormRequest
         int $installment,
         string $txnType,
     ): array {
-        self::assertCurrency($request->currency);
+        $currency = self::requireCurrency($request->currency);
 
         if ($request->amount <= 0) {
             throw new PaymentException('iyzico amount must be greater than 0.');
@@ -48,7 +49,7 @@ final class PaymentFormRequest
             'conversationId' => $orderId,
             'price' => $price,
             'paidPrice' => $price,
-            'currency' => strtoupper($request->currency),
+            'currency' => $currency->value,
             'basketId' => $orderId,
             'paymentGroup' => 'PRODUCT',
             'callbackUrl' => $callbackUrl,
@@ -79,12 +80,19 @@ final class PaymentFormRequest
         return $payload;
     }
 
-    public static function assertCurrency(string $currency): void
+    public static function requireCurrency(string $currency): IyzicoCurrency
     {
-        $code = strtoupper(trim($currency));
-        if (!in_array($code, IyzicoJson::CURRENCIES, true)) {
+        $parsed = IyzicoCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
             throw new PaymentException("iyzico currency [{$currency}] is not supported.");
         }
+
+        return $parsed;
+    }
+
+    public static function assertCurrency(string $currency): void
+    {
+        self::requireCurrency($currency);
     }
 
     /**
