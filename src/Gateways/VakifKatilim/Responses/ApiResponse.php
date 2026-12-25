@@ -9,6 +9,7 @@ use OmniPayment\Models\Response\CancelResponse;
 use OmniPayment\Models\Response\CaptureResponse;
 use OmniPayment\Models\Response\PartialRefundResponse;
 use OmniPayment\Models\Response\PaymentResponse;
+use OmniPayment\Models\Response\PreAuthResponse;
 use OmniPayment\Models\Response\RefundResponse;
 use OmniPayment\Models\Response\TransactionStatus;
 
@@ -31,6 +32,26 @@ final class ApiResponse
             resultCode: VakifKatilimXml::responseCode($raw),
             resultDetail: VakifKatilimXml::stringOrNull($raw['ResponseMessage'] ?? null),
             raw: $raw,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     */
+    public static function preAuth(array $raw, string $orderId): PreAuthResponse
+    {
+        $payment = self::payment($raw, $orderId);
+
+        return new PreAuthResponse(
+            success: $payment->success,
+            status: $payment->success ? TransactionStatus::Authorized : TransactionStatus::Failed,
+            transactionId: $payment->transactionId,
+            orderId: $payment->orderId,
+            authCode: $payment->authCode,
+            rrn: $payment->rrn,
+            resultCode: $payment->resultCode,
+            resultDetail: $payment->resultDetail,
+            raw: $payment->raw,
         );
     }
 

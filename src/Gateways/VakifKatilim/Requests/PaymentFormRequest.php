@@ -21,6 +21,7 @@ final class PaymentFormRequest
         string $userName,
         string $password,
         VakifKatilimHash $hash,
+        string $paymentType = '1',
     ): array {
         if ($request->amount <= 0) {
             throw new PaymentException('Vakıf Katılım amount must be greater than 0.');
@@ -34,17 +35,29 @@ final class PaymentFormRequest
         self::assertHttpsUrl($request->successUrl, 'successUrl');
         self::assertHttpsUrl($request->errorUrl, 'errorUrl');
 
+        $amount = (string) $request->amount;
+
         return [
             'UserName' => $userName,
             'HashPassword' => $hash->hashedPassword($password),
             'MerchantId' => $merchantId,
             'CustomerId' => $customerId,
             'MerchantOrderId' => $orderId,
-            'Amount' => (string) $request->amount,
+            'Amount' => $amount,
             'FECCurrencyCode' => VakifKatilimXml::currency($request->currency),
             'OkUrl' => $request->successUrl,
             'FailUrl' => $request->errorUrl,
-            'PaymentType' => '1',
+            'PaymentType' => $paymentType,
+            'TransactionSecurity' => '3',
+            'HashData' => $hash->generateRequest(
+                $merchantId,
+                $orderId,
+                $amount,
+                $request->successUrl,
+                $request->errorUrl,
+                $userName,
+                $password,
+            ),
         ];
     }
 

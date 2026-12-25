@@ -25,7 +25,7 @@ Dokümanlar: [`readme/`](readme/). Kullanım örnekleri ve örnek cevaplar: [`ex
 - PayFor 3DHost form, OrderInquiry sorgu, Void iptal, Refund iade, PreAuth ve PostAuth
 - Garanti 3D Ortak Ödeme form, `orderinq` sorgu, `void` iptal, `refund` iade, `preauth` ve `postauth`
 - Kuveyt Türk 3D Model form, SOAP sorgu, iptal ve iade
-- Vakıf Katılım ortak ödeme form, sipariş sorgu, iptal, iade ve capture
+- Vakıf Katılım 3D Model, ortak ödeme form, Non3D, mail order, fatura, sipariş sorgu, tarih aralıklı liste, iptal, iade, ön provizyon, kısmi kapama, capture ve kart saklama
 - iyzico Checkout Form, Non3D, 3D, taksit, BIN, kart saklama, Pay with iyzico, Link, pazaryeri, raporlama, abonelik, PayPos ve health check
 - Mock HTTP testleri; gerçek merchant şifresi, PAN ve CVV repoya girmez
 
@@ -50,11 +50,11 @@ Yeni banka eklendiğinde bu tabloya bir sütun eklenir. İlk sütun işlemin ne 
 | İşlem | Vakıfbank | Akbank | Garanti | Kuveyt | Vakıf Katılım | NestPay bankaları | PayFor bankaları |
 |-------|-----------|--------|---------|--------|---------------|-------------------|------------------|
 | Satış (`pay`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
-| 3D Secure formu oluşturma (`createThreeDForm`) | Evet | — | — | Evet | — | — | — |
-| 3D Secure dönüş doğrulama (`verify`) | Evet | — | — | Evet | — | — | — |
+| 3D Secure formu oluşturma (`createThreeDForm`) | Evet | — | — | Evet | Evet | — | — |
+| 3D Secure dönüş doğrulama (`verify`) | Evet | — | — | Evet | Evet | — | — |
 | Ortak ödeme formu oluşturma (`createPaymentForm`) | — | Evet | Evet | — | Evet | Evet | Evet |
 | Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | — | Evet | Evet | — | Evet | Evet | Evet |
-| Ön provizyon (`preAuth`) | Evet | — | Evet | — | — | Evet | Evet |
+| Ön provizyon (`preAuth`) | Evet | — | Evet | — | Evet | Evet | Evet |
 | Provizyon kapama (`capture`) | Evet | — | Evet | — | Evet | Evet | Evet |
 | İptal (`cancel`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
 | İade (`refund`) | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
@@ -65,10 +65,10 @@ Yeni banka eklendiğinde bu tabloya bir sütun eklenir. İlk sütun işlemin ne 
 | Vade farklı taksitli satış (`vftPay`) | Evet | — | — | — | — | — | — |
 | Müşteri oluşturma (`createCustomer`) | Evet | — | — | — | — | — | — |
 | Müşteri güncelleme (`updateCustomer`) | Evet | — | — | — | — | — | — |
-| Kart kaydetme (`tokenize`) | Evet | — | — | — | — | — | — |
+| Kart kaydetme (`tokenize`) | Evet | — | — | — | Evet | — | — |
 | Kayıtlı kart güncelleme (`updateCard`) | Evet | — | — | — | — | — | — |
-| Kayıtlı kartları listeleme (`listCards`) | Evet | — | — | — | — | — | — |
-| Kayıtlı kart silme (`deleteCard`) | Evet | — | — | — | — | — | — |
+| Kayıtlı kartları listeleme (`listCards`) | Evet | — | — | — | Evet | — | — |
+| Kayıtlı kart silme (`deleteCard`) | Evet | — | — | — | Evet | — | — |
 | Kart doğrulama (`verifyCard`) | Evet | — | — | — | — | — | — |
 | Kampanya sorgulama (`queryCampaigns`) | Evet | — | — | — | — | — | — |
 | Puan sorgulama (`queryPoints`) | Evet | — | — | — | — | — | — |

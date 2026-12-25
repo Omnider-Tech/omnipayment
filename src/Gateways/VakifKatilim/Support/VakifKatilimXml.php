@@ -97,6 +97,36 @@ final class VakifKatilimXml
     }
 
     /**
+     * @param array<string, mixed> $raw
+     * @return list<array<string, mixed>>
+     */
+    public static function orderContracts(array $raw): array
+    {
+        $orderData = $raw['VPosOrderData'] ?? [];
+        if (!is_array($orderData)) {
+            return [];
+        }
+
+        $contract = $orderData['OrderContract'] ?? [];
+        if (!is_array($contract) || $contract === []) {
+            return [];
+        }
+
+        if (array_is_list($contract)) {
+            $list = [];
+            foreach ($contract as $item) {
+                if (is_array($item)) {
+                    $list[] = $item;
+                }
+            }
+
+            return $list;
+        }
+
+        return [$contract];
+    }
+
+    /**
      * @param array<string, mixed> $payload
      */
     public static function pick(array $payload, string $key): ?string
@@ -132,7 +162,12 @@ final class VakifKatilimXml
             return null;
         }
 
-        return (int) $amount;
+        $text = str_replace(',', '.', trim((string) $amount));
+        if (str_contains($text, '.')) {
+            return (int) round(((float) $text) * 100);
+        }
+
+        return (int) $text;
     }
 
     /**

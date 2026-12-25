@@ -7,6 +7,7 @@ namespace OmniPayment\Gateways\VakifKatilim\Requests;
 use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\VakifKatilim\Support\VakifKatilimXml;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Support\Hash\VakifKatilimHash;
 
 final class CallbackRequest
@@ -37,20 +38,73 @@ final class CallbackRequest
             throw new VerificationException('amount is required for Vakıf Katılım payment form verification.');
         }
 
-        $payload = $request->payload;
+        return self::fromPayload($request->payload, trim($request->orderId), $request->amount);
+    }
+
+    public static function fromThreeDVerifyRequest(VerifyRequest $request): self
+    {
+        if (trim($request->verifyEnrollmentRequestId) === '') {
+            throw new VerificationException('verifyEnrollmentRequestId is required for Vakıf Katılım 3D verification.');
+        }
+        if ($request->amount <= 0) {
+            throw new VerificationException('amount is required for Vakıf Katılım 3D verification.');
+        }
+
+        return self::fromPayload($request->payload, trim($request->verifyEnrollmentRequestId), $request->amount);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    public static function fromPayload(array $payload, string $expectedOrderId, int $amount): self
+    {
+        if ($expectedOrderId === '') {
+            throw new VerificationException('orderId is required for Vakıf Katılım verification.');
+        }
+        if ($amount <= 0) {
+            throw new VerificationException('amount is required for Vakıf Katılım verification.');
+        }
+
+        $raw = self::normalizePayload($payload);
 
         return new self(
-            responseCode: VakifKatilimXml::pick($payload, 'ResponseCode') ?? '',
-            responseMessage: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($payload, 'ResponseMessage')),
-            orderId: VakifKatilimXml::pick($payload, 'MerchantOrderId') ?? '',
-            remoteOrderId: VakifKatilimXml::pick($payload, 'OrderId') ?? '',
-            md: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($payload, 'MD')),
-            hash: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($payload, 'HashData')),
-            authCode: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($payload, 'ProvisionNumber')),
-            rrn: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($payload, 'RRN')),
-            stan: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($payload, 'Stan')),
-            raw: $payload,
+            responseCode: VakifKatilimXml::pick($raw, 'ResponseCode') ?? '',
+            responseMessage: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($raw, 'ResponseMessage')),
+            orderId: VakifKatilimXml::pick($raw, 'MerchantOrderId') ?? '',
+            remoteOrderId: VakifKatilimXml::pick($raw, 'OrderId') ?? '',
+            md: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($raw, 'MD')),
+            hash: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($raw, 'HashData')),
+            authCode: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($raw, 'ProvisionNumber')),
+            rrn: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($raw, 'RRN')),
+            stan: VakifKatilimXml::stringOrNull(VakifKatilimXml::pick($raw, 'Stan')),
+            raw: $raw,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    private static function normalizePayload(array $payload): array
+    {
+        foreach (['AuthenticationResponse', 'ResponseMessage'] as $key) {
+            $encoded = VakifKatilimXml::pick($payload, $key);
+            if ($encoded === null) {
+                continue;
+            }
+            $decodedText = html_entity_decode(urldecode($encoded), ENT_QUOTES | ENT_XML1, 'UTF-8');
+            if (!str_starts_with(ltrim($decodedText), '<')) {
+                continue;
+            }
+            $decoded = VakifKatilimXml::decode($decodedText);
+            if ($decoded === null) {
+                throw new VerificationException('Vakıf Katılım callback XML is unreadable.', $payload);
+            }
+
+            return $decoded + $payload;
+        }
+
+        return $payload;
     }
 
     public function assertVerified(
