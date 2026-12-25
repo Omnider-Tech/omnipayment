@@ -13,6 +13,7 @@ use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\Param\ParamGateway;
 use OmniPayment\Gateways\PayTr\PayTrGateway;
+use OmniPayment\Gateways\Pluxee\PluxeeGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Metropol\MetropolGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
@@ -34,6 +35,7 @@ return [
     'multinet' => MultinetGateway::class,
     'tokenflex' => TokenFlexGateway::class,
     'metropol' => MetropolGateway::class,
+    'pluxee' => PluxeeGateway::class,
     'akbank' => AkbankGateway::class,
     'akbank_nestpay' => AkbankNestpayGateway::class,
     'isbank_nestpay' => IsbankNestpayGateway::class,

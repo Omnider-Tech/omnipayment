@@ -43,6 +43,7 @@ use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\Param\ParamGateway;
 use OmniPayment\Gateways\PayTr\PayTrGateway;
+use OmniPayment\Gateways\Pluxee\PluxeeGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Metropol\MetropolGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
@@ -171,6 +172,15 @@ final class PaymentClient
     public static function metropol(array $config, array $options = []): self
     {
         return new self(new MetropolGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function pluxee(array $config, array $options = []): self
+    {
+        return new self(new PluxeeGateway($config, $options));
     }
 
     /**

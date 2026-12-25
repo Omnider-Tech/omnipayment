@@ -32,6 +32,8 @@ final class PaymentRequest
         public readonly ?string $balanceTransferId = null,
         public readonly ?int $productId = null,
         public readonly ?int $walletId = null,
+        public readonly ?string $phone = null,
+        public readonly ?string $otpCode = null,
     ) {
     }
 
