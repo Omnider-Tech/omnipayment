@@ -5,15 +5,21 @@ declare(strict_types=1);
 use OmniPayment\Gateways\Akbank\AkbankGateway;
 use OmniPayment\Gateways\AkbankNestpay\AkbankNestpayGateway;
 use OmniPayment\Gateways\AnadolubankNestpay\AnadolubankNestpayGateway;
+use OmniPayment\Gateways\EnparaPayfor\EnparaPayforGateway;
+use OmniPayment\Gateways\Garanti\GarantiGateway;
 use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
 use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
+use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
 use OmniPayment\Gateways\QnbNestpay\QnbNestpayGateway;
+use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
 use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
+use OmniPayment\Gateways\VakifKatilim\VakifKatilimGateway;
+use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
 use OmniPayment\Gateways\ZiraatNestpay\ZiraatNestpayGateway;
 
 return [
@@ -31,4 +37,11 @@ return [
     'ingbank_nestpay' => IngbankNestpayGateway::class,
     'sekerbank_nestpay' => SekerbankNestpayGateway::class,
     'anadolubank_nestpay' => AnadolubankNestpayGateway::class,
+    'qnb_payfor' => QnbPayforGateway::class,
+    'finansbank_payfor' => QnbPayforGateway::class,
+    'enpara_payfor' => EnparaPayforGateway::class,
+    'ziraat_katilim_payfor' => ZiraatKatilimPayforGateway::class,
+    'garanti' => GarantiGateway::class,
+    'kuveyt' => KuveytGateway::class,
+    'vakif_katilim' => VakifKatilimGateway::class,
 ];

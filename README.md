@@ -6,13 +6,13 @@ Uygulama kodu bankaya özel XML, hash veya uç adresleriyle uğraşmaz. `Payment
 
 Bu paket bağımsızdır. Başka bir ürün veya SDK’ya bağlı değildir.
 
-İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard** ve **Multinet** eklendi. Sanal POS olarak **Akbank** (yeni JSON) ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır.
+İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard** ve **Multinet** eklendi. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır.
 
 Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 
 ## Ne sağlar
 
-- Tek `PaymentClient` ile banka / yemek kartı seçimi (`vakifbank`, `setcard`, `multinet`, `akbank`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`)
+- Tek `PaymentClient` ile banka / yemek kartı seçimi (`vakifbank`, `setcard`, `multinet`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`)
 - Tutarların minor unit tutulması (`1050` = 10.50)
 - 3D Secure, non-secure satış, ön provizyon, iptal, iade, sorgu
 - Bankaya özel yetenekler: taksit, kart saklama, puan, tarım kart, recurring, mutabakat
@@ -20,6 +20,10 @@ Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 - Multinet 3D form tahsilat, işlem sorgu, iptal, iade ve teknik iptal
 - Akbank 3D Pay Hosting form tahsilat, sipariş dökümü, iptal ve iade
 - NestPay 3D Pay Hosting form, ORDERSTATUS sorgu, iptal, iade, ön provizyon ve capture
+- PayFor 3DHost form, OrderInquiry sorgu, Void iptal, Refund iade, PreAuth ve PostAuth
+- Garanti 3D Ortak Ödeme form, `orderinq` sorgu, `void` iptal, `refund` iade, `preauth` ve `postauth`
+- Kuveyt Türk 3D Model form, SOAP sorgu, iptal ve iade
+- Vakıf Katılım ortak ödeme form, sipariş sorgu, iptal, iade ve capture
 - Mock HTTP testleri; gerçek merchant şifresi, PAN ve CVV repoya girmez
 
 ## Gereksinimler
@@ -40,44 +44,44 @@ Paket Packagist’te yayınlanana kadar yerel path ile kurulabilir.
 
 Yeni banka eklendiğinde bu tabloya bir sütun eklenir. `Evet` ilgili bankanın o metodu desteklediğini gösterir.
 
-| Metot | Vakıfbank | Setcard | Multinet | Akbank | NestPay bankaları |
-|-------|-----------|---------|----------|--------|-------------------|
-| `pay` | Evet | Evet | Evet | Evet | Evet |
-| `createThreeDForm` | Evet | — | — | — | — |
-| `verify` | Evet | — | — | — | — |
-| `createPaymentForm` | — | Evet | Evet | Evet | Evet |
-| `verifyPaymentForm` | — | Evet | Evet | Evet | Evet |
-| `preAuth` | Evet | — | — | — | Evet |
-| `capture` | Evet | — | — | — | Evet |
-| `cancel` | Evet | — | — | Evet | Evet |
-| `refund` | Evet | Evet | Evet | Evet | Evet |
-| `partialRefund` | Evet | Evet | Evet | Evet | Evet |
-| `reversal` | Evet | Evet | Evet | — | — |
-| `query` | Evet | Evet | Evet | Evet | Evet |
-| `queryDetailed` | — | Evet | — | — | — |
-| `queryInstallments` | Evet | — | — | — | — |
-| `vftPay` | Evet | — | — | — | — |
-| `createCustomer` | Evet | — | — | — | — |
-| `updateCustomer` | Evet | — | — | — | — |
-| `tokenize` | Evet | — | — | — | — |
-| `updateCard` | Evet | — | — | — | — |
-| `listCards` | Evet | — | — | — | — |
-| `deleteCard` | Evet | — | — | — | — |
-| `verifyCard` | Evet | — | — | — | — |
-| `queryCampaigns` | Evet | — | — | — | — |
-| `queryPoints` | Evet | — | — | — | — |
-| `payWithPoints` | Evet | — | — | — | — |
-| `agricultureSale` | Evet | — | — | — | — |
-| `agricultureFlexSale` | Evet | — | — | — | — |
-| `agricultureLimit` | Evet | — | — | — | — |
-| `agriculturePlan` | Evet | — | — | — | — |
-| `agricultureFlexRefund` | Evet | — | — | — | — |
-| `createRecurring` | Evet | — | — | — | — |
-| `queryRecurring` | Evet | — | — | — | — |
-| `updateRecurring` | Evet | — | — | — | — |
-| `settlement` | Evet | — | — | — | — |
-| `settlementDetail` | Evet | — | — | — | — |
-| `openBatch` | Evet | — | — | — | — |
+| Metot | Vakıfbank | Setcard | Multinet | Akbank | Garanti | Kuveyt | Vakıf Katılım | NestPay bankaları | PayFor bankaları |
+|-------|-----------|---------|----------|--------|---------|--------|---------------|-------------------|------------------|
+| `pay` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| `createThreeDForm` | Evet | — | — | — | — | Evet | — | — | — |
+| `verify` | Evet | — | — | — | — | Evet | — | — | — |
+| `createPaymentForm` | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
+| `verifyPaymentForm` | — | Evet | Evet | Evet | Evet | — | Evet | Evet | Evet |
+| `preAuth` | Evet | — | — | — | Evet | — | — | Evet | Evet |
+| `capture` | Evet | — | — | — | Evet | — | Evet | Evet | Evet |
+| `cancel` | Evet | — | — | Evet | Evet | Evet | Evet | Evet | Evet |
+| `refund` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| `partialRefund` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| `reversal` | Evet | Evet | Evet | — | — | — | — | — | — |
+| `query` | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet | Evet |
+| `queryDetailed` | — | Evet | — | — | — | — | — | — | — |
+| `queryInstallments` | Evet | — | — | — | — | — | — | — | — |
+| `vftPay` | Evet | — | — | — | — | — | — | — | — |
+| `createCustomer` | Evet | — | — | — | — | — | — | — | — |
+| `updateCustomer` | Evet | — | — | — | — | — | — | — | — |
+| `tokenize` | Evet | — | — | — | — | — | — | — | — |
+| `updateCard` | Evet | — | — | — | — | — | — | — | — |
+| `listCards` | Evet | — | — | — | — | — | — | — | — |
+| `deleteCard` | Evet | — | — | — | — | — | — | — | — |
+| `verifyCard` | Evet | — | — | — | — | — | — | — | — |
+| `queryCampaigns` | Evet | — | — | — | — | — | — | — | — |
+| `queryPoints` | Evet | — | — | — | — | — | — | — | — |
+| `payWithPoints` | Evet | — | — | — | — | — | — | — | — |
+| `agricultureSale` | Evet | — | — | — | — | — | — | — | — |
+| `agricultureFlexSale` | Evet | — | — | — | — | — | — | — | — |
+| `agricultureLimit` | Evet | — | — | — | — | — | — | — | — |
+| `agriculturePlan` | Evet | — | — | — | — | — | — | — | — |
+| `agricultureFlexRefund` | Evet | — | — | — | — | — | — | — | — |
+| `createRecurring` | Evet | — | — | — | — | — | — | — | — |
+| `queryRecurring` | Evet | — | — | — | — | — | — | — | — |
+| `updateRecurring` | Evet | — | — | — | — | — | — | — | — |
+| `settlement` | Evet | — | — | — | — | — | — | — | — |
+| `settlementDetail` | Evet | — | — | — | — | — | — | — | — |
+| `openBatch` | Evet | — | — | — | — | — | — | — | — |
 
 ### NestPay bankaları
 
@@ -122,6 +126,49 @@ Bu bankalar ortak `NestPayGateway` sınıfını kullanır. `Evet` ilgili bankan�
 | `settlementDetail` | — | — | — | — | — | — | — | — | — |
 | `openBatch` | — | — | — | — | — | — | — | — | — |
 
+### PayFor bankaları
+
+Bu bankalar ortak `PayForGateway` sınıfını kullanır. `Evet` ilgili bankanın o metodu desteklediğini gösterir. `finansbank_payfor`, QNB PayFor ile aynı gateway’dir. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır.
+
+| Metot | QNB PayFor | Enpara | Ziraat Katılım |
+|-------|------------|--------|----------------|
+| `pay` | Evet | Evet | Evet |
+| `createThreeDForm` | — | — | — |
+| `verify` | — | — | — |
+| `createPaymentForm` | Evet | Evet | Evet |
+| `verifyPaymentForm` | Evet | Evet | Evet |
+| `preAuth` | Evet | Evet | Evet |
+| `capture` | Evet | Evet | Evet |
+| `cancel` | Evet | Evet | Evet |
+| `refund` | Evet | Evet | Evet |
+| `partialRefund` | Evet | Evet | Evet |
+| `reversal` | — | — | — |
+| `query` | Evet | Evet | Evet |
+| `queryDetailed` | — | — | — |
+| `queryInstallments` | — | — | — |
+| `vftPay` | — | — | — |
+| `createCustomer` | — | — | — |
+| `updateCustomer` | — | — | — |
+| `tokenize` | — | — | — |
+| `updateCard` | — | — | — |
+| `listCards` | — | — | — |
+| `deleteCard` | — | — | — |
+| `verifyCard` | — | — | — |
+| `queryCampaigns` | — | — | — |
+| `queryPoints` | — | — | — |
+| `payWithPoints` | — | — | — |
+| `agricultureSale` | — | — | — |
+| `agricultureFlexSale` | — | — | — |
+| `agricultureLimit` | — | — | — |
+| `agriculturePlan` | — | — | — |
+| `agricultureFlexRefund` | — | — | — |
+| `createRecurring` | — | — | — |
+| `queryRecurring` | — | — | — |
+| `updateRecurring` | — | — | — |
+| `settlement` | — | — | — |
+| `settlementDetail` | — | — | — |
+| `openBatch` | — | — | — |
+
 Vakıfbank alt bayi işlemleri ayrı bir metot değildir; config içindeki `merchant_type` ve `sub_merchant_id` ile açılır.
 
 Surcharge satış `pay()` üzerinden `surchargeAmount` ile yapılır. Half secure kapalıdır; 3D yalnızca full secure (`Status=Y`, `MdStatus=1`, ECI `02|05`) kabul edilir.
@@ -134,69 +181,31 @@ Akbank `pay()` ve `createPaymentForm()` kart istemez. Kart ve 3D Secure Akbank o
 
 Akbank NestPay eski `sanalakpos.com` hesabı içindir. `akbank` ile aynı işyeri değildir. Diğer NestPay bankaları aynı config ve aynı metotları kullanır; yalnızca gateway adı ve canlı uç değişir. `pay()` ve `createPaymentForm()` kart istemez. İade, iptal, sorgu ve capture XML API kullanıcısı ister.
 
-Önerilen config:
+PayFor bankaları aynı config ve aynı metotları kullanır; yalnızca gateway adı, kurum kodu ve uç değişir. `qnb_payfor` yeni QNB PayFor hesabı içindir; `qnb_nestpay` ile aynı işyeri değildir. Enpara, QNB PayFor uçlarını kullanır. Ziraat Katılım kendi PayFor uçlarını kullanır; Ziraat Bankası NestPay hesabı `ziraat_nestpay` olarak kalır. `pay()` ve `createPaymentForm()` kart istemez. Kart ve 3D Secure ortak ödeme sayfasında alınır. İade, iptal, sorgu ve capture `user_pass` ister.
 
-```php
-PaymentClient::multinet([
-    'merchant_id' => '...',          // 6 haneye tamamlanır
-    'terminal_id' => '...',
-    'salt_key' => '...',
-    'merchant_product_id' => 142,    // varsayılan 142
-    'test_mode' => true,
-    'timeout' => 30,
-    'success_url' => 'https://merchant.example/ok',  // pay() için gerekli
-    'error_url' => 'https://merchant.example/fail',
-    // hazır UserToken varsa Login atlanır
-    'token' => null,
-    // token yoksa Login gerekir
-    'app_token' => '...',
-    'email' => '...',
-    'password' => '...',
-    // isteğe bağlı uç override
-    'payment_url' => null,
-    'api_base_url' => null,
-]);
-```
+Garanti `pay()` ve `createPaymentForm()` kart istemez. Kart ve 3D Secure Garanti Ortak Ödeme sayfasında alınır. Aynı `order.id` ikinci kez kullanılmamalıdır. İade, iptal, sorgu ve capture XML API şifresi ister. İptal ve iade `PROVRFN`, satış / sorgu / capture `PROVAUT` kullanır.
 
-Tutar SDK’da minor unit’tir: `1000` = 10.00 TL. Multinet’e `1000TRY` gider. `merchant_id` kısa ise soldan `0` ile 6 haneye tamamlanır.
+Kuveyt Türk 3D Model kullanır. `createThreeDForm()` kart ister; banka HTML döner. `verify()` `AuthenticationResponse` hash’ini doğrular ve MD döner. Tahsilat `pay()` ile `mpiTransactionId` üzerinden tamamlanır. Non-secure satış `allow_non_secure` ister. İade, iptal ve sorgu SOAP kullanır.
+
+Vakıf Katılım `pay()` ve `createPaymentForm()` kart istemez. Kart ve 3D Secure ortak ödeme sayfasında alınır. `verifyPaymentForm()` callback’i doğrular; MD varsa provizyon alır, ardından sipariş sorgular. İptal, iade ve capture önce sorgu yapıp `OrderId` alır.
+
+Multinet config alanları: `merchant_id` (kısa ise soldan `0` ile 6 haneye tamamlanır), `terminal_id`, `salt_key`, `merchant_product_id` (varsayılan `142`), `test_mode`, `timeout`, `success_url` / `error_url` (`pay()` için gerekli), hazır `token` veya Login için `app_token` / `email` / `password`, isteğe bağlı `payment_url` / `api_base_url`.
+
+Tutar SDK’da minor unit’tir: `1000` = 10.00 TL. Multinet’e `1000TRY` gider.
 
 `createPaymentForm()` HTML form döner. `fields.requestId` ve `fields.transferClientRequestRefNo` saklanmalıdır. `pay()` aynı formu üretir; cevap `status=pending` olur, HTML `raw['html']`, takip id `raw['requestId']` içindedir. `pay()` için config `success_url` / `error_url` HTTPS olmalıdır.
 
-`verifyPaymentForm()` `hasError`, `resultCode`, `responseSign` ve kayıtlı `requestId` doğrular; ardından `GetValidTransactionInfo` ile teyit eder. Sorgu henüz kayıt bulamazsa cevap `pending` kalır. Callback yoksa boş `payload` ile aynı sorguya düşer:
-
-```php
-$client->verifyPaymentForm(new PaymentFormVerifyRequest(
-    payload: [],
-    orderId: $orderId,
-    amount: 1000,
-));
-```
+`verifyPaymentForm()` `hasError`, `resultCode`, `responseSign` ve kayıtlı `requestId` doğrular; ardından `GetValidTransactionInfo` ile teyit eder. Sorgu henüz kayıt bulamazsa cevap `pending` kalır. Callback yoksa boş `payload` ile aynı sorguya düşer. Kullanım: [`example/multinet.php`](example/multinet.php).
 
 Sorgu başarısı `ResultCode=0`, `State=1` ve `Process=1` ister; `amount` verilmişse tutar da eşleşmelidir. `65510` ve `22161` pending sayılır. İade önce sorgu yapar: parçalı `reason=9`, tam tutar ve `Cancelable` ise `reason=2`, yalnızca `IsRefundable` ise `reason=4`. `reason=2` başarısız olur ve satış hâlâ iade edilebilirse `reason=4` bir kez daha denenir. Teknik iptal `reversal()` client referansı ister (`reason=3`).
 
-Akbank önerilen config:
+Akbank config alanları: `merchant_safe_id` ve `terminal_safe_id` (32 karakter), `secret_key`, isteğe bağlı `sub_merchant_id`, `test_mode`, `timeout`, `lang`, `success_url` / `error_url` (`pay()` için gerekli), isteğe bağlı `payment_url` / `api_base_url`.
 
-```php
-PaymentClient::akbank([
-    'merchant_safe_id' => '...',     // 32 karakter
-    'terminal_safe_id' => '...',     // 32 karakter
-    'secret_key' => '...',
-    'sub_merchant_id' => null,
-    'test_mode' => true,
-    'timeout' => 30,
-    'lang' => 'TR',
-    'success_url' => 'https://merchant.example/ok',  // pay() için gerekli
-    'error_url' => 'https://merchant.example/fail',
-    'payment_url' => null,
-    'api_base_url' => null,
-]);
-```
-
-Tutar SDK’da minor unit’tir: `14990` = 149.90 TL. Akbank’a `"149.90"` gider. `createPaymentForm()` HTML form döner; `secret_key` forma konmaz. `pay()` aynı formu üretir; cevap `status=pending` olur. `verifyPaymentForm()` `hash` / `hashParams` doğrular; ardından `1010` dökümü ile teyit eder. Callback yoksa boş `payload` ile aynı sorguya düşer. `cancel()` gün sonundan önce `1003` gönderir. `refund()` tutar yoksa dökümden kalan tutarı hesaplar.
+Tutar SDK’da minor unit’tir: `14990` = 149.90 TL. Akbank’a `"149.90"` gider. `createPaymentForm()` HTML form döner; `secret_key` forma konmaz. `pay()` aynı formu üretir; cevap `status=pending` olur. `verifyPaymentForm()` `hash` / `hashParams` doğrular; ardından `1010` dökümü ile teyit eder. Callback yoksa boş `payload` ile aynı sorguya düşer. `cancel()` gün sonundan önce `1003` gönderir. `refund()` tutar yoksa dökümden kalan tutarı hesaplar. Kullanım: [`example/akbank.php`](example/akbank.php).
 
 ### Yeni Akbank test ortamı
 
-`'test_mode' => true` iken istekler Akbank’ın test ortamına gider, para çekilmez. Aşağıdaki üye iş yeri, terminal ve gizli anahtar Akbank’ın herkese açık test bilgileridir. Kart ve 3D Secure ortak ödeme sayfasında girilir.
+`test_mode` açıkken istekler Akbank’ın test ortamına gider, para çekilmez. Aşağıdaki üye iş yeri, terminal ve gizli anahtar Akbank’ın herkese açık test bilgileridir. Kart ve 3D Secure ortak ödeme sayfasında girilir.
 
 | Alan | Değer |
 |------|--------|
@@ -205,43 +214,15 @@ Tutar SDK’da minor unit’tir: `14990` = 149.90 TL. Akbank’a `"149.90"` gide
 | Gizli anahtar (`secret_key`) | `3230323330393034313735303032363031353172675f357637355f3273387373745f7233725f73323333383737335f323272383774767276327672323531355f` |
 | Test kartı | `4355 0930 0031 5232`, son kullanma `01/28`, CVV `264`, 3D şifresi `123456` |
 
-```php
-PaymentClient::akbank([
-    'merchant_safe_id' => '2023090417500272654BD9A49CF07574',
-    'terminal_safe_id' => '2023090417500284633D137A249DBBEB',
-    'secret_key' => '3230323330393034313735303032363031353172675f357637355f3273387373745f7233725f73323333383737335f323272383774767276327672323531355f',
-    'test_mode' => true,
-    'success_url' => 'https://merchant.example/ok',
-    'error_url' => 'https://merchant.example/fail',
-]);
-```
-
 Test ortamının ödeme sayfası açılır ve dönüşler imzalıdır. 3D Secure adımı zaman zaman `BKM 3DS Server Doğrulama Yapılamadı` ile sonuçlanabilir. İade, iptal ve sorgu API’si üye iş yerinin IP adresine açılır.
 
-NestPay önerilen config (`akbankNestpay`, `isbankNestpay`, `halkbankNestpay`, `ziraatNestpay`, `tebNestpay`, `qnbNestpay`, `ingbankNestpay`, `sekerbankNestpay`, `anadolubankNestpay`):
-
-```php
-PaymentClient::isbankNestpay([
-    'client_id' => '...',
-    'store_key' => '...',
-    'username' => '...',             // iade / iptal / sorgu / capture
-    'password' => '...',
-    'test_mode' => true,
-    'timeout' => 30,
-    'lang' => 'tr',
-    'success_url' => 'https://merchant.example/ok',
-    'error_url' => 'https://merchant.example/fail',
-    'notify_url' => null,            // isteğe bağlı callbackUrl
-    'payment_url' => null,
-    'api_base_url' => null,
-]);
-```
+NestPay config alanları (`akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`): `client_id`, `store_key`, iade / iptal / sorgu / capture için `username` / `password`, `test_mode`, `timeout`, `lang`, `success_url` / `error_url`, isteğe bağlı `notify_url`, `payment_url`, `api_base_url`.
 
 NestPay tutarı da ondalık gider: `14990` → `149.90`. Form ver3 SHA-512 ile imzalanır; `store_key` forma konmaz. `verifyPaymentForm()` `HASH`, `clientid`, `oid` ve `amount` doğrular; ardından `ORDERSTATUS` ile teyit eder. Callback alan adları olduğu gibi verilmelidir; PHP `$_POST` noktalı adları alt çizgiye çevirebilir.
 
 ### NestPay test ortamı
 
-`'test_mode' => true` iken istekler Payten’in test ortamına gider, para çekilmez. Kart ve 3D Secure ortak ödeme sayfasında girilir.
+`test_mode` açıkken istekler Payten’in test ortamına gider, para çekilmez. Kart ve 3D Secure ortak ödeme sayfasında girilir.
 
 | Alan | Değer |
 |------|--------|
@@ -250,23 +231,66 @@ NestPay tutarı da ondalık gider: `14990` → `149.90`. Form ver3 SHA-512 ile i
 | API kullanıcısı (`username` / `password`) | `ISBANKAPI` / `ISBANK07` |
 | Test kartı | `4546 7112 3456 7894`, son kullanma `12/26`, CVV `000` |
 
-```php
-PaymentClient::isbankNestpay([
-    'client_id' => '700655000200',
-    'store_key' => 'TRPS0200',
-    'username' => 'ISBANKAPI',
-    'password' => 'ISBANK07',
-    'test_mode' => true,
-    'success_url' => 'https://merchant.example/ok',
-    'error_url' => 'https://merchant.example/fail',
-]);
-```
+PayFor config alanları (`qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`): `merchant_id`, `user_code`, iade / iptal / sorgu / capture için `user_pass`, `merchant_pass`, `mbr_id` (QNB / Enpara `5`, Ziraat Katılım `12`), `test_mode`, `timeout`, `lang`, `success_url` / `error_url`, isteğe bağlı `payment_url` / `api_base_url`.
 
-Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet ve yeni Akbank yalnızca TRY kabul eder. NestPay bankaları bu beş para birimini kabul eder.
+PayFor tutarı ondalık gider; gereksiz sıfırlar kırpılır: `14990` → `149.9`, `100` → `1`. Form SHA-1 + Base64 ile imzalanır; `merchant_pass` ve `user_pass` forma konmaz. `verifyPaymentForm()` `ResponseHash`, `MerchantID`, `OrderId` ve tutar doğrular; ardından `OrderInquiry` ile teyit eder. Callback yoksa boş `payload` ile aynı sorguya düşer.
+
+### PayFor test ortamı
+
+`test_mode` açıkken istekler bankanın test ortamına gider, para çekilmez. Kart ve 3D Secure ortak ödeme sayfasında girilir.
+
+| Alan | Değer |
+|------|--------|
+| Üye iş yeri (`merchant_id`) | `085300000009704` |
+| API kullanıcısı (`user_code`) | `QNB_API_KULLANICI_3DPAY` |
+| API şifresi (`user_pass`) | `UcBN0` |
+| 3D anahtarı (`merchant_pass`) | `12345678` |
+| Kurum kodu (`mbr_id`) | `5` |
+| Test kartı | `4155 6501 0041 6111`, son kullanma `01/28`, CVV `123` |
+
+Bu herkese açık test hesabı QNB PayFor içindir. Enpara ve Ziraat Katılım kendi üye iş yeri bilgilerini ister.
+
+Garanti config alanları: `merchant_id`, `terminal_id`, `password` (veya `prov_password`), `store_key`, isteğe bağlı `refund_password`, `prov_user` (varsayılan `PROVAUT`), `refund_user` (varsayılan `PROVRFN`), `user_id` (varsayılan `GARANTI`), `company_name`, `test_mode`, `timeout`, `lang`, `client_ip`, `success_url` / `error_url` (`pay()` için gerekli), isteğe bağlı `payment_url` / `api_base_url`.
+
+Garanti tutarı minor unit gider: `14990` = 149.90 TL. Form SHA-512 ile imzalanır; `password` ve `store_key` forma konmaz. `verifyPaymentForm()` `hash` / `hashparams` doğrular; ardından `orderinq` ile teyit eder. Callback yoksa boş `payload` ile aynı sorguya düşer. İptal, iade ve capture önce sorgu yapıp `RetrefNum` alır.
+
+### Garanti test ortamı
+
+`test_mode` açıkken istekler Garanti’nin test ortamına gider, para çekilmez. Kart ve 3D Secure ortak ödeme sayfasında girilir.
+
+| Alan | Değer |
+|------|--------|
+| Üye iş yeri (`merchant_id`) | `7000679` |
+| Terminal (`terminal_id`) | `30691297` |
+| Provizyon şifresi (`password`) | `123qweASD/` |
+| Store key (`store_key`) | `12345678` |
+| Test kartı | `4282 2090 0434 8015`, son kullanma `08/27`, CVV `123`, 3D şifresi `147852` |
+
+Kuveyt config alanları: `merchant_id`, `customer_id`, `username`, `password`, `test_mode`, `timeout`, `client_ip`, isteğe bağlı fatura / e-posta / telefon alanları, `allow_non_secure`, `payment_url`, `query_url`.
+
+Kuveyt tutarı minor unit gider: `14990`. Hash SHA-1 + Base64’tür; `password` XML’e konmaz. `createThreeDForm()` bankanın HTML’ini döner. Callback `AuthenticationResponse` altındadır. Kullanım: [`example/kuveyt.php`](example/kuveyt.php).
+
+### Kuveyt Türk test ortamı
+
+`test_mode` açıkken istekler Kuveyt Türk’ün test ortamına gider, para çekilmez. Kart üye iş yeri 3D formunda girilir.
+
+| Alan | Değer |
+|------|--------|
+| Mağaza no (`merchant_id`) | `496` |
+| Müşteri no (`customer_id`) | `400235` |
+| API kullanıcısı (`username`) | `apitest` |
+| API şifresi (`password`) | `api123` |
+| Test kartı | `5188 9619 3919 2544`, son kullanma `06/25`, CVV `929`, 3D şifresi `123456` |
+
+Vakıf Katılım config alanları: `merchant_id`, `customer_id`, `username`, `password`, isteğe bağlı `sub_merchant_id`, `test_mode`, `timeout`, `client_ip`, `success_url` / `error_url` (`pay()` için gerekli), isteğe bağlı `payment_url` / `api_base_url`.
+
+Vakıf Katılım tutarı minor unit gider: `14990`. Ortak ödeme formunda `HashPassword` gider; açık `password` konmaz. `verifyPaymentForm()` `MerchantOrderId` ve varsa `HashData` doğrular. Bankanın herkese açık test hesabı yoktur; test mağazası bankadan istenir. Kullanım: [`example/vakif_katilim.php`](example/vakif_katilim.php).
+
+Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet ve yeni Akbank yalnızca TRY kabul eder. NestPay, PayFor, Garanti ve Vakıf Katılım bu beş para birimini kabul eder. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder.
 
 ## Örnekler
 
-Banka bazlı örnekler `example/` klasöründedir.
+Kod örnekleri yalnızca `example/` klasöründedir.
 
 | Banka | Dosya |
 |-------|--------|
@@ -283,6 +307,12 @@ Banka bazlı örnekler `example/` klasöründedir.
 | ING NestPay | [`example/ingbank_nestpay.php`](example/ingbank_nestpay.php) |
 | Şekerbank NestPay | [`example/sekerbank_nestpay.php`](example/sekerbank_nestpay.php) |
 | Anadolubank NestPay | [`example/anadolubank_nestpay.php`](example/anadolubank_nestpay.php) |
+| QNB PayFor | [`example/qnb_payfor.php`](example/qnb_payfor.php) |
+| Enpara PayFor | [`example/enpara_payfor.php`](example/enpara_payfor.php) |
+| Ziraat Katılım PayFor | [`example/ziraat_katilim_payfor.php`](example/ziraat_katilim_payfor.php) |
+| Garanti BBVA | [`example/garanti.php`](example/garanti.php) |
+| Kuveyt Türk | [`example/kuveyt.php`](example/kuveyt.php) |
+| Vakıf Katılım | [`example/vakif_katilim.php`](example/vakif_katilim.php) |
 
 ## Geliştirme
 

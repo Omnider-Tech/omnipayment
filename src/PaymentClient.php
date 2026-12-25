@@ -29,15 +29,21 @@ use OmniPayment\Exceptions\GatewayException;
 use OmniPayment\Gateways\Akbank\AkbankGateway;
 use OmniPayment\Gateways\AkbankNestpay\AkbankNestpayGateway;
 use OmniPayment\Gateways\AnadolubankNestpay\AnadolubankNestpayGateway;
+use OmniPayment\Gateways\EnparaPayfor\EnparaPayforGateway;
+use OmniPayment\Gateways\Garanti\GarantiGateway;
 use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
 use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
+use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
 use OmniPayment\Gateways\QnbNestpay\QnbNestpayGateway;
+use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
 use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
+use OmniPayment\Gateways\VakifKatilim\VakifKatilimGateway;
+use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
 use OmniPayment\Gateways\ZiraatNestpay\ZiraatNestpayGateway;
 use OmniPayment\Models\Request\AgricultureCardRequest;
 use OmniPayment\Models\Request\AgricultureFlexRefundRequest;
@@ -231,6 +237,69 @@ final class PaymentClient
     public static function anadolubankNestpay(array $config, array $options = []): self
     {
         return new self(new AnadolubankNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function qnbPayfor(array $config, array $options = []): self
+    {
+        return new self(new QnbPayforGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function finansbankPayfor(array $config, array $options = []): self
+    {
+        return self::qnbPayfor($config, $options);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function enparaPayfor(array $config, array $options = []): self
+    {
+        return new self(new EnparaPayforGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function ziraatKatilimPayfor(array $config, array $options = []): self
+    {
+        return new self(new ZiraatKatilimPayforGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function garanti(array $config, array $options = []): self
+    {
+        return new self(new GarantiGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function kuveyt(array $config, array $options = []): self
+    {
+        return new self(new KuveytGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function vakifKatilim(array $config, array $options = []): self
+    {
+        return new self(new VakifKatilimGateway($config, $options));
     }
 
     /**
