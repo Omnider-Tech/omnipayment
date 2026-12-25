@@ -1560,6 +1560,7 @@ XML;
             customerNumber: '123654789',
             customerName: 'Test User',
             transactionId: 'tx-recurring-1',
+            endDate: '20140428',
         ));
         $this->assertTrue($created->success);
 
@@ -1570,6 +1571,7 @@ XML;
         $this->assertStringContainsString('<RecurringFrequency>15</RecurringFrequency>', $saleBody);
         $this->assertStringContainsString('<TriggerDate>20140128</TriggerDate>', $saleBody);
         $this->assertStringContainsString('<RecurringInstallmentCount>4</RecurringInstallmentCount>', $saleBody);
+        $this->assertStringContainsString('<RecurringEndDate>20140428</RecurringEndDate>', $saleBody);
         $this->assertStringContainsString('<OrderId>order-recurring-1</OrderId>', $saleBody);
 
         $query = $gateway->queryRecurring(new RecurringQueryRequest('order-recurring-1'));
@@ -1669,13 +1671,34 @@ XML;
             isRecurring: true,
             recurringFrequency: 15,
             recurringEndDate: '20271231',
+            recurringFrequencyType: 'Day',
+            recurringInstallmentCount: 4,
+            recurringTriggerDate: '20270128',
         ));
         parse_str((string) $this->history[1]['request']->getBody(), $payload);
         $this->assertSame('2', $payload['MerchantType']);
         $this->assertSame('000000000000002', $payload['SubMerchantId']);
         $this->assertSame('true', $payload['IsRecurring']);
         $this->assertSame('15', $payload['RecurringFrequency']);
+        $this->assertSame('Day', $payload['RecurringFrequencyType']);
+        $this->assertSame('4', $payload['RecurringInstallmentCount']);
+        $this->assertSame('20270128', $payload['TriggerDate']);
         $this->assertSame('20271231', $payload['RecurringEndDate']);
+    }
+
+    public function testRecurringEnrollmentRequiresFrequencyType(): void
+    {
+        $gateway = $this->gateway([]);
+        $this->expectException(VerificationException::class);
+        $gateway->createThreeDForm(new ThreeDFormRequest(
+            amount: 1050,
+            card: new Card('5521010140829928', '12', '2029', '000'),
+            successUrl: 'https://merchant.example/ok',
+            failureUrl: 'https://merchant.example/fail',
+            isRecurring: true,
+            recurringFrequency: 15,
+            recurringEndDate: '20271231',
+        ));
     }
 
     public function testSubMerchantTypeTwoRequiresSubMerchantId(): void

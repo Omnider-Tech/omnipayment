@@ -60,6 +60,26 @@ final class GarantiXml
 
     /**
      * @param array<string, mixed> $raw
+     * @return array<string, mixed>
+     */
+    public static function sanitize(array $raw): array
+    {
+        foreach (['Number', 'CVV2', 'cardnumber', 'cardcvv2', 'password', 'store_key'] as $secret) {
+            if (array_key_exists($secret, $raw)) {
+                $raw[$secret] = '[redacted]';
+            }
+        }
+        foreach ($raw as $key => $value) {
+            if (is_array($value)) {
+                $raw[$key] = self::sanitize($value);
+            }
+        }
+
+        return $raw;
+    }
+
+    /**
+     * @param array<string, mixed> $raw
      */
     public static function responseCode(array $raw): ?string
     {

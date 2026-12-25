@@ -8,6 +8,7 @@ use OmniPayment\Gateways\PayFor\Support\PayForXml;
 use OmniPayment\Models\Response\CancelResponse;
 use OmniPayment\Models\Response\CaptureResponse;
 use OmniPayment\Models\Response\PartialRefundResponse;
+use OmniPayment\Models\Response\PaymentResponse;
 use OmniPayment\Models\Response\RefundResponse;
 use OmniPayment\Models\Response\TransactionStatus;
 
@@ -43,6 +44,29 @@ final class ApiResponse
     public static function capture(array $raw, string $orderId): CaptureResponse
     {
         return self::map($raw, $orderId, TransactionStatus::Captured, CaptureResponse::class);
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     */
+    public static function payment(array $raw, string $orderId, int $installment, bool $preAuth): PaymentResponse
+    {
+        $raw = PayForXml::sanitize($raw);
+        $success = PayForXml::isSuccessful($raw);
+
+        return new PaymentResponse(
+            success: $success,
+            status: $success ? ($preAuth ? TransactionStatus::Authorized : TransactionStatus::Paid) : TransactionStatus::Failed,
+            transactionId: PayForXml::stringOrNull($raw['TransId'] ?? null)
+                ?? PayForXml::stringOrNull($raw['HostRefNum'] ?? null),
+            orderId: PayForXml::stringOrNull($raw['OrderId'] ?? null) ?? $orderId,
+            authCode: PayForXml::stringOrNull($raw['AuthCode'] ?? null),
+            rrn: PayForXml::stringOrNull($raw['HostRefNum'] ?? null),
+            resultCode: PayForXml::stringOrNull($raw['ProcReturnCode'] ?? null),
+            resultDetail: PayForXml::stringOrNull($raw['ErrMsg'] ?? null),
+            raw: $raw,
+            installment: max(1, $installment),
+        );
     }
 
     /**

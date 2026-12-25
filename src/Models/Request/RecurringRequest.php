@@ -25,6 +25,7 @@ final class RecurringRequest
         public readonly ?string $eci = null,
         public readonly ?string $cavv = null,
         public readonly ?string $mpiTransactionId = null,
+        public readonly ?string $endDate = null,
     ) {
     }
 }

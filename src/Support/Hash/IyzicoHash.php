@@ -32,6 +32,78 @@ final class IyzicoHash
         return $expected !== '' && $actual !== '' && hash_equals($expected, $actual);
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
+    public function webhookSignature(array $payload, string $secretKey, ?string $merchantId = null): string
+    {
+        $eventType = $this->scalar($payload, 'iyziEventType');
+        if ($eventType === '') {
+            $eventType = $this->scalar($payload, 'eventType');
+        }
+        if (str_starts_with($eventType, 'subscription.')) {
+            $message = $this->scalar($payload, 'merchantId', $merchantId ?? '')
+                . $secretKey
+                . $eventType
+                . $this->scalar($payload, 'subscriptionReferenceCode')
+                . $this->scalar($payload, 'orderReferenceCode')
+                . $this->scalar($payload, 'customerReferenceCode');
+        } elseif ($this->scalar($payload, 'token') !== '') {
+            $message = $secretKey
+                . $eventType
+                . $this->scalar($payload, 'iyziPaymentId')
+                . $this->scalar($payload, 'token')
+                . $this->scalar($payload, 'paymentConversationId')
+                . $this->scalar($payload, 'status');
+        } else {
+            $paymentId = $this->scalar($payload, 'paymentId');
+            if ($paymentId === '') {
+                $paymentId = $this->scalar($payload, 'iyziPaymentId');
+            }
+            $message = $secretKey
+                . $eventType
+                . $paymentId
+                . $this->scalar($payload, 'paymentConversationId')
+                . $this->scalar($payload, 'status');
+        }
+
+        return hash_hmac('sha256', $message, $secretKey);
+    }
+
+    /**
+     * @param array<string, mixed> $headers
+     */
+    public function webhookHeader(array $headers): string
+    {
+        foreach ($headers as $name => $value) {
+            if (strtolower((string) $name) !== 'x-iyz-signature-v3') {
+                continue;
+            }
+            if (is_array($value)) {
+                $value = $value[0] ?? '';
+            }
+
+            return is_scalar($value) ? trim((string) $value) : '';
+        }
+
+        return '';
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function scalar(array $payload, string $key, string $fallback = ''): string
+    {
+        $value = $payload[$key] ?? null;
+        if (!is_scalar($value)) {
+            return $fallback;
+        }
+
+        $text = trim((string) $value);
+
+        return $text !== '' ? $text : $fallback;
+    }
+
     public function uriPath(string $url): string
     {
         $path = parse_url($url, PHP_URL_PATH);

@@ -21,6 +21,7 @@ use OmniPayment\Models\Request\CaptureRequest;
 use OmniPayment\Models\Request\InstallmentQueryRequest;
 use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
@@ -307,6 +308,71 @@ final class MokaGatewayTest extends TestCase
         $this->assertTrue($result->success);
         $this->assertSame(2750, $result->vftAmount);
         $this->assertStringContainsString('/PaymentDealer/DoCalcPaymentAmount', (string) $this->history[0]['request']->getUri());
+    }
+
+    public function testQueryBinUsesBankCardInformationRequest(): void
+    {
+        $gateway = new MokaGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json([
+                    'ResultCode' => 'Success',
+                    'Data' => [
+                        'BankName' => 'FINANSBANK',
+                        'BinNumber' => '51275411',
+                        'CardType' => 'MASTER',
+                        'CreditType' => 'CreditCard',
+                        'GroupName' => 'CARDFINANS',
+                    ],
+                ]),
+            ]),
+        ]);
+
+        $raw = $gateway->queryBin('5127541122223332');
+        $this->assertSame('FINANSBANK', $raw['Data']['BankName']);
+        $this->assertStringContainsString('/PaymentDealer/GetBankCardInformation', (string) $this->history[0]['request']->getUri());
+        $body = json_decode((string) $this->history[0]['request']->getBody(), true);
+        $this->assertSame('51275411', $body['BankCardInformationRequest']['BinNumber']);
+        $this->assertArrayHasKey('PaymentDealerAuthentication', $body);
+        $this->assertArrayNotHasKey('PaymentDealerRequest', $body);
+    }
+
+    public function testQueryDetailedMapsRefundRows(): void
+    {
+        $gateway = new MokaGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json([
+                    'ResultCode' => 'Success',
+                    'Data' => [
+                        'IsSuccessful' => true,
+                        'PaymentDetail' => [
+                            'Amount' => 27.50,
+                            'PaymentStatus' => 2,
+                            'TrxStatus' => 1,
+                        ],
+                        'PaymentTrxDetailList' => [
+                            ['VirtualPosOrderId' => 'ORDER-1', 'TrxType' => 2, 'TrxStatus' => 1, 'Amount' => 27.50],
+                            ['VirtualPosOrderId' => 'ORDER-2', 'TrxType' => 4, 'TrxStatus' => 1, 'Amount' => 10.00, 'TrxDate' => '2026-12-25'],
+                        ],
+                    ],
+                ]),
+            ]),
+        ]);
+
+        $detail = $gateway->queryDetailed(new QueryDetailedRequest('SIP-10045'));
+        $this->assertTrue($detail->success);
+        $this->assertSame('refunded', $detail->status);
+        $this->assertSame(2750, $detail->transactionAmount);
+        $this->assertSame(1000, $detail->refundTransactionAmount);
+        $this->assertSame(1750, $detail->netTransactionAmount);
+        $this->assertSame('ORDER-2', $detail->refunds[0]['referenceNumber']);
+    }
+
+    public function testWebhookAcknowledgementReturnsPlainOk(): void
+    {
+        $client = PaymentClient::moka($this->config());
+        $this->assertSame('OK', $client->webhookAcknowledgement());
+        $this->assertSame('', $client->webhookAcknowledgement(false));
+        $this->assertSame('text/plain', $client->webhookAcknowledgementContentType());
     }
 
     /**

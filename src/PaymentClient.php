@@ -6,6 +6,7 @@ namespace OmniPayment;
 
 use OmniPayment\Contracts\PaymentGatewayInterface;
 use OmniPayment\Contracts\SupportsAgriculture;
+use OmniPayment\Contracts\SupportsBinQuery;
 use OmniPayment\Contracts\SupportsCampaignQuery;
 use OmniPayment\Contracts\SupportsCancel;
 use OmniPayment\Contracts\SupportsCapture;
@@ -31,10 +32,15 @@ use OmniPayment\Contracts\SupportsSettlementQuery;
 use OmniPayment\Contracts\SupportsThreeD;
 use OmniPayment\Contracts\SupportsTokenFlexServices;
 use OmniPayment\Contracts\SupportsTokenization;
+use OmniPayment\Contracts\SupportsWebhookAcknowledgement;
+use OmniPayment\Contracts\SupportsWebhookVerification;
 use OmniPayment\Exceptions\GatewayException;
 use OmniPayment\Gateways\Akbank\AkbankGateway;
+use OmniPayment\Gateways\Albaraka\AlbarakaGateway;
 use OmniPayment\Gateways\AkbankNestpay\AkbankNestpayGateway;
+use OmniPayment\Gateways\AlternatifbankNestpay\AlternatifbankNestpayGateway;
 use OmniPayment\Gateways\AnadolubankNestpay\AnadolubankNestpayGateway;
+use OmniPayment\Gateways\Denizbank\DenizbankGateway;
 use OmniPayment\Gateways\EnparaPayfor\EnparaPayforGateway;
 use OmniPayment\Gateways\Garanti\GarantiGateway;
 use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
@@ -42,9 +48,12 @@ use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
 use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\Param\ParamGateway;
+use OmniPayment\Gateways\Paratika\ParatikaGateway;
+use OmniPayment\Gateways\Paycell\PaycellGateway;
 use OmniPayment\Gateways\PayTr\PayTrGateway;
 use OmniPayment\Gateways\Pluxee\PluxeeGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
+use OmniPayment\Gateways\IsbankPayflex\IsbankPayflexGateway;
 use OmniPayment\Gateways\Metropol\MetropolGateway;
 use OmniPayment\Gateways\Moka\MokaGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
@@ -57,10 +66,13 @@ use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
 use OmniPayment\Gateways\Ticket\TicketGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
 use OmniPayment\Gateways\Tosla\ToslaGateway;
+use OmniPayment\Gateways\TurkiyefinansNestpay\TurkiyefinansNestpayGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
 use OmniPayment\Gateways\VakifKatilim\VakifKatilimGateway;
+use OmniPayment\Gateways\Yapikredi\YapikrediGateway;
 use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
 use OmniPayment\Gateways\ZiraatNestpay\ZiraatNestpayGateway;
+use OmniPayment\Gateways\ZiraatPayflex\ZiraatPayflexGateway;
 use OmniPayment\Models\Request\AgricultureCardRequest;
 use OmniPayment\Models\Request\AgricultureFlexRefundRequest;
 use OmniPayment\Models\Request\AgricultureFlexSaleRequest;
@@ -139,6 +151,24 @@ final class PaymentClient
     public static function vakifbank(array $config, array $options = []): self
     {
         return new self(new VakifbankGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function ziraatPayflex(array $config, array $options = []): self
+    {
+        return new self(new ZiraatPayflexGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function isbankPayflex(array $config, array $options = []): self
+    {
+        return new self(new IsbankPayflexGateway($config, $options));
     }
 
     /**
@@ -298,6 +328,24 @@ final class PaymentClient
      * @param array<string, mixed> $config
      * @param array<string, mixed> $options
      */
+    public static function alternatifbankNestpay(array $config, array $options = []): self
+    {
+        return new self(new AlternatifbankNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function turkiyefinansNestpay(array $config, array $options = []): self
+    {
+        return new self(new TurkiyefinansNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
     public static function qnbPayfor(array $config, array $options = []): self
     {
         return new self(new QnbPayforGateway($config, $options));
@@ -337,6 +385,33 @@ final class PaymentClient
     public static function garanti(array $config, array $options = []): self
     {
         return new self(new GarantiGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function denizbank(array $config, array $options = []): self
+    {
+        return new self(new DenizbankGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function yapikredi(array $config, array $options = []): self
+    {
+        return new self(new YapikrediGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function albaraka(array $config, array $options = []): self
+    {
+        return new self(new AlbarakaGateway($config, $options));
     }
 
     /**
@@ -409,6 +484,24 @@ final class PaymentClient
     public static function moka(array $config, array $options = []): self
     {
         return new self(new MokaGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function paratika(array $config, array $options = []): self
+    {
+        return new self(new ParatikaGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function paycell(array $config, array $options = []): self
+    {
+        return new self(new PaycellGateway($config, $options));
     }
 
     /**
@@ -810,6 +903,41 @@ final class PaymentClient
     }
 
     /**
+     * @param array<string, mixed> $payload
+     * @param array<string, mixed> $headers
+     * @return array<string, mixed>
+     */
+    public function verifyWebhook(array $payload, array $headers = []): array
+    {
+        $this->assertCapability(SupportsWebhookVerification::class);
+
+        /** @var PaymentGatewayInterface&SupportsWebhookVerification $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->verifyWebhook($payload, $headers);
+    }
+
+    public function webhookAcknowledgement(bool $handled = true): string
+    {
+        $this->assertCapability(SupportsWebhookAcknowledgement::class);
+
+        /** @var PaymentGatewayInterface&SupportsWebhookAcknowledgement $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->webhookAcknowledgement($handled);
+    }
+
+    public function webhookAcknowledgementContentType(): string
+    {
+        $this->assertCapability(SupportsWebhookAcknowledgement::class);
+
+        /** @var PaymentGatewayInterface&SupportsWebhookAcknowledgement $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->webhookAcknowledgementContentType();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function queryBin(string $binNumber, ?string $conversationId = null): array
@@ -819,6 +947,12 @@ final class PaymentClient
         }
         if ($this->gateway instanceof SupportsParamServices) {
             return $this->paramServices()->queryBin($binNumber, $conversationId);
+        }
+        if ($this->gateway instanceof SupportsBinQuery) {
+            /** @var PaymentGatewayInterface&SupportsBinQuery $gateway */
+            $gateway = $this->gateway;
+
+            return $gateway->queryBin($binNumber, $conversationId);
         }
 
         return $this->iyzicoServices()->queryBin($binNumber, $conversationId);

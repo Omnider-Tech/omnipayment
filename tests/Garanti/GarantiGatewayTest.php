@@ -13,9 +13,11 @@ use OmniPayment\Exceptions\CancelException;
 use OmniPayment\Exceptions\GatewayException;
 use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Exceptions\QueryException;
+use OmniPayment\Exceptions\RecurringException;
 use OmniPayment\Exceptions\RefundException;
 use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\Garanti\GarantiGateway;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -24,8 +26,14 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
+use OmniPayment\Models\Request\RecurringQueryRequest;
+use OmniPayment\Models\Request\RecurringRequest;
+use OmniPayment\Models\Request\RecurringUpdateRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Models\Response\TransactionStatus;
 use OmniPayment\PaymentClient;
 use OmniPayment\Support\Hash\GarantiHash;
@@ -410,6 +418,269 @@ final class GarantiGatewayTest extends TestCase
         ));
     }
 
+    public function testCreateThreeDFormSendsClassicCardFieldsToSameEngine(): void
+    {
+        $form = (new GarantiGateway($this->config()))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: $this->card(),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-3D'),
+        ));
+
+        $this->assertSame('https://sanalposprovtest.garantibbva.com.tr/servlet/gt3dengine', $form->acsUrl);
+        $this->assertSame('3D', $form->fields['secure3dsecuritylevel']);
+        $this->assertSame('4282209004348015', $form->fields['cardnumber']);
+        $this->assertSame('08', $form->fields['cardexpiredatemonth']);
+        $this->assertSame('27', $form->fields['cardexpiredateyear']);
+        $this->assertSame('123', $form->fields['cardcvv2']);
+        $this->assertSame('[redacted]', $form->raw['fields']['cardnumber'] ?? null);
+        $this->assertSame(
+            (new GarantiHash())->generateForm($form->fields, 'test-store-key', 'test-password'),
+            $form->fields['secure3dhash'],
+        );
+    }
+
+    public function testCreateThreeDFormUsesThreeDPayWhenConfigured(): void
+    {
+        $form = (new GarantiGateway($this->config(['secure_type' => '3D_PAY'])))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: $this->card(),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-PAY'),
+        ));
+
+        $this->assertSame('3D_PAY', $form->fields['secure3dsecuritylevel']);
+    }
+
+    public function testCreateThreeDFormAddsSubMerchantIdAfterHash(): void
+    {
+        $form = (new GarantiGateway($this->config(['sub_merchant_id' => 'BAYI001'])))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: $this->card(),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-BAYI'),
+        ));
+
+        $this->assertSame('BAYI001', $form->fields['submerchantid']);
+        $this->assertSame(
+            (new GarantiHash())->generateForm($form->fields, 'test-store-key', 'test-password'),
+            $form->fields['secure3dhash'],
+        );
+    }
+
+    public function testVerifyClassicThreeDProvisionsThenQueries(): void
+    {
+        $gateway = new GarantiGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verify(new VerifyRequest(
+            payload: $this->signedClassicCallback(),
+            verifyEnrollmentRequestId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('paid', $response->status);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>sales</Type>', $body);
+        $this->assertStringContainsString('<CardholderPresentCode>13</CardholderPresentCode>', $body);
+        $this->assertStringContainsString('<AuthenticationCode>cavv</AuthenticationCode>', $body);
+        $this->assertStringContainsString('<TxnID>xid1</TxnID>', $body);
+        $this->assertStringContainsString('<Type>orderinq</Type>', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testVerifyThreeDPayConfirmsWithQuery(): void
+    {
+        $gateway = new GarantiGateway($this->config(['secure_type' => '3D_PAY']), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verify(new VerifyRequest(
+            payload: $this->signedCallback(['secure3dsecuritylevel' => '3D_PAY']),
+            verifyEnrollmentRequestId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('paid', $response->status);
+        $this->assertStringContainsString('<Type>orderinq</Type>', (string) $this->history[0]['request']->getBody());
+        $this->assertCount(1, $this->history);
+    }
+
+    public function testPayWithCardWithoutNonSecureReturnsThreeDForm(): void
+    {
+        $response = (new GarantiGateway($this->config([
+            'success_url' => 'https://www.store.com/success',
+            'error_url' => 'https://www.store.com/fail',
+        ])))->pay(new PaymentRequest(
+            amount: 14990,
+            card: $this->card(),
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertSame(TransactionStatus::Pending, $response->status);
+        $this->assertSame('3D', $response->raw['fields']['secure3dsecuritylevel'] ?? null);
+        $this->assertSame('[redacted]', $response->raw['fields']['cardnumber'] ?? null);
+    }
+
+    public function testPayWithCardAndAllowNonSecurePostsSaleWithCardHash(): void
+    {
+        $gateway = new GarantiGateway($this->config(['allow_non_secure' => true]), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+            ]),
+        ]);
+
+        $response = $gateway->pay(new PaymentRequest(
+            amount: 14990,
+            card: $this->card(),
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame(TransactionStatus::Paid, $response->status);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>sales</Type>', $body);
+        $this->assertStringContainsString('<Number>4282209004348015</Number>', $body);
+        $this->assertStringContainsString('<ExpireDate>0827</ExpireDate>', $body);
+        $this->assertStringContainsString('<CardholderPresentCode>0</CardholderPresentCode>', $body);
+        $this->assertSame('https://sanalposprovtest.garantibbva.com.tr/VPServlet', (string) $this->history[0]['request']->getUri());
+        $this->assertStringNotContainsString('4282209004348015', json_encode($response->raw) ?: '');
+    }
+
+    public function testQueryDetailedReadsOrderHistory(): void
+    {
+        $gateway = new GarantiGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->historyXml()),
+            ]),
+        ]);
+
+        $response = $gateway->queryDetailed(new QueryDetailedRequest(orderId: 'SIP-10045'));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('refunded', $response->status);
+        $this->assertSame(14990, $response->transactionAmount);
+        $this->assertSame(5000, $response->refundTransactionAmount);
+        $this->assertStringContainsString('<Type>orderhistoryinq</Type>', (string) $this->history[0]['request']->getBody());
+    }
+
+    public function testQueryBinReadsBankName(): void
+    {
+        $gateway = new GarantiGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->binXml()),
+            ]),
+        ]);
+
+        $response = $gateway->queryBin('428220');
+
+        $this->assertSame('GARANTI', $response['bankName']);
+        $this->assertSame('KREDI', $response['cardType']);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>bininq</Type>', $body);
+        $this->assertStringContainsString('<Version>v0.1</Version>', $body);
+        $this->assertStringContainsString('<BINNum>428220</BINNum>', $body);
+        $this->assertSame($response, PaymentClient::garanti($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->binXml()),
+            ]),
+        ])->queryBin('428220'));
+    }
+
+    public function testCreateRecurringRequiresAllowNonSecure(): void
+    {
+        $this->expectException(PaymentException::class);
+        (new GarantiGateway($this->config()))->createRecurring(new RecurringRequest(
+            amount: 14990,
+            card: $this->card(),
+            frequencyType: 'M',
+            frequency: 1,
+            installmentCount: 3,
+            triggerDate: '2026-12-25',
+            order: new Order('SIP-REC'),
+        ));
+    }
+
+    public function testCreateRecurringPostsRecurringBlock(): void
+    {
+        $gateway = new GarantiGateway($this->config(['allow_non_secure' => true]), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+            ]),
+        ]);
+
+        $response = $gateway->createRecurring(new RecurringRequest(
+            amount: 14990,
+            card: $this->card(),
+            frequencyType: 'Month',
+            frequency: 1,
+            installmentCount: 3,
+            triggerDate: '2026-12-25',
+            order: new Order('SIP-REC'),
+        ));
+
+        $this->assertTrue($response->success);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>R</Type>', $body);
+        $this->assertStringContainsString('<TotalPaymentNum>3</TotalPaymentNum>', $body);
+        $this->assertStringContainsString('<FrequencyType>M</FrequencyType>', $body);
+        $this->assertStringContainsString('<StartDate>20261225</StartDate>', $body);
+    }
+
+    public function testQueryAndCancelRecurring(): void
+    {
+        $gateway = new GarantiGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->historyXml()),
+                $this->xml($this->queryXml()),
+                $this->xml($this->approvedXml()),
+            ]),
+        ]);
+
+        $query = $gateway->queryRecurring(new RecurringQueryRequest(batchOrderId: 'SIP-10045'));
+        $this->assertTrue($query->success);
+        $this->assertNotSame([], $query->items);
+
+        $cancel = $gateway->updateRecurring(new RecurringUpdateRequest(
+            batchOrderId: 'SIP-10045',
+            status: 'cancel',
+        ));
+        $this->assertTrue($cancel->success);
+        $this->assertStringContainsString('<Type>recurringvoid</Type>', (string) $this->history[2]['request']->getBody());
+        $this->assertStringContainsString('<ProvUserID>PROVAUT</ProvUserID>', (string) $this->history[2]['request']->getBody());
+    }
+
+    public function testUpdateRecurringRejectsNonCancelStatus(): void
+    {
+        $this->expectException(RecurringException::class);
+        (new GarantiGateway($this->config()))->updateRecurring(new RecurringUpdateRequest(
+            batchOrderId: 'SIP-10045',
+            status: 'active',
+        ));
+    }
+
+    public function testXmlApiAddsSubMerchantIdOnTerminal(): void
+    {
+        $gateway = new GarantiGateway($this->config(['sub_merchant_id' => 'BAYI001']), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $gateway->query(new QueryRequest(orderId: 'SIP-10045', amount: 14990));
+        $this->assertStringContainsString('<SubMerchantID>BAYI001</SubMerchantID>', (string) $this->history[0]['request']->getBody());
+    }
+
     /**
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
@@ -423,6 +694,25 @@ final class GarantiGatewayTest extends TestCase
             'store_key' => 'test-store-key',
             'test_mode' => true,
         ];
+    }
+
+    private function card(): Card
+    {
+        return new Card('4282209004348015', '08', '27', '123');
+    }
+
+    /**
+     * @param array<string, string> $overrides
+     * @return array<string, string>
+     */
+    private function signedClassicCallback(array $overrides = []): array
+    {
+        return $this->signedCallback($overrides + [
+            'secure3dsecuritylevel' => '3D',
+            'procreturncode' => '',
+            'xid' => 'xid1',
+            'hashparams' => 'clientid:oid:authcode:procreturncode:response:mdstatus:cavv:eci:md:rnd:xid:',
+        ]);
     }
 
     /**
@@ -480,6 +770,24 @@ final class GarantiGatewayTest extends TestCase
     {
         return '<GVPSResponse><Order><OrderID>SIP-10045</OrderID></Order><Transaction>'
             . '<Response><Code>05</Code><ErrorMsg>Declined</ErrorMsg></Response></Transaction></GVPSResponse>';
+    }
+
+    private function historyXml(): string
+    {
+        return '<GVPSResponse><Order><OrderID>SIP-10045</OrderID><OrderHistInqResult><OrderTxnList>'
+            . '<OrderTxn><Type>sales</Type><Status>APPROVED</Status><AuthAmount>14990</AuthAmount>'
+            . '<RetrefNum>123456789012</RetrefNum><AuthCode>P12345</AuthCode><AuthDate>20261225</AuthDate></OrderTxn>'
+            . '<OrderTxn><Type>refund</Type><Status>REFUND</Status><AuthAmount>5000</AuthAmount>'
+            . '<RetrefNum>123456789099</RetrefNum><RefundDate>20261226</RefundDate></OrderTxn>'
+            . '</OrderTxnList></OrderHistInqResult></Order>'
+            . '<Transaction><Response><Code>00</Code><Message>Approved</Message></Response></Transaction></GVPSResponse>';
+    }
+
+    private function binXml(): string
+    {
+        return '<GVPSResponse><Transaction><Response><Code>00</Code><Message>Approved</Message></Response>'
+            . '<BINList><BIN><BINNum>428220</BINNum><BankName>GARANTI</BankName><CardType>KREDI</CardType>'
+            . '<Organization>VISA</Organization></BIN></BINList></Transaction></GVPSResponse>';
     }
 
     private function xml(string $body): Response

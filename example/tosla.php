@@ -20,7 +20,9 @@ use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
+use OmniPayment\Models\Request\InstallmentQueryRequest;
 use OmniPayment\Models\Request\PartialRefundRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
@@ -109,6 +111,12 @@ if (isset($_POST['Hash'])) {
 }
 
 $query = $client->query(new QueryRequest(orderId: $orderId, amount: $amount));
+$detail = $client->queryDetailed(new QueryDetailedRequest($orderId));
+$installments = $client->queryInstallments(new InstallmentQueryRequest(
+    amount: $amount,
+    card: $card,
+    installment: 3,
+));
 $refund = $client->refund(new RefundRequest(referenceTransactionId: $orderId, amount: $amount, orderId: $orderId));
 $partial = $client->partialRefund(new PartialRefundRequest(referenceTransactionId: $orderId, amount: 1000, orderId: $orderId));
 $cancel = $client->cancel(new CancelRequest(referenceTransactionId: $orderId . '-CANCEL'));
@@ -123,6 +131,8 @@ echo $form->orderId . PHP_EOL;
 echo $threeD->verifyEnrollmentRequestId . PHP_EOL;
 echo $pending->status->value . PHP_EOL;
 echo ($query->success ? 'query-ok' : 'query-fail') . PHP_EOL;
+echo ($detail->status ?? '') . PHP_EOL;
+echo ($installments->vftAmount ?? 0) . PHP_EOL;
 echo ($refund->success ? 'refund-ok' : 'refund-fail') . PHP_EOL;
 echo ($partial->success ? 'partial-ok' : 'partial-fail') . PHP_EOL;
 echo ($cancel->success ? 'cancel-ok' : 'cancel-fail') . PHP_EOL;

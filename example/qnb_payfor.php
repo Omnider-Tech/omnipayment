@@ -17,6 +17,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 use OmniPayment\Gateways\PayFor\PayForCurrency;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -25,8 +26,11 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\PaymentClient;
 
 $envFile = dirname(__DIR__) . '/.env';
@@ -81,6 +85,13 @@ if ($paymentUrl !== '') {
 }
 if ($apiBaseUrl !== '') {
     $config['api_base_url'] = $apiBaseUrl;
+}
+$secureType = getenv('QNB_PAYFOR_SECURE_TYPE') ?: '';
+if ($secureType !== '') {
+    $config['secure_type'] = $secureType;
+}
+if (getenv('QNB_PAYFOR_ALLOW_NON_SECURE') === '1') {
+    $config['allow_non_secure'] = true;
 }
 
 $client = PaymentClient::qnbPayfor($config);
@@ -156,3 +167,28 @@ echo $cancel->status->value . PHP_EOL;
 //     referenceTransactionId: $orderId,
 //     orderId: $orderId,
 // ));
+
+$card = new Card('4155650100416111', '01', '28', '123');
+// Klasik 3D: createThreeDForm() kart ister. secure_type=3DPay ise 3D Pay formu üretilir.
+// $threeD = $client->createThreeDForm(new ThreeDFormRequest(
+//     amount: $amount,
+//     card: $card,
+//     successUrl: $successUrl,
+//     failureUrl: $errorUrl,
+//     order: new Order($orderId . '-3D'),
+// ));
+// echo $threeD->html;
+// $verified = $client->verify(new VerifyRequest(
+//     payload: $_POST,
+//     verifyEnrollmentRequestId: $orderId . '-3D',
+//     amount: $amount,
+// ));
+
+// Non3D satış allow_non_secure ister.
+// $nonSecure = $client->pay(new PaymentRequest(
+//     amount: $amount,
+//     card: $card,
+//     order: new Order($orderId . '-NS'),
+// ));
+
+// $history = $client->queryDetailed(new QueryDetailedRequest(orderId: $orderId));

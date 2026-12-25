@@ -78,6 +78,56 @@ final class IyzicoGatewayTest extends TestCase
         $this->assertSame('iyzico', PaymentClient::iyzico($this->config())->gateway()->name());
     }
 
+    public function testVerifyWebhookAcceptsDirectHppAndSubscriptionSignatures(): void
+    {
+        $client = PaymentClient::iyzico($this->config(['merchant_id' => '3404590']));
+        $hash = new IyzicoHash();
+
+        $direct = [
+            'iyziEventType' => 'API_AUTH',
+            'paymentId' => '28157248',
+            'paymentConversationId' => 'SIP-10045',
+            'status' => 'SUCCESS',
+        ];
+        $verified = $client->verifyWebhook($direct, [
+            'X-IYZ-SIGNATURE-V3' => strtoupper($hash->webhookSignature($direct, 'test-secret-key')),
+        ]);
+        $this->assertSame('SUCCESS', $verified['status']);
+
+        $hpp = [
+            'iyziEventType' => 'CHECKOUT_FORM_AUTH',
+            'iyziPaymentId' => '28157797',
+            'token' => 'token-1',
+            'paymentConversationId' => 'SIP-10045',
+            'status' => 'SUCCESS',
+        ];
+        $this->assertSame('token-1', $client->verifyWebhook($hpp, [
+            'x-iyz-signature-v3' => $hash->webhookSignature($hpp, 'test-secret-key'),
+        ])['token']);
+
+        $subscription = [
+            'iyziEventType' => 'subscription.order.success',
+            'subscriptionReferenceCode' => 'sub-1',
+            'orderReferenceCode' => 'order-1',
+            'customerReferenceCode' => 'cust-1',
+        ];
+        $this->assertSame('sub-1', $client->verifyWebhook($subscription, [
+            'X-IYZ-SIGNATURE-V3' => $hash->webhookSignature($subscription, 'test-secret-key', '3404590'),
+        ])['subscriptionReferenceCode']);
+    }
+
+    public function testVerifyWebhookRejectsInvalidSignature(): void
+    {
+        $gateway = new IyzicoGateway($this->config());
+        $this->expectException(VerificationException::class);
+        $gateway->verifyWebhook([
+            'iyziEventType' => 'API_AUTH',
+            'paymentId' => '28157248',
+            'paymentConversationId' => 'SIP-10045',
+            'status' => 'SUCCESS',
+        ], ['X-IYZ-SIGNATURE-V3' => 'invalid']);
+    }
+
     public function testCreatePaymentFormInitializesCheckoutWithoutCardOrSecret(): void
     {
         $gateway = new IyzicoGateway($this->config(), [

@@ -6,6 +6,7 @@ namespace OmniPayment\Gateways\Garanti\Requests;
 
 use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Gateways\Garanti\GarantiCurrency;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Request\PaymentFormRequest as PaymentFormRequestModel;
 use OmniPayment\Support\Hash\GarantiHash;
 
@@ -30,6 +31,9 @@ final class PaymentFormRequest
         bool $testMode,
         bool $secure3d,
         GarantiHash $hash,
+        ?string $secureLevel = null,
+        ?Card $card = null,
+        ?string $subMerchantId = null,
     ): array {
         $currency = self::requireCurrency($request->currency);
 
@@ -61,11 +65,15 @@ final class PaymentFormRequest
         }
 
         $email = trim((string) ($request->customerEmail ?? ''));
+        $level = $secureLevel ?? ($secure3d ? '3D_OOS_PAY' : 'OOS_PAY');
+        if (!in_array($level, ['3D_OOS_PAY', 'OOS_PAY', '3D', '3D_PAY'], true)) {
+            throw new PaymentException('Garanti secure3dsecuritylevel must be 3D_OOS_PAY, OOS_PAY, 3D or 3D_PAY.');
+        }
 
         $data = [
             'mode' => $testMode ? 'TEST' : 'PROD',
             'apiversion' => '512',
-            'secure3dsecuritylevel' => $secure3d ? '3D_OOS_PAY' : 'OOS_PAY',
+            'secure3dsecuritylevel' => $level,
             'terminalprovuserid' => $provUser,
             'terminaluserid' => $userId,
             'terminalmerchantid' => $merchantId,
@@ -85,9 +93,54 @@ final class PaymentFormRequest
             'txninstallmentcount' => $installment > 1 ? (string) $installment : '',
         ];
 
+        if (in_array($level, ['3D', '3D_PAY'], true)) {
+            if ($card === null) {
+                throw new PaymentException('Garanti 3D form requires a card.');
+            }
+            $data += self::cardFields($card);
+        }
+
         $data['secure3dhash'] = $hash->generateForm($data, $storeKey, $password);
 
+        if ($subMerchantId !== null && $subMerchantId !== '') {
+            $data['submerchantid'] = $subMerchantId;
+        }
+
         return $data;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function cardFields(Card $card): array
+    {
+        $pan = preg_replace('/\D+/', '', $card->number) ?? '';
+        if ($pan === '') {
+            throw new PaymentException('Garanti card number is required.');
+        }
+
+        $cvv = trim((string) ($card->cvv ?? ''));
+        if ($cvv === '') {
+            throw new PaymentException('Garanti card CVV is required.');
+        }
+
+        $month = str_pad((string) ((int) $card->expireMonth), 2, '0', STR_PAD_LEFT);
+        $year = preg_replace('/\D+/', '', $card->expireYear) ?? '';
+        $year2 = strlen($year) === 4 ? substr($year, -2) : str_pad($year, 2, '0', STR_PAD_LEFT);
+
+        return [
+            'cardnumber' => $pan,
+            'cardexpiredatemonth' => $month,
+            'cardexpiredateyear' => $year2,
+            'cardcvv2' => $cvv,
+        ];
+    }
+
+    public static function expireDate(Card $card): string
+    {
+        $fields = self::cardFields($card);
+
+        return $fields['cardexpiredatemonth'] . $fields['cardexpiredateyear'];
     }
 
     public static function requireCurrency(string $currency): GarantiCurrency

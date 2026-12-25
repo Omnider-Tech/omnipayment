@@ -11,7 +11,9 @@ use OmniPayment\Contracts\SupportsPartialRefund;
 use OmniPayment\Contracts\SupportsPaymentForm;
 use OmniPayment\Contracts\SupportsPreAuth;
 use OmniPayment\Contracts\SupportsQuery;
+use OmniPayment\Contracts\SupportsQueryDetailed;
 use OmniPayment\Contracts\SupportsRefund;
+use OmniPayment\Contracts\SupportsThreeD;
 use OmniPayment\Exceptions\CancelException;
 use OmniPayment\Exceptions\CaptureException;
 use OmniPayment\Exceptions\GatewayException;
@@ -27,6 +29,7 @@ use OmniPayment\Gateways\PayFor\Responses\CallbackResponse as PayForCallbackResp
 use OmniPayment\Gateways\PayFor\Responses\PaymentFormResponse as PayForPaymentFormResponse;
 use OmniPayment\Gateways\PayFor\Responses\QueryResponse as PayForQueryResponse;
 use OmniPayment\Gateways\PayFor\Support\PayForXml;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -35,24 +38,33 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Models\Response\CancelResponse;
 use OmniPayment\Models\Response\CaptureResponse;
 use OmniPayment\Models\Response\PartialRefundResponse;
 use OmniPayment\Models\Response\PaymentFormResponse;
 use OmniPayment\Models\Response\PaymentResponse;
 use OmniPayment\Models\Response\PreAuthResponse;
+use OmniPayment\Models\Response\QueryDetailedResponse;
 use OmniPayment\Models\Response\QueryResponse;
 use OmniPayment\Models\Response\RefundResponse;
+use OmniPayment\Models\Response\ThreeDFormResponse;
 use OmniPayment\Models\Response\TransactionStatus;
+use OmniPayment\Models\Response\VerifyResponse;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\PayForHash;
 use OmniPayment\Support\Http\HttpClient;
 use OmniPayment\Support\ThreeDFormBuilder;
 
-class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsRefund, SupportsPartialRefund, SupportsCancel, SupportsPaymentForm, SupportsPreAuth, SupportsCapture
+class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsQueryDetailed, SupportsRefund, SupportsPartialRefund, SupportsCancel, SupportsPaymentForm, SupportsThreeD, SupportsPreAuth, SupportsCapture
 {
+    /** @var list<string> */
+    private const SECURE_TYPES = ['3DHost', '3DModel', '3DPay'];
+
     private HttpClient $http;
 
     private PayForHash $hash;
@@ -74,6 +86,8 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
 
     private string $lang;
 
+    private string $secureType;
+
     /**
      * @param array<string, mixed> $config
      * @param array{timeout?: float, guzzle?: \GuzzleHttp\Client} $options
@@ -89,6 +103,9 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
         $this->merchantPass = $this->required('merchant_pass', 'merchantPass');
         $this->userPass = trim((string) ($this->config['user_pass'] ?? $this->config['userPass'] ?? ''));
         $this->lang = strtoupper(trim((string) ($this->config['lang'] ?? 'TR'))) ?: 'TR';
+        $this->secureType = $this->normalizeSecureType(
+            (string) ($this->config['secure_type'] ?? $this->config['store_type'] ?? '3DHost'),
+        );
 
         $catalog = require __DIR__ . '/Config/endpoints.php';
         $mode = !empty($this->config['test_mode']) ? 'test' : 'live';
@@ -110,6 +127,28 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
+        if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
+            return $this->confirmProvisioned($request->order?->id, $request->amount, $request->installment);
+        }
+
+        if ($request->card !== null) {
+            if ($this->allowsNonSecure()) {
+                return $this->apiSale('Auth', $request->amount, $request->currency, $request->order?->id, $request->card, $request->installment);
+            }
+
+            $form = $this->cardForm(
+                $request->amount,
+                $request->currency,
+                $request->order?->id,
+                $request->installment,
+                'Auth',
+                $request->card,
+                $this->threeDSecureType(),
+            );
+
+            return $this->pendingForm($form, $request->installment, 'PayFor 3D form is ready; collection completes after callback verification.');
+        }
+
         $form = $this->hostedForm($request->amount, $request->currency, $request->order?->id, $request->installment, 'Auth');
 
         return $this->pendingForm($form, $request->installment, 'PayFor 3DHost form is ready; collection completes after callback verification.');
@@ -117,47 +156,118 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
 
     public function preAuth(PreAuthRequest $request): PreAuthResponse
     {
+        if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
+            return $this->asPreAuth($this->confirmProvisioned($request->order?->id, $request->amount, $request->installment));
+        }
+
+        if ($request->card !== null) {
+            if ($this->allowsNonSecure()) {
+                return $this->asPreAuth($this->apiSale('PreAuth', $request->amount, $request->currency, $request->order?->id, $request->card, $request->installment));
+            }
+
+            $form = $this->cardForm(
+                $request->amount,
+                $request->currency,
+                $request->order?->id,
+                $request->installment,
+                'PreAuth',
+                $request->card,
+                $this->threeDSecureType(),
+            );
+            $pending = $this->pendingForm($form, $request->installment, 'PayFor 3D PreAuth form is ready; authorization completes after callback verification.');
+
+            return $this->asPreAuth($pending);
+        }
+
         $form = $this->hostedForm($request->amount, $request->currency, $request->order?->id, $request->installment, 'PreAuth');
         $pending = $this->pendingForm($form, $request->installment, 'PayFor PreAuth form is ready; authorization completes after callback verification.');
 
-        return new PreAuthResponse(
-            success: $pending->success,
-            status: $pending->status,
-            transactionId: $pending->transactionId,
-            orderId: $pending->orderId,
-            authCode: $pending->authCode,
-            rrn: $pending->rrn,
-            resultCode: $pending->resultCode,
-            resultDetail: $pending->resultDetail,
-            raw: $pending->raw,
-            installment: $pending->installment,
-        );
+        return $this->asPreAuth($pending);
     }
 
     public function createPaymentForm(PaymentFormRequest $request, ?int $installment = null, string $txnType = 'Auth'): PaymentFormResponse
     {
-        $fields = PayForPaymentFormRequest::fields(
+        return $this->buildForm(
             $request,
-            $this->mbrId,
-            $this->merchantId,
-            $this->userCode,
-            $this->merchantPass,
-            $this->lang,
             $installment ?? (int) ($this->config['installment'] ?? 1),
             $txnType,
+            '3DHost',
+            null,
+        );
+    }
+
+    public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
+    {
+        $orderId = trim((string) ($request->order?->id ?? $request->verifyEnrollmentRequestId ?? ''));
+        if ($orderId === '') {
+            throw new PaymentException('order.id is required for PayFor 3D form.');
+        }
+
+        $form = $this->buildForm(
+            new PaymentFormRequest(
+                amount: $request->amount,
+                order: new Order($orderId),
+                successUrl: $request->successUrl,
+                errorUrl: $request->failureUrl,
+                currency: $request->currency,
+                clientIp: $request->clientIp,
+            ),
+            $request->installment,
+            'Auth',
+            $this->threeDSecureType(),
+            $request->card,
+        );
+
+        return new ThreeDFormResponse(
+            enrolled: true,
+            status: 'pending',
+            acsUrl: $form->action,
+            paReq: null,
+            md: null,
+            verifyEnrollmentRequestId: $orderId,
+            html: $form->html,
+            fields: $form->fields,
+            raw: [
+                'action' => $form->action,
+                'fields' => PayForXml::sanitize($form->fields),
+                'orderId' => $orderId,
+            ],
+        );
+    }
+
+    public function verify(VerifyRequest $request): VerifyResponse
+    {
+        $orderId = trim($request->verifyEnrollmentRequestId);
+        if ($orderId === '') {
+            throw new VerificationException('verifyEnrollmentRequestId is required for PayFor 3D verification.');
+        }
+
+        if ($request->amount <= 0) {
+            throw new VerificationException('amount is required for PayFor 3D verification.');
+        }
+
+        PayForPaymentFormRequest::assertCurrency($request->currency);
+
+        $callback = PayForCallbackRequest::fromVerifyRequest(new PaymentFormVerifyRequest(
+            payload: $request->payload,
+            orderId: $orderId,
+            amount: $request->amount,
+            currency: $request->currency,
+        ));
+        $callback->assertVerified(
+            $this->merchantPass,
+            $this->merchantId,
+            $this->userCode,
+            $orderId,
+            $request->amount,
             $this->hash,
         );
 
-        $action = (string) ($this->endpoints['payment'] ?? '');
-        $this->assertHttps($action);
+        if ($this->isPayModelCallback($callback)) {
+            return $this->verifyPayModel($callback, $orderId, $request);
+        }
 
-        return PayForPaymentFormResponse::fromFields(
-            $action,
-            $fields,
-            $fields['OrderId'],
-            $request->amount,
-            $this->formBuilder,
-        );
+        return $this->verifyClassic($callback, $orderId, $request);
     }
 
     public function verifyPaymentForm(PaymentFormVerifyRequest $request): PaymentResponse
@@ -180,6 +290,10 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
             $request->amount,
             $this->hash,
         );
+
+        if ($callback->isClassicThreeD() || ($this->secureType === '3DModel' && $callback->requestGuid !== null && !$callback->isApproved())) {
+            return $this->provisionHostCallback($callback, $request);
+        }
 
         if (!$callback->isApproved()) {
             return PayForCallbackResponse::failed($callback, trim($request->orderId));
@@ -220,6 +334,26 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
 
         if (!$response->success && !$response->pending && !in_array($response->status, ['authorized', 'cancelled', 'refunded'], true)) {
             throw new QueryException($response->resultDetail ?: 'PayFor query failed.', $raw);
+        }
+
+        return $response;
+    }
+
+    public function queryDetailed(QueryDetailedRequest $request): QueryDetailedResponse
+    {
+        $orderId = trim($request->orderId);
+        if ($orderId === '') {
+            throw new QueryException('orderId is required for PayFor queryDetailed.');
+        }
+
+        $raw = $this->postApi(PayForApiRequest::history($orderId));
+        if (!PayForXml::isHistoryReadable($raw)) {
+            throw new QueryException('PayFor order history response is unreadable; the result is uncertain.', $raw);
+        }
+
+        $response = PayForQueryResponse::fromHistory($raw, $orderId);
+        if (!$response->success && !$response->pending) {
+            throw new QueryException($response->resultDetail ?: 'PayFor order history failed.', $raw);
         }
 
         return $response;
@@ -333,6 +467,70 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
         ), $installment, $txnType);
     }
 
+    private function cardForm(
+        int $amount,
+        string $currency,
+        ?string $orderId,
+        int $installment,
+        string $txnType,
+        Card $card,
+        string $secureType,
+    ): PaymentFormResponse {
+        $successUrl = trim((string) ($this->config['success_url'] ?? ''));
+        $errorUrl = trim((string) ($this->config['error_url'] ?? ''));
+        if ($successUrl === '' || $errorUrl === '') {
+            throw new PaymentException('PayFor pay() requires config success_url and error_url; otherwise use createThreeDForm().');
+        }
+
+        $orderId = trim((string) $orderId);
+        if ($orderId === '') {
+            throw new PaymentException('order.id is required for PayFor pay().');
+        }
+
+        return $this->buildForm(new PaymentFormRequest(
+            amount: $amount,
+            order: new Order($orderId),
+            successUrl: $successUrl,
+            errorUrl: $errorUrl,
+            currency: $currency,
+        ), $installment, $txnType, $secureType, $card);
+    }
+
+    private function buildForm(
+        PaymentFormRequest $request,
+        int $installment,
+        string $txnType,
+        string $secureType,
+        ?Card $card,
+    ): PaymentFormResponse {
+        $fields = PayForPaymentFormRequest::fields(
+            $request,
+            $this->mbrId,
+            $this->merchantId,
+            $this->userCode,
+            $this->merchantPass,
+            $this->lang,
+            $installment,
+            $txnType,
+            $this->hash,
+            $secureType,
+            $card,
+        );
+
+        $action = $secureType === '3DHost'
+            ? (string) ($this->endpoints['payment'] ?? '')
+            : (string) ($this->endpoints['gateway_3d'] ?? '');
+        $this->assertHttps($action);
+
+        return PayForPaymentFormResponse::fromFields(
+            $action,
+            $fields,
+            $fields['OrderId'],
+            $request->amount,
+            $this->formBuilder,
+        );
+    }
+
     private function pendingForm(PaymentFormResponse $form, int $installment, string $detail): PaymentResponse
     {
         return new PaymentResponse(
@@ -346,12 +544,241 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
             resultDetail: $detail,
             raw: [
                 'action' => $form->action,
-                'fields' => $form->fields,
+                'fields' => PayForXml::sanitize($form->fields),
                 'html' => $form->html,
                 'orderId' => $form->orderId,
                 'amount' => Currency::toDecimal($form->amount),
             ],
             installment: max(1, $installment),
+        );
+    }
+
+    private function apiSale(
+        string $type,
+        int $amount,
+        string $currency,
+        ?string $orderId,
+        Card $card,
+        int $installment,
+    ): PaymentResponse {
+        $resolved = trim((string) $orderId);
+        if ($resolved === '') {
+            throw new PaymentException('order.id is required for PayFor pay().');
+        }
+
+        PayForPaymentFormRequest::assertCurrency($currency);
+        $raw = $this->postApi(PayForApiRequest::sale($type, $resolved, $amount, $currency, $installment, $card));
+        if (!PayForXml::isReadable($raw)) {
+            throw new PaymentException('PayFor payment response is unreadable; the result is uncertain.', PayForXml::sanitize($raw));
+        }
+
+        $response = PayForApiResponse::payment($raw, $resolved, $installment, $type === 'PreAuth');
+        if (!$response->success) {
+            throw new PaymentException($response->resultDetail ?: 'PayFor payment failed.', $response->raw);
+        }
+
+        return $response;
+    }
+
+    private function confirmProvisioned(?string $orderId, int $amount, int $installment): PaymentResponse
+    {
+        $resolved = trim((string) $orderId);
+        if ($resolved === '') {
+            throw new PaymentException('order.id is required for PayFor pay().');
+        }
+
+        $query = $this->query(new QueryRequest(orderId: $resolved, amount: $amount));
+        if (!$query->success && $query->status !== 'authorized') {
+            throw new PaymentException($query->resultDetail ?: 'PayFor payment was not confirmed.', $query->raw);
+        }
+
+        return new PaymentResponse(
+            success: true,
+            status: $query->status === 'authorized' ? TransactionStatus::Authorized : TransactionStatus::Paid,
+            transactionId: PayForQueryResponse::transactionId($query),
+            orderId: $resolved,
+            authCode: is_string($query->transactions[0]['authCode'] ?? null) ? $query->transactions[0]['authCode'] : null,
+            rrn: is_string($query->transactions[0]['hostRefNum'] ?? null) ? $query->transactions[0]['hostRefNum'] : null,
+            resultCode: $query->resultCode,
+            resultDetail: $query->resultDetail,
+            raw: $query->raw,
+            installment: max(1, $installment),
+        );
+    }
+
+    private function verifyPayModel(PayForCallbackRequest $callback, string $orderId, VerifyRequest $request): VerifyResponse
+    {
+        if (!$callback->isApproved()) {
+            return new VerifyResponse(
+                success: false,
+                status: 'failed',
+                mdStatus: $callback->threeDStatus,
+                eci: null,
+                cavv: null,
+                mpiTransactionId: $orderId,
+                raw: PayForXml::sanitize($callback->raw),
+                amount: $request->amount,
+                currency: $request->currency,
+                installment: $request->installment ?? $callback->installment,
+            );
+        }
+
+        try {
+            $query = $this->query(new QueryRequest(
+                orderId: $orderId,
+                amount: $request->amount,
+            ));
+        } catch (QueryException $e) {
+            throw new VerificationException(
+                $e->getMessage() ?: 'PayFor query did not approve the payment.',
+                $e->context(),
+                previous: $e,
+            );
+        }
+
+        $authorized = $query->status === 'authorized' || $callback->isPreAuth();
+        $success = $query->success || $authorized;
+
+        return new VerifyResponse(
+            success: $success,
+            status: $query->pending ? 'pending' : ($authorized && !$query->success ? 'authorized' : ($success ? 'paid' : 'failed')),
+            mdStatus: $callback->threeDStatus,
+            eci: null,
+            cavv: null,
+            mpiTransactionId: $orderId,
+            raw: [
+                'callback' => PayForXml::sanitize($callback->raw),
+                'query' => $query->raw,
+            ],
+            amount: $request->amount,
+            currency: $request->currency,
+            installment: $request->installment ?? $callback->installment,
+        );
+    }
+
+    private function verifyClassic(PayForCallbackRequest $callback, string $orderId, VerifyRequest $request): VerifyResponse
+    {
+        if (!$callback->isThreeDAuthenticated()) {
+            return new VerifyResponse(
+                success: false,
+                status: 'failed',
+                mdStatus: $callback->threeDStatus,
+                eci: null,
+                cavv: null,
+                mpiTransactionId: $orderId,
+                raw: PayForXml::sanitize($callback->raw),
+                amount: $request->amount,
+                currency: $request->currency,
+                installment: $request->installment ?? $callback->installment,
+            );
+        }
+
+        $provision = $this->provision($callback, $orderId);
+        if (!$provision->success) {
+            return new VerifyResponse(
+                success: false,
+                status: 'failed',
+                mdStatus: $callback->threeDStatus,
+                eci: null,
+                cavv: null,
+                mpiTransactionId: $orderId,
+                raw: [
+                    'callback' => PayForXml::sanitize($callback->raw),
+                    'provision' => $provision->raw,
+                ],
+                amount: $request->amount,
+                currency: $request->currency,
+                installment: $request->installment ?? $callback->installment,
+            );
+        }
+
+        try {
+            $query = $this->query(new QueryRequest(
+                orderId: $orderId,
+                amount: $request->amount,
+            ));
+        } catch (QueryException $e) {
+            throw new VerificationException(
+                $e->getMessage() ?: 'PayFor query did not approve the payment.',
+                $e->context(),
+                previous: $e,
+            );
+        }
+
+        return new VerifyResponse(
+            success: true,
+            status: $provision->status === TransactionStatus::Authorized ? 'authorized' : 'paid',
+            mdStatus: $callback->threeDStatus,
+            eci: null,
+            cavv: null,
+            mpiTransactionId: $orderId,
+            raw: [
+                'callback' => PayForXml::sanitize($callback->raw),
+                'provision' => $provision->raw,
+                'query' => $query->raw,
+            ],
+            amount: $request->amount,
+            currency: $request->currency,
+            installment: $request->installment ?? $callback->installment,
+        );
+    }
+
+    private function provisionHostCallback(PayForCallbackRequest $callback, PaymentFormVerifyRequest $request): PaymentResponse
+    {
+        $orderId = trim($request->orderId);
+        if (!$callback->isThreeDAuthenticated()) {
+            return PayForCallbackResponse::failed($callback, $orderId);
+        }
+
+        $provision = $this->provision($callback, $orderId);
+        if (!$provision->success) {
+            return PayForCallbackResponse::failed($callback, $orderId);
+        }
+
+        try {
+            $query = $this->query(new QueryRequest(
+                orderId: $orderId,
+                amount: $request->amount,
+            ));
+        } catch (QueryException $e) {
+            throw new VerificationException(
+                $e->getMessage() ?: 'PayFor query did not approve the payment.',
+                $e->context(),
+                previous: $e,
+            );
+        }
+
+        return PayForCallbackResponse::fromCallback($callback, $orderId, $request->amount, $query);
+    }
+
+    private function provision(PayForCallbackRequest $callback, string $orderId): PaymentResponse
+    {
+        $requestGuid = trim((string) $callback->requestGuid);
+        if ($requestGuid === '') {
+            throw new VerificationException('PayFor classic 3D callback is missing RequestGuid.', PayForXml::sanitize($callback->raw));
+        }
+
+        $raw = $this->postApi(PayForApiRequest::provision($requestGuid, $orderId));
+        if (!PayForXml::isReadable($raw)) {
+            throw new VerificationException('PayFor 3D provision response is unreadable; the result is uncertain.', PayForXml::sanitize($raw));
+        }
+
+        return PayForApiResponse::payment($raw, $orderId, $callback->installment, $callback->isPreAuth());
+    }
+
+    private function asPreAuth(PaymentResponse $pending): PreAuthResponse
+    {
+        return new PreAuthResponse(
+            success: $pending->success,
+            status: $pending->status,
+            transactionId: $pending->transactionId,
+            orderId: $pending->orderId,
+            authCode: $pending->authCode,
+            rrn: $pending->rrn,
+            resultCode: $pending->resultCode,
+            resultDetail: $pending->resultDetail,
+            raw: $pending->raw,
+            installment: $pending->installment,
         );
     }
 
@@ -370,7 +797,7 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
      * @param array<string, mixed> $body
      * @return array<string, mixed>
      */
-    private function postApi(array $body, string $orderId): array
+    private function postApi(array $body, ?string $orgOrderId = null): array
     {
         $this->assertApiCredentials();
         $url = (string) ($this->endpoints['api'] ?? '');
@@ -381,14 +808,14 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
             $this->merchantId,
             $this->userCode,
             $this->userPass,
-            $orderId,
             $this->lang,
             $body,
+            $orgOrderId,
         ));
 
         $rawXml = $this->http->post($url, $xml, [
             'Content-Type' => 'text/xml; charset=utf-8',
-            'Accept' => 'application/xml, text/xml, */*',
+            'Accept' => 'application/xml, text/xml, application/json, */*',
         ]);
 
         $decoded = PayForXml::decode($rawXml);
@@ -408,24 +835,77 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
         $endpoints = $bankCatalog[$mode] ?? [];
 
         $paymentUrl = trim((string) ($this->config['payment_url'] ?? $this->config['endpoint'] ?? ''));
+        $gateway3d = trim((string) ($this->config['gateway_3d_url'] ?? $this->config['payment_3d_url'] ?? ''));
         $apiBase = trim((string) ($this->config['api_base_url'] ?? ''));
 
         if ($paymentUrl !== '') {
-            $endpoints['payment'] = $paymentUrl;
-            if ($apiBase === '') {
-                $endpoints['api'] = (string) preg_replace('#/3DHost\.aspx$#i', '/XMLGate.aspx', $paymentUrl);
+            if (preg_match('#/Default\.aspx$#i', $paymentUrl) === 1) {
+                $endpoints['gateway_3d'] = $paymentUrl;
+                $endpoints['payment'] = (string) preg_replace('#/Default\.aspx$#i', '/3DHost.aspx', $paymentUrl);
+            } else {
+                $endpoints['payment'] = $paymentUrl;
+                if ($gateway3d === '') {
+                    $endpoints['gateway_3d'] = (string) preg_replace('#/3DHost\.aspx$#i', '/Default.aspx', $paymentUrl);
+                }
             }
+            if ($apiBase === '') {
+                $endpoints['api'] = (string) preg_replace('#/(3DHost|Default)\.aspx$#i', '/XMLGate.aspx', $paymentUrl);
+            }
+        }
+
+        if ($gateway3d !== '') {
+            $endpoints['gateway_3d'] = $gateway3d;
         }
 
         if ($apiBase !== '') {
             $endpoints['api'] = rtrim($apiBase, '/');
         }
 
-        foreach (['payment', 'api'] as $key) {
+        foreach (['payment', 'gateway_3d', 'api'] as $key) {
             $this->assertHttps((string) ($endpoints[$key] ?? ''));
         }
 
         return $endpoints;
+    }
+
+    private function normalizeSecureType(string $value): string
+    {
+        $normalized = strtolower(trim($value));
+        $mapped = match ($normalized) {
+            '', '3dhost', '3d_host', '3d_pay_hosting', 'pay_hosting' => '3DHost',
+            '3dpay', '3d_pay' => '3DPay',
+            '3dmodel', '3d_model', '3d', '3d_secure' => '3DModel',
+            default => $value,
+        };
+
+        if (!in_array($mapped, self::SECURE_TYPES, true)) {
+            throw new GatewayException('PayFor secure_type must be 3DHost, 3DModel or 3DPay.');
+        }
+
+        return $mapped;
+    }
+
+    private function threeDSecureType(): string
+    {
+        return $this->secureType === '3DPay' ? '3DPay' : '3DModel';
+    }
+
+    private function isPayModelCallback(PayForCallbackRequest $callback): bool
+    {
+        $secureType = strtolower((string) $callback->secureType);
+        if (in_array($secureType, ['3dpay', '3dhost'], true)) {
+            return true;
+        }
+        if ($secureType === '3dmodel') {
+            return false;
+        }
+
+        return $this->threeDSecureType() === '3DPay' && !$callback->isClassicThreeD();
+    }
+
+    private function allowsNonSecure(): bool
+    {
+        return !empty($this->config['allow_non_secure']);
     }
 
     private function required(string $snake, string $camel): string

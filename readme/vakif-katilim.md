@@ -21,6 +21,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/vakif_katilim.php`]
 - Ortak ödeme formunda `HashPassword`, `HashData` ve `TransactionSecurity=3` gider; açık `password` konmaz.
 - `verifyPaymentForm()` callback’i doğrular; MD varsa provizyon alır, ardından sipariş sorgular. `MerchantOrderId` ve varsa `HashData` doğrulanır.
 - `query()` sipariş numarasıyla `SelectOrderByMerchantOrderId` çağırır. `startDate` ve `endDate` verilirse `SelectOrder` kullanılır; aralık en fazla 90 gündür. `amount` alt/üst limit, `authCode` `ProvNumber`, `orderId` `OrderNo` olur. Birden fazla `OrderContract` `transactions` listesine yazılır.
+- `queryDetailed()` sipariş numarasıyla `SelectOrder` çağırır ve hareket satırlarını okur. `LastOrderStatus=5` veya `DrawbackAmount` iade, `LastOrderStatus=6` iptaldir.
 - Sorgu tutarı `FirstAmount` ondalık TL gelir; SDK bunu minor unit’e çevirir.
 - `preAuth()` kart ile `PreAuthorizaten` çağırır. Capture tutarı yetkili tutara eşitse `PreAuthorizationClose`, küçükse `PreAuthorizationPartialClose` kullanır.
 - Sorgu durumu `authorized` ise `cancel()` `PreAuthorizationReversal`, `refund()` `PreAuthorizationDrawBack` çağırır. Satış iptali `SaleReversal`, iade `DrawBack` kullanır.
@@ -47,6 +48,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/vakif_katilim.php`]
 | Kısmi iade | `https://boa.vakifkatilim.com.tr/VirtualPOS.Gateway/Home/PartialDrawBack` |
 | Tarih aralıklı sipariş listesi | `https://boa.vakifkatilim.com.tr/VirtualPOS.Gateway/Home/SelectOrder` |
 | Sipariş sorgu | `https://boa.vakifkatilim.com.tr/VirtualPOS.Gateway/Home/SelectOrderByMerchantOrderId` |
+| Sipariş hareket dökümü | `https://boa.vakifkatilim.com.tr/VirtualPOS.Gateway/Home/SelectOrder` |
 | Kart saklama | `https://boa.vakifkatilim.com.tr/VirtualPOS.Gateway/Home/CardSave` |
 | Kart sorgulama | `https://boa.vakifkatilim.com.tr/VirtualPOS.Gateway/Home/CardSelect` |
 | Kart listeleme | `https://boa.vakifkatilim.com.tr/VirtualPOS.Gateway/Home/CardSelectAll` |

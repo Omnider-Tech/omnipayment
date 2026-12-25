@@ -29,6 +29,8 @@ final class CallbackRequest
         public readonly ?string $threeDStatus,
         public readonly ?string $maskedPan,
         public readonly ?string $txnType,
+        public readonly ?string $secureType,
+        public readonly ?string $requestGuid,
         public readonly string $responseRnd,
         public readonly string $hash,
         public readonly array $raw,
@@ -67,6 +69,8 @@ final class CallbackRequest
             threeDStatus: PayForXml::stringOrNull(PayForXml::pick($payload, '3DStatus')),
             maskedPan: PayForXml::stringOrNull(PayForXml::pick($payload, 'CardMask')),
             txnType: PayForXml::stringOrNull(PayForXml::pick($payload, 'TxnType')),
+            secureType: PayForXml::stringOrNull(PayForXml::pick($payload, 'SecureType')),
+            requestGuid: PayForXml::stringOrNull(PayForXml::pick($payload, 'RequestGuid')),
             responseRnd: PayForXml::pick($payload, 'ResponseRnd') ?? '',
             hash: PayForXml::pick($payload, 'ResponseHash') ?? '',
             raw: $payload,
@@ -114,6 +118,24 @@ final class CallbackRequest
     public function isApproved(): bool
     {
         return $this->procReturnCode === '00' && $this->threeDStatus === '1';
+    }
+
+    public function isThreeDAuthenticated(): bool
+    {
+        return $this->threeDStatus === '1';
+    }
+
+    public function isClassicThreeD(): bool
+    {
+        $secureType = strtolower((string) $this->secureType);
+        if (in_array($secureType, ['3dpay', '3dhost'], true)) {
+            return false;
+        }
+        if ($secureType === '3dmodel') {
+            return true;
+        }
+
+        return $this->requestGuid !== null && ($this->procReturnCode !== '00' || $this->authCode === null);
     }
 
     public function isPreAuth(): bool

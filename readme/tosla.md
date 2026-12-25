@@ -19,6 +19,8 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/tosla.php`](../exam
 - `verifyPaymentForm()` aynı callback’i doğrular, ardından `inquiry` yapar.
 - Aynı `order.id` ikinci kez kullanılmamalıdır.
 - İptal `void`, iade `refund`, sorgu `inquiry`, ön provizyon `threeDPreAuth`, kapama `postAuth` kullanır.
+- Taksit `queryInstallments()` `GetInstallmentOptions` okur. Tutar kuruş gider; seçilen taksitin `Amount` değeri `vftAmount` olur.
+- Sipariş hareket dökümü `queryDetailed()` `history` okur.
 
 İstek hash: SHA-512 + Base64(`apiPass + clientId + apiUser + rnd + timeSpan`). `timeSpan` `YmdHis` biçimindedir.
 

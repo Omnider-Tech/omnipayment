@@ -22,7 +22,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/paytr.php`](../exam
 - Non3D `sync_mode=1` yanıtında `wait_callback` pending döner; kesin sonuç callback veya durum sorgusu ile alınır.
 - `verify()` callback `hash` değerini doğrular. Hash `merchant_oid + merchant_salt + status + total_amount` ile üretilir.
 - `verifyPaymentForm()` aynı callback’i doğrular, ardından durum sorgusu yapar. Callback yoksa boş `payload` ile sorguya düşer.
-- Bildirim URL cevabı düz metin `OK` olmalıdır. Aksi halde PayTR bildirimi yineler.
+- Bildirim URL cevabı düz metin `OK` olmalıdır. Aksi halde PayTR bildirimi yineler. `webhookAcknowledgement()` bu cevabı üretir; `webhookAcknowledgementContentType()` `text/plain` döner.
 - Aynı `order.id` (`merchant_oid`) ikinci kez kullanılmamalıdır.
 - İptal API’si yoktur. İade `/odeme/iade` ile yapılır; kısmi iade aynı uçtur.
 

@@ -25,6 +25,9 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/moka.php`](../examp
 - `query()` `OtherTrxCode` veya `PaymentId` ile detay listesi okur. `PaymentStatus=2` ve `TrxStatus=1` tahsilattır.
 - İptal `DoVoid`, iade `DoCreateRefundRequest`, ön provizyon `IsPreAuth=1`, kapama `DoCapture` kullanır. İptal, iade ve kapama `trxCode` / `VirtualPosOrderId` veya `OtherTrxCode` ister.
 - `queryInstallments()` `DoCalcPaymentAmount` okur. BIN kartın ilk 8 hanesidir.
+- `queryBin()` `GetBankCardInformation` okur. İstek `BankCardInformationRequest` içindedir; BIN ilk 8 hanedir.
+- `queryDetailed()` aynı detay listesini okur. `TrxType=4` ve `TrxStatus=1` iade, `TrxType=3` ve `TrxStatus=1` iptaldir.
+- Bildirim URL’si düz metin `OK` bekler. `webhookAcknowledgement()` bu cevabı üretir.
 
 ## Uçlar
 
@@ -43,6 +46,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/moka.php`](../examp
 | İade | `POST /PaymentDealer/DoCreateRefundRequest` |
 | Kapama | `POST /PaymentDealer/DoCapture` |
 | Taksit | `POST /PaymentDealer/DoCalcPaymentAmount` |
+| BIN | `POST /PaymentDealer/GetBankCardInformation` |
 
 Sunucu IP’si Moka tarafında tanımlı olmalıdır.
 

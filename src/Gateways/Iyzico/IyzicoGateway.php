@@ -22,6 +22,7 @@ use OmniPayment\Contracts\SupportsReversal;
 use OmniPayment\Contracts\SupportsSettlementQuery;
 use OmniPayment\Contracts\SupportsThreeD;
 use OmniPayment\Contracts\SupportsTokenization;
+use OmniPayment\Contracts\SupportsWebhookVerification;
 use OmniPayment\Exceptions\CancelException;
 use OmniPayment\Exceptions\CaptureException;
 use OmniPayment\Exceptions\GatewayException;
@@ -115,7 +116,8 @@ final class IyzicoGateway implements
     SupportsRecurring,
     SupportsSettlementQuery,
     SupportsReversal,
-    SupportsIyzicoServices
+    SupportsIyzicoServices,
+    SupportsWebhookVerification
 {
     private const PATH_INIT_AUTH = '/payment/iyzipos/checkoutform/initialize/auth/ecom';
 
@@ -1010,6 +1012,30 @@ final class IyzicoGateway implements
             resultDetail: 'success',
             raw: $raw,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @param array<string, mixed> $headers
+     * @return array<string, mixed>
+     */
+    public function verifyWebhook(array $payload, array $headers = []): array
+    {
+        $incoming = $this->hash->webhookHeader($headers);
+        if ($incoming === '') {
+            $incoming = IyzicoJson::stringOrNull($payload['signature'] ?? $payload['X-IYZ-SIGNATURE-V3'] ?? null) ?? '';
+        }
+        if ($incoming === '') {
+            throw new VerificationException('iyzico webhook signature is missing.', $payload);
+        }
+
+        $merchantId = trim((string) ($this->config['merchant_id'] ?? $this->config['merchantId'] ?? ''));
+        $expected = $this->hash->webhookSignature($payload, $this->secretKey, $merchantId !== '' ? $merchantId : null);
+        if (!$this->hash->verify(strtolower($expected), strtolower($incoming))) {
+            throw new VerificationException('iyzico webhook signature is invalid.', $payload);
+        }
+
+        return $payload;
     }
 
     public function queryBin(string $binNumber, ?string $conversationId = null): array

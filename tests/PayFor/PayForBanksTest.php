@@ -68,8 +68,10 @@ final class PayForBanksTest extends TestCase
         $this->assertSame($name, $testGateway->name());
         $this->assertSame($testPayment, $this->endpointsOf($testGateway)['payment']);
         $this->assertSame($testApi, $this->endpointsOf($testGateway)['api']);
+        $this->assertSame((string) preg_replace('#/3DHost\.aspx$#i', '/Default.aspx', $testPayment), $this->endpointsOf($testGateway)['gateway_3d']);
         $this->assertSame($livePayment, $this->endpointsOf($liveGateway)['payment']);
         $this->assertSame($liveApi, $this->endpointsOf($liveGateway)['api']);
+        $this->assertSame((string) preg_replace('#/3DHost\.aspx$#i', '/Default.aspx', $livePayment), $this->endpointsOf($liveGateway)['gateway_3d']);
         $this->assertSame($name, PaymentClient::make($name, $this->config())->gateway()->name());
     }
 

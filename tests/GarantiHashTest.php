@@ -38,6 +38,12 @@ final class GarantiHashTest extends TestCase
             $api,
         );
 
+        $apiWithCard = $hash->generateApi('SIP-1', '30691297', '14990', '949', '123qweASD/', '4282209004348015');
+        $this->assertSame(
+            strtoupper(hash('sha512', 'SIP-130691297428220900434801514990949' . $security)),
+            $apiWithCard,
+        );
+
         $payload = [
             'clientid' => '30691297',
             'oid' => 'SIP-1',

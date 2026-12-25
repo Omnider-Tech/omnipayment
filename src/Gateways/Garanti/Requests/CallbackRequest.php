@@ -29,6 +29,11 @@ final class CallbackRequest
         public readonly ?string $mdStatus,
         public readonly ?string $maskedPan,
         public readonly ?string $txnType,
+        public readonly ?string $secureLevel,
+        public readonly ?string $cavv,
+        public readonly ?string $eci,
+        public readonly ?string $xid,
+        public readonly ?string $md,
         public readonly string $hashParams,
         public readonly string $hash,
         public readonly array $raw,
@@ -72,6 +77,11 @@ final class CallbackRequest
             maskedPan: GarantiXml::stringOrNull(GarantiXml::pick($payload, 'maskedPan'))
                 ?? GarantiXml::stringOrNull(GarantiXml::pick($payload, 'cardnumbermasked')),
             txnType: GarantiXml::stringOrNull(GarantiXml::pick($payload, 'txntype')),
+            secureLevel: GarantiXml::stringOrNull(GarantiXml::pick($payload, 'secure3dsecuritylevel')),
+            cavv: GarantiXml::stringOrNull(GarantiXml::pick($payload, 'cavv')),
+            eci: GarantiXml::stringOrNull(GarantiXml::pick($payload, 'eci')),
+            xid: GarantiXml::stringOrNull(GarantiXml::pick($payload, 'xid')),
+            md: GarantiXml::stringOrNull(GarantiXml::pick($payload, 'md')),
             hashParams: GarantiXml::pick($payload, 'hashparams') ?? '',
             hash: GarantiXml::pick($payload, 'hash') ?? '',
             raw: $payload,
@@ -86,7 +96,8 @@ final class CallbackRequest
         int $expectedAmount,
         GarantiHash $hash,
     ): void {
-        if ($this->procReturnCode === '00') {
+        $requiresHash = $this->procReturnCode === '00' || $this->mdStatus === '1';
+        if ($requiresHash) {
             if ($this->hashParams === '' || $this->hash === '') {
                 throw new VerificationException('Garanti callback hash is missing.', $this->raw);
             }
@@ -137,5 +148,26 @@ final class CallbackRequest
     public function isPreAuth(): bool
     {
         return strcasecmp((string) $this->txnType, 'preauth') === 0;
+    }
+
+    public function isClassicThreeD(): bool
+    {
+        $level = strtoupper((string) $this->secureLevel);
+        if (in_array($level, ['3D_PAY', '3D_OOS_PAY', 'OOS_PAY'], true)) {
+            return false;
+        }
+        if ($level === '3D') {
+            return true;
+        }
+
+        return $this->mdStatus === '1'
+            && $this->cavv !== null
+            && $this->md !== null
+            && $this->procReturnCode !== '00';
+    }
+
+    public function isThreeDAuthenticated(): bool
+    {
+        return $this->mdStatus === '1';
     }
 }

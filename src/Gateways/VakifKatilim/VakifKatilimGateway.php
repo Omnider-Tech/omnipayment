@@ -13,6 +13,7 @@ use OmniPayment\Contracts\SupportsPartialRefund;
 use OmniPayment\Contracts\SupportsPaymentForm;
 use OmniPayment\Contracts\SupportsPreAuth;
 use OmniPayment\Contracts\SupportsQuery;
+use OmniPayment\Contracts\SupportsQueryDetailed;
 use OmniPayment\Contracts\SupportsRefund;
 use OmniPayment\Contracts\SupportsThreeD;
 use OmniPayment\Contracts\SupportsTokenization;
@@ -46,6 +47,7 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
@@ -61,6 +63,7 @@ use OmniPayment\Models\Response\PartialRefundResponse;
 use OmniPayment\Models\Response\PaymentFormResponse;
 use OmniPayment\Models\Response\PaymentResponse;
 use OmniPayment\Models\Response\PreAuthResponse;
+use OmniPayment\Models\Response\QueryDetailedResponse;
 use OmniPayment\Models\Response\QueryResponse;
 use OmniPayment\Models\Response\RefundResponse;
 use OmniPayment\Models\Response\ThreeDFormResponse;
@@ -72,7 +75,7 @@ use OmniPayment\Support\Hash\VakifKatilimHash;
 use OmniPayment\Support\Http\HttpClient;
 use OmniPayment\Support\ThreeDFormBuilder;
 
-final class VakifKatilimGateway implements PaymentGatewayInterface, SupportsThreeD, SupportsQuery, SupportsRefund, SupportsPartialRefund, SupportsCancel, SupportsPaymentForm, SupportsPreAuth, SupportsCapture, SupportsTokenization, SupportsCardList, SupportsCardDeletion
+final class VakifKatilimGateway implements PaymentGatewayInterface, SupportsThreeD, SupportsQuery, SupportsQueryDetailed, SupportsRefund, SupportsPartialRefund, SupportsCancel, SupportsPaymentForm, SupportsPreAuth, SupportsCapture, SupportsTokenization, SupportsCardList, SupportsCardDeletion
 {
     private HttpClient $http;
 
@@ -446,6 +449,35 @@ final class VakifKatilimGateway implements PaymentGatewayInterface, SupportsThre
 
         if (!$response->success && !$response->pending && !in_array($response->status, ['authorized', 'cancelled', 'refunded'], true)) {
             throw new QueryException($response->resultDetail ?: 'Vakıf Katılım query failed.', $raw);
+        }
+
+        return $response;
+    }
+
+    public function queryDetailed(QueryDetailedRequest $request): QueryDetailedResponse
+    {
+        $orderId = trim($request->orderId);
+        if ($orderId === '') {
+            throw new QueryException('orderId is required for Vakıf Katılım queryDetailed.');
+        }
+
+        $raw = $this->postApi('SelectOrder', VakifKatilimApiRequest::query(
+            $this->merchantId,
+            $this->customerId,
+            $this->userName,
+            $this->subMerchantId,
+            $orderId,
+            $this->password,
+            $this->hash,
+        ));
+
+        if (VakifKatilimXml::responseCode($raw) === null && VakifKatilimXml::orderContracts($raw) === []) {
+            throw new QueryException('Vakıf Katılım order history response is unreadable; the result is uncertain.', $raw);
+        }
+
+        $response = VakifKatilimQueryResponse::fromHistory($raw, $orderId);
+        if (!$response->success && !$response->pending) {
+            throw new QueryException($response->resultDetail ?: 'Vakıf Katılım order history failed.', $raw);
         }
 
         return $response;

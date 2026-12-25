@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\VakifKatilim\Responses;
 
 use OmniPayment\Gateways\VakifKatilim\Support\VakifKatilimXml;
+use OmniPayment\Models\Response\QueryDetailedResponse;
 use OmniPayment\Models\Response\QueryResponse as QueryResponseModel;
 
 final class QueryResponse
@@ -84,6 +85,85 @@ final class QueryResponse
             raw: $raw,
             pending: false,
             status: $code === '00' ? 'paid' : 'failed',
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     */
+    public static function fromHistory(array $raw, string $orderId): QueryDetailedResponse
+    {
+        $contracts = VakifKatilimXml::orderContracts($raw);
+        if ($contracts === []) {
+            $single = VakifKatilimXml::orderContract($raw);
+            if ($single !== []) {
+                $contracts = [$single];
+            }
+        }
+
+        $saleAmount = null;
+        $refundTotal = 0;
+        $refunds = [];
+        $status = 'failed';
+        $code = VakifKatilimXml::responseCode($raw);
+        $detail = VakifKatilimXml::stringOrNull($raw['ResponseMessage'] ?? null);
+
+        foreach ($contracts as $contract) {
+            $orderStatus = (int) ($contract['LastOrderStatus'] ?? $contract['OrderStatus'] ?? 0);
+            $amount = VakifKatilimXml::amountToMinor($contract['FirstAmount'] ?? $contract['Amount'] ?? $contract['FECAmount'] ?? null);
+            $drawback = VakifKatilimXml::amountToMinor($contract['DrawbackAmount'] ?? null) ?? 0;
+            $cancelled = VakifKatilimXml::amountToMinor($contract['CancelAmount'] ?? null) ?? 0;
+            $detail = VakifKatilimXml::stringOrNull($contract['ResponseExplain'] ?? null) ?? $detail;
+            $code = VakifKatilimXml::stringOrNull($contract['ResponseCode'] ?? null) ?? $code;
+
+            if ($orderStatus === 6 || $cancelled > 0) {
+                $status = 'cancelled';
+            } elseif ($orderStatus === 4 || $orderStatus === 5 || $drawback > 0) {
+                $refundAmount = $drawback > 0 ? $drawback : $amount;
+                $refundTotal += $refundAmount ?? 0;
+                $refunds[] = [
+                    'referenceNumber' => VakifKatilimXml::stringOrNull($contract['Stan'] ?? $contract['OrderId'] ?? $contract['ProvNumber'] ?? null) ?? $orderId,
+                    'amount' => $refundAmount,
+                    'transactionDate' => VakifKatilimXml::stringOrNull($contract['OrderDate'] ?? $contract['TransactionDate'] ?? null),
+                ];
+                if ($status !== 'cancelled') {
+                    $status = 'refunded';
+                }
+            } elseif ($orderStatus === 2) {
+                $status = 'authorized';
+                if ($saleAmount === null) {
+                    $saleAmount = $amount;
+                }
+            } elseif ($code === '00' || $orderStatus === 1) {
+                if ($status === 'failed') {
+                    $status = 'paid';
+                }
+                if ($saleAmount === null) {
+                    $saleAmount = $amount;
+                }
+            } elseif ($saleAmount === null && $amount !== null) {
+                $saleAmount = $amount;
+            }
+        }
+
+        if ($contracts === [] && $code === '00') {
+            $status = 'paid';
+        }
+
+        $success = $status !== 'failed' || $code === '00';
+
+        return new QueryDetailedResponse(
+            success: $success,
+            resultCode: $code,
+            resultDetail: $detail,
+            orderId: $orderId,
+            status: $status,
+            transactionAmount: $saleAmount,
+            refundTransactionAmount: $refundTotal > 0 ? $refundTotal : null,
+            netTransactionAmount: $saleAmount !== null ? $saleAmount - $refundTotal : null,
+            refunds: $refunds,
+            raw: $raw,
+            pending: $status === 'pending',
         );
     }
 

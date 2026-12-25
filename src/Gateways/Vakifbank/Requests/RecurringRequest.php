@@ -77,6 +77,13 @@ final class RecurringRequest
             'TransactionDeviceSource' => '0',
         ];
 
+        if ($request->endDate !== null && $request->endDate !== '') {
+            if (preg_match('/^\d{8}$/', $request->endDate) !== 1) {
+                throw new RecurringException('Vakıfbank recurring RecurringEndDate must be YYYYMMDD.');
+            }
+            $fields['RecurringEndDate'] = $request->endDate;
+        }
+
         if ($request->card->cvv !== null && $request->card->cvv !== '') {
             $fields['Cvv'] = $request->card->cvv;
         }

@@ -18,7 +18,9 @@ use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
+use OmniPayment\Models\Request\InstallmentQueryRequest;
 use OmniPayment\Models\Request\PartialRefundRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
@@ -220,6 +222,58 @@ final class ToslaGatewayTest extends TestCase
 
         $capture = $gateway->capture(new CaptureRequest(referenceTransactionId: 'SIP-PRE', amount: 14990));
         $this->assertTrue($capture->success);
+    }
+
+    public function testQueryInstallmentsUsesGetInstallmentOptions(): void
+    {
+        $gateway = new ToslaGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json([
+                    'Code' => 0,
+                    'InstallmentOptions' => [
+                        ['Installment' => 1, 'Amount' => 14990],
+                        ['Installment' => 3, 'Amount' => 15440],
+                    ],
+                ]),
+            ]),
+        ]);
+
+        $result = $gateway->queryInstallments(new InstallmentQueryRequest(
+            amount: 14990,
+            card: new Card('4022774022774026', '12', '2030', '000', 'Test User'),
+            installment: 3,
+        ));
+
+        $this->assertTrue($result->success);
+        $this->assertSame(15440, $result->vftAmount);
+        $this->assertStringContainsString('/GetInstallmentOptions', (string) $this->history[0]['request']->getUri());
+        $body = json_decode((string) $this->history[0]['request']->getBody(), true);
+        $this->assertSame(14990, $body['amount']);
+    }
+
+    public function testQueryDetailedReadsHistory(): void
+    {
+        $gateway = new ToslaGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json([
+                    'Code' => 0,
+                    'OrderId' => 'SIP-10045',
+                    'Transactions' => [
+                        ['Type' => 'SALE', 'Amount' => 14990, 'TransactionId' => 'TX-1'],
+                        ['Type' => 'REFUND', 'Amount' => 1000, 'TransactionId' => 'TX-2', 'TransactionDate' => '2026-12-25'],
+                    ],
+                ]),
+            ]),
+        ]);
+
+        $detail = $gateway->queryDetailed(new QueryDetailedRequest('SIP-10045'));
+        $this->assertTrue($detail->success);
+        $this->assertSame('refunded', $detail->status);
+        $this->assertSame(14990, $detail->transactionAmount);
+        $this->assertSame(1000, $detail->refundTransactionAmount);
+        $this->assertSame(13990, $detail->netTransactionAmount);
+        $this->assertSame('TX-2', $detail->refunds[0]['referenceNumber']);
+        $this->assertStringContainsString('/history', (string) $this->history[0]['request']->getUri());
     }
 
     /**

@@ -77,4 +77,106 @@ final class ApiRequest
 
         return $data;
     }
+
+    /**
+     * @param array<string, mixed>|null $pbOrder
+     * @return array<string, mixed>
+     */
+    public static function sale(
+        string $type,
+        string $orderId,
+        int $amount,
+        string $currency,
+        int $installment,
+        string $number,
+        string $expires,
+        string $cvv,
+        string $clientIp,
+        string $mode,
+        ?array $pbOrder = null,
+    ): array {
+        $data = [
+            'Type' => $type,
+            'IPAddress' => $clientIp,
+            'OrderId' => $orderId,
+            'Total' => Currency::toDecimal($amount),
+            'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
+            'Instalment' => $installment > 1 ? (string) $installment : '',
+            'Number' => $number,
+            'Expires' => $expires,
+            'Cvv2Val' => $cvv,
+            'Mode' => $mode,
+        ];
+        if ($pbOrder !== null) {
+            $data['PbOrder'] = $pbOrder;
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function provision(
+        string $type,
+        string $orderId,
+        int $amount,
+        string $currency,
+        int $installment,
+        string $md,
+        string $xid,
+        string $eci,
+        string $cavv,
+        string $clientIp,
+        string $mode,
+    ): array {
+        return [
+            'Type' => $type,
+            'IPAddress' => $clientIp,
+            'OrderId' => $orderId,
+            'Total' => Currency::toDecimal($amount),
+            'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
+            'Instalment' => $installment > 1 ? (string) $installment : '',
+            'Number' => $md,
+            'PayerTxnId' => $xid,
+            'PayerSecurityLevel' => $eci,
+            'PayerAuthenticationCode' => $cavv,
+            'Mode' => $mode,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function history(string $orderId): array
+    {
+        return [
+            'OrderId' => $orderId,
+            'Extra' => ['ORDERHISTORY' => 'QUERY'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function recurringQuery(string $recurringId): array
+    {
+        return [
+            'Extra' => [
+                'ORDERSTATUS' => 'QUERY',
+                'RECURRINGID' => $recurringId,
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function recurringCancel(string $recurringId): array
+    {
+        return [
+            'Type' => 'Void',
+            'Extra' => ['RECURRINGID' => $recurringId],
+        ];
+    }
 }

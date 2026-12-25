@@ -68,9 +68,26 @@ final class EnrollmentRequest
             if ($request->recurringEndDate === null || preg_match('/^\d{8}$/', $request->recurringEndDate) !== 1) {
                 throw new VerificationException('Vakıfbank recurring enrollment requires RecurringEndDate as YYYYMMDD.');
             }
+            $frequencyType = trim((string) $request->recurringFrequencyType);
+            if (!in_array($frequencyType, ['Day', 'Month', 'Year'], true)) {
+                throw new VerificationException('Vakıfbank recurring enrollment requires RecurringFrequencyType as Day, Month or Year.');
+            }
             $fields['IsRecurring'] = 'true';
             $fields['RecurringFrequency'] = (string) $request->recurringFrequency;
+            $fields['RecurringFrequencyType'] = $frequencyType;
             $fields['RecurringEndDate'] = $request->recurringEndDate;
+            if ($request->recurringInstallmentCount !== null) {
+                if ($request->recurringInstallmentCount < 1) {
+                    throw new VerificationException('Vakıfbank recurring enrollment RecurringInstallmentCount must be at least 1.');
+                }
+                $fields['RecurringInstallmentCount'] = (string) $request->recurringInstallmentCount;
+            }
+            if ($request->recurringTriggerDate !== null && $request->recurringTriggerDate !== '') {
+                if (preg_match('/^\d{8}$/', $request->recurringTriggerDate) !== 1) {
+                    throw new VerificationException('Vakıfbank recurring enrollment TriggerDate must be YYYYMMDD.');
+                }
+                $fields['TriggerDate'] = $request->recurringTriggerDate;
+            }
         }
 
         if ($merchantType === 1 || $merchantType === 2) {

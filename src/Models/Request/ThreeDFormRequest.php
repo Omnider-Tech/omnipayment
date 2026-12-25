@@ -22,6 +22,9 @@ final class ThreeDFormRequest
         public readonly bool $isRecurring = false,
         public readonly ?int $recurringFrequency = null,
         public readonly ?string $recurringEndDate = null,
+        public readonly ?string $recurringFrequencyType = null,
+        public readonly ?int $recurringInstallmentCount = null,
+        public readonly ?string $recurringTriggerDate = null,
     ) {
     }
 }

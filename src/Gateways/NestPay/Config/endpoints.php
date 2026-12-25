@@ -52,5 +52,13 @@ return [
             'payment' => 'https://anadolusanalpos.est.com.tr/fim/est3Dgate',
             'api' => 'https://anadolusanalpos.est.com.tr/fim/api',
         ],
+        'alternatifbank' => [
+            'payment' => 'https://sanalpos.alternatifbank.com.tr/fim/est3Dgate',
+            'api' => 'https://sanalpos.alternatifbank.com.tr/fim/api',
+        ],
+        'turkiyefinans' => [
+            'payment' => 'https://sanalpos.turkiyefinans.com.tr/fim/est3Dgate',
+            'api' => 'https://sanalpos.turkiyefinans.com.tr/fim/api',
+        ],
     ],
 ];

@@ -66,6 +66,14 @@ final class PayTrGatewayTest extends TestCase
         $this->assertSame('paytr', PaymentClient::paytr($this->config())->gateway()->name());
     }
 
+    public function testWebhookAcknowledgementReturnsPlainOk(): void
+    {
+        $client = PaymentClient::paytr($this->config());
+        $this->assertSame('OK', $client->webhookAcknowledgement());
+        $this->assertSame('', $client->webhookAcknowledgement(false));
+        $this->assertSame('text/plain', $client->webhookAcknowledgementContentType());
+    }
+
     public function testCurrencyMapsTryToTl(): void
     {
         $this->assertSame('TL', PayTrCurrency::tryFromRequest('TRY')?->api());

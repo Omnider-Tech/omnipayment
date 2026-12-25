@@ -6,14 +6,17 @@ namespace OmniPayment\Gateways\Moka;
 
 use OmniPayment\Contracts\PaymentGatewayInterface;
 use OmniPayment\Contracts\SupportsCancel;
+use OmniPayment\Contracts\SupportsBinQuery;
 use OmniPayment\Contracts\SupportsCapture;
 use OmniPayment\Contracts\SupportsInstallmentQuery;
 use OmniPayment\Contracts\SupportsPartialRefund;
 use OmniPayment\Contracts\SupportsPaymentForm;
 use OmniPayment\Contracts\SupportsPreAuth;
 use OmniPayment\Contracts\SupportsQuery;
+use OmniPayment\Contracts\SupportsQueryDetailed;
 use OmniPayment\Contracts\SupportsRefund;
 use OmniPayment\Contracts\SupportsThreeD;
+use OmniPayment\Contracts\SupportsWebhookAcknowledgement;
 use OmniPayment\Exceptions\CancelException;
 use OmniPayment\Exceptions\CaptureException;
 use OmniPayment\Exceptions\GatewayException;
@@ -33,6 +36,7 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
@@ -44,6 +48,7 @@ use OmniPayment\Models\Response\PartialRefundResponse;
 use OmniPayment\Models\Response\PaymentFormResponse;
 use OmniPayment\Models\Response\PaymentResponse;
 use OmniPayment\Models\Response\PreAuthResponse;
+use OmniPayment\Models\Response\QueryDetailedResponse;
 use OmniPayment\Models\Response\QueryResponse;
 use OmniPayment\Models\Response\RefundResponse;
 use OmniPayment\Models\Response\ThreeDFormResponse;
@@ -63,7 +68,10 @@ final class MokaGateway implements
     SupportsCancel,
     SupportsPreAuth,
     SupportsCapture,
-    SupportsInstallmentQuery
+    SupportsInstallmentQuery,
+    SupportsQueryDetailed,
+    SupportsBinQuery,
+    SupportsWebhookAcknowledgement
 {
     private HttpClient $http;
 
@@ -475,6 +483,101 @@ final class MokaGateway implements
             resultDetail: MokaJson::message($raw),
             raw: MokaJson::sanitize($raw),
         );
+    }
+
+    public function queryDetailed(QueryDetailedRequest $request): QueryDetailedResponse
+    {
+        $orderId = trim($request->orderId);
+        if ($orderId === '') {
+            throw new QueryException('orderId is required for Moka queryDetailed.');
+        }
+
+        $query = $this->query(new QueryRequest(orderId: $orderId));
+        $amount = null;
+        if (isset($query->raw['Data']['PaymentDetail']['Amount']) && is_numeric($query->raw['Data']['PaymentDetail']['Amount'])) {
+            $amount = Currency::toMinor((string) $query->raw['Data']['PaymentDetail']['Amount']);
+        }
+
+        $refunds = [];
+        $refundTotal = 0;
+        $cancelled = false;
+        foreach (MokaJson::transactions($query->raw) as $row) {
+            $trxType = (int) ($row['TrxType'] ?? 0);
+            $trxStatus = (int) ($row['TrxStatus'] ?? 0);
+            if ($trxStatus !== 1) {
+                continue;
+            }
+            if ($trxType === 3) {
+                $cancelled = true;
+                continue;
+            }
+            if ($trxType !== 4) {
+                continue;
+            }
+            $rowAmount = isset($row['Amount']) && is_numeric($row['Amount']) ? Currency::toMinor((string) $row['Amount']) : null;
+            $refundTotal += $rowAmount ?? 0;
+            $refunds[] = [
+                'referenceNumber' => MokaJson::stringOrNull($row['VirtualPosOrderId'] ?? $row['TrxCode'] ?? null) ?? $orderId,
+                'amount' => $rowAmount,
+                'transactionDate' => MokaJson::stringOrNull($row['TrxDate'] ?? $row['PaymentDate'] ?? null),
+            ];
+        }
+
+        $detail = MokaJson::paymentDetail($query->raw);
+        $paymentStatus = (int) ($detail['PaymentStatus'] ?? 0);
+        $status = $query->status ?? 'failed';
+        if ($cancelled || $paymentStatus === 3) {
+            $status = 'cancelled';
+        } elseif ($refundTotal > 0 || $paymentStatus === 4) {
+            $status = 'refunded';
+        }
+
+        return new QueryDetailedResponse(
+            success: $query->success || $refunds !== [] || in_array($status, ['cancelled', 'refunded'], true),
+            resultCode: $query->resultCode,
+            resultDetail: $query->resultDetail,
+            orderId: $orderId,
+            status: $status,
+            transactionAmount: $amount,
+            refundTransactionAmount: $refundTotal > 0 ? $refundTotal : null,
+            netTransactionAmount: $amount !== null ? $amount - $refundTotal : null,
+            refunds: $refunds,
+            raw: $query->raw,
+            pending: $query->pending,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function queryBin(string $binNumber, ?string $conversationId = null): array
+    {
+        $bin = preg_replace('/\D+/', '', $binNumber) ?? $binNumber;
+        $bin = substr($bin, 0, 8);
+        if (strlen($bin) < 6) {
+            throw new QueryException('Moka BIN number must be 6 or 8 digits.');
+        }
+
+        $raw = $this->post($this->apiBase . '/PaymentDealer/GetBankCardInformation', [
+            'BankCardInformationRequest' => [
+                'BinNumber' => $bin,
+            ],
+        ], 'PaymentDealerAuthentication');
+        if (!MokaJson::success($raw)) {
+            throw new QueryException(MokaJson::message($raw) ?: 'Moka BIN query failed.', MokaJson::sanitize($raw));
+        }
+
+        return MokaJson::sanitize($raw);
+    }
+
+    public function webhookAcknowledgement(bool $handled = true): string
+    {
+        return $handled ? 'OK' : '';
+    }
+
+    public function webhookAcknowledgementContentType(): string
+    {
+        return 'text/plain';
     }
 
     public function queryInstallments(InstallmentQueryRequest $request): InstallmentQueryResponse

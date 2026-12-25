@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\PayFor\Requests;
 
 use OmniPayment\Gateways\PayFor\Support\PayForXml;
+use OmniPayment\Models\Card;
 
 final class ApiRequest
 {
@@ -17,17 +18,21 @@ final class ApiRequest
         string $merchantId,
         string $userCode,
         string $userPass,
-        string $orderId,
         string $lang,
         array $body,
+        ?string $orgOrderId = null,
     ): array {
-        return [
+        $payload = [
             'MbrId' => $mbrId,
             'MerchantId' => $merchantId,
             'UserCode' => $userCode,
             'UserPass' => $userPass,
-            'OrgOrderId' => $orderId,
-        ] + $body + ['Lang' => strtoupper($lang)];
+        ];
+        if ($orgOrderId !== null && $orgOrderId !== '') {
+            $payload['OrgOrderId'] = $orgOrderId;
+        }
+
+        return $payload + $body + ['Lang' => strtoupper($lang)];
     }
 
     /**
@@ -76,6 +81,52 @@ final class ApiRequest
             'TxnType' => 'PostAuth',
             'PurchAmount' => PayForXml::amount($amount),
             'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function sale(
+        string $txnType,
+        string $orderId,
+        int $amount,
+        string $currency,
+        int $installment,
+        Card $card,
+    ): array {
+        return [
+            'MOTO' => '0',
+            'OrderId' => $orderId,
+            'SecureType' => 'NonSecure',
+            'TxnType' => $txnType,
+            'PurchAmount' => PayForXml::amount($amount),
+            'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
+            'InstallmentCount' => $installment > 1 ? (string) $installment : '0',
+        ] + PaymentFormRequest::cardFields($card);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function provision(string $requestGuid, string $orderId): array
+    {
+        return [
+            'RequestGuid' => $requestGuid,
+            'OrderId' => $orderId,
+            'SecureType' => '3DModelPayment',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function history(string $orderId): array
+    {
+        return [
+            'SecureType' => 'Report',
+            'OrderId' => $orderId,
+            'TxnType' => 'TxnHistory',
         ];
     }
 }

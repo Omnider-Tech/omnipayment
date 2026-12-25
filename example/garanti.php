@@ -15,6 +15,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 use OmniPayment\Gateways\Garanti\GarantiCurrency;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -23,8 +24,14 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
+use OmniPayment\Models\Request\RecurringQueryRequest;
+use OmniPayment\Models\Request\RecurringRequest;
+use OmniPayment\Models\Request\RecurringUpdateRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\PaymentClient;
 
 $envFile = dirname(__DIR__) . '/.env';
@@ -82,6 +89,17 @@ if ($paymentUrl !== '') {
 }
 if ($apiBaseUrl !== '') {
     $config['api_base_url'] = $apiBaseUrl;
+}
+$secureType = getenv('GARANTI_SECURE_TYPE') ?: '';
+if ($secureType !== '') {
+    $config['secure_type'] = $secureType;
+}
+if (getenv('GARANTI_ALLOW_NON_SECURE') === '1') {
+    $config['allow_non_secure'] = true;
+}
+$subMerchantId = getenv('GARANTI_SUB_MERCHANT_ID') ?: '';
+if ($subMerchantId !== '') {
+    $config['sub_merchant_id'] = $subMerchantId;
 }
 
 $client = PaymentClient::garanti($config);
@@ -152,4 +170,44 @@ echo $cancel->status->value . PHP_EOL;
 // $refund = $client->refund(new RefundRequest(
 //     referenceTransactionId: $orderId,
 //     orderId: $orderId,
+// ));
+
+$card = new Card('4282209004348015', '08', '27', '123');
+// Klasik 3D: createThreeDForm() kart ister. secure_type=3D_PAY ise 3D Pay formu üretilir.
+// $threeD = $client->createThreeDForm(new ThreeDFormRequest(
+//     amount: $amount,
+//     card: $card,
+//     successUrl: $successUrl,
+//     failureUrl: $errorUrl,
+//     order: new Order($orderId . '-3D'),
+// ));
+// echo $threeD->html;
+// $verified = $client->verify(new VerifyRequest(
+//     payload: $_POST,
+//     verifyEnrollmentRequestId: $orderId . '-3D',
+//     amount: $amount,
+// ));
+
+// Non3D satış allow_non_secure ister.
+// $nonSecure = $client->pay(new PaymentRequest(
+//     amount: $amount,
+//     card: $card,
+//     order: new Order($orderId . '-NS'),
+// ));
+
+// $history = $client->queryDetailed(new QueryDetailedRequest(orderId: $orderId));
+// $bin = $client->queryBin('428220');
+// $recurring = $client->createRecurring(new RecurringRequest(
+//     amount: $amount,
+//     card: $card,
+//     frequencyType: 'M',
+//     frequency: 1,
+//     installmentCount: 3,
+//     triggerDate: '2026-12-25',
+//     order: new Order($orderId . '-REC'),
+// ));
+// $recurringQuery = $client->queryRecurring(new RecurringQueryRequest(batchOrderId: $orderId . '-REC'));
+// $recurringCancel = $client->updateRecurring(new RecurringUpdateRequest(
+//     batchOrderId: $orderId . '-REC',
+//     status: 'cancel',
 // ));

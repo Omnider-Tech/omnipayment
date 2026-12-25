@@ -108,6 +108,8 @@ $form = $client->createThreeDForm(new ThreeDFormRequest(
     clientIp: '1.1.1.1',
     currency: VakifbankCurrency::Try->value,
 ));
+// Recurring 3D: isRecurring: true, recurringFrequency: 1, recurringFrequencyType: 'Month',
+// recurringEndDate: '20271231', recurringInstallmentCount: 12, recurringTriggerDate: '20270125'
 // Dövizli POS: currency: VakifbankCurrency::Usd->value  → Currency 840
 // ThreeDFormResponse örneği:
 // enrolled: true

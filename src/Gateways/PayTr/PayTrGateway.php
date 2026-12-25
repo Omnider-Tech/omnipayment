@@ -11,6 +11,7 @@ use OmniPayment\Contracts\SupportsInstallmentQuery;
 use OmniPayment\Contracts\SupportsPartialRefund;
 use OmniPayment\Contracts\SupportsPaymentForm;
 use OmniPayment\Contracts\SupportsPayTrServices;
+use OmniPayment\Contracts\SupportsWebhookAcknowledgement;
 use OmniPayment\Contracts\SupportsQuery;
 use OmniPayment\Contracts\SupportsQueryDetailed;
 use OmniPayment\Contracts\SupportsRefund;
@@ -53,7 +54,7 @@ use OmniPayment\Support\Hash\PayTrHash;
 use OmniPayment\Support\Http\HttpClient;
 use OmniPayment\Support\ThreeDFormBuilder;
 
-final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, SupportsPaymentForm, SupportsQuery, SupportsQueryDetailed, SupportsRefund, SupportsPartialRefund, SupportsCardList, SupportsCardDeletion, SupportsInstallmentQuery, SupportsPayTrServices
+final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, SupportsPaymentForm, SupportsQuery, SupportsQueryDetailed, SupportsRefund, SupportsPartialRefund, SupportsCardList, SupportsCardDeletion, SupportsInstallmentQuery, SupportsPayTrServices, SupportsWebhookAcknowledgement
 {
     private HttpClient $http;
 
@@ -648,6 +649,16 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
     public function vftPay(PaymentRequest $request): PaymentResponse
     {
         return $this->pay($request);
+    }
+
+    public function webhookAcknowledgement(bool $handled = true): string
+    {
+        return $handled ? 'OK' : '';
+    }
+
+    public function webhookAcknowledgementContentType(): string
+    {
+        return 'text/plain';
     }
 
     public function queryBin(string $binNumber, ?string $conversationId = null): array

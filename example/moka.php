@@ -25,6 +25,7 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
@@ -131,6 +132,7 @@ if (isset($_POST['hashValue'])) {
     ));
     echo ($verified->success ? 'verify-ok' : 'verify-fail') . PHP_EOL;
     echo ($paid->success ? 'form-ok' : 'form-fail') . PHP_EOL;
+    echo $client->webhookAcknowledgement();
 }
 
 $query = $client->query(new QueryRequest(orderId: $orderId, amount: $amount));
@@ -138,6 +140,10 @@ $query = $client->query(new QueryRequest(orderId: $orderId, amount: $amount));
 // success: true
 // status: paid
 echo ($query->status ?? '') . PHP_EOL;
+
+$detail = $client->queryDetailed(new QueryDetailedRequest($orderId));
+echo ($detail->status ?? '') . PHP_EOL;
+echo json_encode($client->queryBin('51275411'), JSON_UNESCAPED_UNICODE) . PHP_EOL;
 
 $installments = $client->queryInstallments(new InstallmentQueryRequest(
     amount: $amount,

@@ -1,6 +1,6 @@
 # Vakıfbank
 
-Vakıfbank PayFlex / VPOS 7/24 sanal POS’udur. SDK adı `vakifbank`. Kart üye iş yeri formunda alınır. 3D Secure için `createThreeDForm()` / `verify()` kullanılır; ardından `pay()` tamamlanır. Non-secure satış `allow_non_secure` ister.
+Vakıfbank PayFlex / VPOS 7/24 sanal POS’udur. SDK adı `vakifbank`. Ortak `PayFlexGateway` sınıfını kullanır. Kart üye iş yeri formunda alınır. 3D Secure için `createThreeDForm()` / `verify()` kullanılır; ardından `pay()` tamamlanır. Non-secure satış `allow_non_secure` ister. Ziraat PayFlex ayrıdır: [`ziraat-payflex.md`](ziraat-payflex.md). İş Bankası PayFlex ayrıdır: [`isbank-payflex.md`](isbank-payflex.md).
 
 Ana tablo: [`README.md`](../README.md). Kullanım: [`example/vakifbank.php`](../example/vakifbank.php).
 
@@ -22,6 +22,8 @@ Alt bayi işlemleri ayrı bir metot değildir; `merchant_type` ve `sub_merchant_
 ## Ek işlemler
 
 Ön provizyon, capture, iptal, iade, kısmi iade, teknik iptal, sorgu, taksit, müşteri / kart saklama, puan, kampanya, tarım kart, tekrarlayan ödeme ve mutabakat desteklenir. Desteklenen metotlar ana README tablosundadır.
+
+Tekrarlayan ödeme `createRecurring()` ile `RecurringFrequencyType` (`Day` / `Month` / `Year`), `RecurringFrequency`, `TriggerDate` ve `RecurringInstallmentCount` gönderir. İsteğe bağlı `endDate` `RecurringEndDate` olur. 3D enrollment için `createThreeDForm()` `isRecurring` açıkken aynı frekans tipini, bitiş tarihini ve varsa taksit sayısı ile `TriggerDate` alanını MPI’a bildirir.
 
 ## Uçlar
 

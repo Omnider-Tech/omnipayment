@@ -25,14 +25,26 @@ final class PayForXml
     /**
      * @return array<string, mixed>|null
      */
-    public static function decode(string $xml): ?array
+    public static function decode(string $body): ?array
     {
-        if (trim($xml) === '' || stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
+        $trimmed = trim($body);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if ($trimmed[0] === '{' || $trimmed[0] === '[') {
+            $decoded = json_decode($trimmed, true);
+            if (is_array($decoded)) {
+                return $decoded;
+            }
+        }
+
+        if (stripos($body, '<!DOCTYPE') !== false || stripos($body, '<!ENTITY') !== false) {
             return null;
         }
 
         $previous = libxml_use_internal_errors(true);
-        $element = simplexml_load_string($xml, SimpleXMLElement::class, LIBXML_NONET);
+        $element = simplexml_load_string($body, SimpleXMLElement::class, LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
@@ -49,6 +61,36 @@ final class PayForXml
     public static function isReadable(array $raw): bool
     {
         return isset($raw['ProcReturnCode']);
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     */
+    public static function isHistoryReadable(array $raw): bool
+    {
+        return isset($raw['ProcReturnCode'])
+            || isset($raw['PaymentRequestExtended'])
+            || isset($raw['PaymentRequest']);
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     * @return array<string, mixed>
+     */
+    public static function sanitize(array $raw): array
+    {
+        foreach (['Pan', 'pan', 'Cvv2', 'cvv2', 'UserPass', 'user_pass', 'merchant_pass', 'MerchantPass'] as $secret) {
+            if (array_key_exists($secret, $raw)) {
+                $raw[$secret] = '[redacted]';
+            }
+        }
+        foreach ($raw as $key => $value) {
+            if (is_array($value)) {
+                $raw[$key] = self::sanitize($value);
+            }
+        }
+
+        return $raw;
     }
 
     /**

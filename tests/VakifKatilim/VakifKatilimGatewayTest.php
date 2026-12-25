@@ -24,6 +24,7 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
@@ -628,6 +629,32 @@ final class VakifKatilimGatewayTest extends TestCase
         $this->assertStringContainsString('<LowerLimit>2.70</LowerLimit>', $body);
         $this->assertStringContainsString('<UpperLimit>2.70</UpperLimit>', $body);
         $this->assertStringContainsString('<ProvNumber>831168</ProvNumber>', $body);
+    }
+
+    public function testQueryDetailedPostsSelectOrderByMerchantOrderId(): void
+    {
+        $gateway = new VakifKatilimGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->xml(
+                    '<VPosTransactionResponseContract><ResponseCode>00</ResponseCode><VPosOrderData>'
+                    . '<OrderContract><MerchantOrderId>SIP-10045</MerchantOrderId><OrderId>11830395</OrderId><LastOrderStatus>1</LastOrderStatus><FirstAmount>149.90</FirstAmount><ResponseCode>00</ResponseCode><Stan>458943</Stan></OrderContract>'
+                    . '<OrderContract><MerchantOrderId>SIP-10045</MerchantOrderId><OrderId>11830396</OrderId><LastOrderStatus>5</LastOrderStatus><FirstAmount>10.00</FirstAmount><DrawbackAmount>10.00</DrawbackAmount><ResponseCode>00</ResponseCode><Stan>458944</Stan><OrderDate>2026-12-25</OrderDate></OrderContract>'
+                    . '</VPosOrderData></VPosTransactionResponseContract>'
+                ),
+            ]),
+        ]);
+
+        $detail = $gateway->queryDetailed(new QueryDetailedRequest('SIP-10045'));
+        $this->assertTrue($detail->success);
+        $this->assertSame('refunded', $detail->status);
+        $this->assertSame(14990, $detail->transactionAmount);
+        $this->assertSame(1000, $detail->refundTransactionAmount);
+        $this->assertSame(13990, $detail->netTransactionAmount);
+        $this->assertSame('458944', $detail->refunds[0]['referenceNumber']);
+        $uri = (string) $this->history[0]['request']->getUri();
+        $this->assertStringContainsString('/SelectOrder', $uri);
+        $this->assertStringNotContainsString('SelectOrderByMerchantOrderId', $uri);
+        $this->assertStringContainsString('<MerchantOrderId>SIP-10045</MerchantOrderId>', (string) $this->history[0]['request']->getBody());
     }
 
     public function testQueryByDateRangeRejectsMoreThanNinetyDays(): void

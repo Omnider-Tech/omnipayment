@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Tests\NestPay;
 
 use OmniPayment\Gateways\AkbankNestpay\AkbankNestpayGateway;
+use OmniPayment\Gateways\AlternatifbankNestpay\AlternatifbankNestpayGateway;
 use OmniPayment\Gateways\AnadolubankNestpay\AnadolubankNestpayGateway;
 use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
 use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
@@ -13,6 +14,7 @@ use OmniPayment\Gateways\NestPay\NestPayGateway;
 use OmniPayment\Gateways\QnbNestpay\QnbNestpayGateway;
 use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
+use OmniPayment\Gateways\TurkiyefinansNestpay\TurkiyefinansNestpayGateway;
 use OmniPayment\Gateways\ZiraatNestpay\ZiraatNestpayGateway;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\PaymentFormRequest;
@@ -37,6 +39,8 @@ final class NestPayBanksTest extends TestCase
             'ingbank_nestpay' => [IngbankNestpayGateway::class, 'ingbank_nestpay', 'https://sanalpos.ingbank.com.tr/fim/est3Dgate', 'https://sanalpos.ingbank.com.tr/fim/api'],
             'sekerbank_nestpay' => [SekerbankNestpayGateway::class, 'sekerbank_nestpay', 'https://sanalpos.sekerbank.com.tr/fim/est3Dgate', 'https://sanalpos.sekerbank.com.tr/fim/api'],
             'anadolubank_nestpay' => [AnadolubankNestpayGateway::class, 'anadolubank_nestpay', 'https://anadolusanalpos.est.com.tr/fim/est3Dgate', 'https://anadolusanalpos.est.com.tr/fim/api'],
+            'alternatifbank_nestpay' => [AlternatifbankNestpayGateway::class, 'alternatifbank_nestpay', 'https://sanalpos.alternatifbank.com.tr/fim/est3Dgate', 'https://sanalpos.alternatifbank.com.tr/fim/api'],
+            'turkiyefinans_nestpay' => [TurkiyefinansNestpayGateway::class, 'turkiyefinans_nestpay', 'https://sanalpos.turkiyefinans.com.tr/fim/est3Dgate', 'https://sanalpos.turkiyefinans.com.tr/fim/api'],
         ];
     }
 
@@ -89,6 +93,8 @@ final class NestPayBanksTest extends TestCase
         $this->assertSame('ingbank_nestpay', PaymentClient::ingbankNestpay($this->config())->gateway()->name());
         $this->assertSame('sekerbank_nestpay', PaymentClient::sekerbankNestpay($this->config())->gateway()->name());
         $this->assertSame('anadolubank_nestpay', PaymentClient::anadolubankNestpay($this->config())->gateway()->name());
+        $this->assertSame('alternatifbank_nestpay', PaymentClient::alternatifbankNestpay($this->config())->gateway()->name());
+        $this->assertSame('turkiyefinans_nestpay', PaymentClient::turkiyefinansNestpay($this->config())->gateway()->name());
     }
 
     /**

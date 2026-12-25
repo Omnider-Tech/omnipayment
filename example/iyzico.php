@@ -395,3 +395,6 @@ echo $cancel->status->value . PHP_EOL;
 // $payPosLogout = $client->payPos('logout', [
 //     'session_key' => 'mbl_pcs_Na4utnxS3khk7FMQ0fguTYoL5ULFghs2',
 // ]);
+// $webhook = $client->verifyWebhook($payload, [
+//     'X-IYZ-SIGNATURE-V3' => $_SERVER['HTTP_X_IYZ_SIGNATURE_V3'] ?? '',
+// ]);

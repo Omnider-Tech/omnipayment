@@ -32,6 +32,11 @@ final class CallbackRequest
         public readonly ?string $tranType,
         public readonly string $hash,
         public readonly array $raw,
+        public readonly ?string $md = null,
+        public readonly ?string $xid = null,
+        public readonly ?string $eci = null,
+        public readonly ?string $cavv = null,
+        public readonly ?string $storeType = null,
     ) {
     }
 
@@ -49,7 +54,14 @@ final class CallbackRequest
             throw new VerificationException("NestPay currency [{$request->currency}] is not supported.");
         }
 
-        $payload = $request->payload;
+        return self::fromPayload($request->payload);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    public static function fromPayload(array $payload): self
+    {
         $installment = NestPayXml::pick($payload, 'Instalment')
             ?? NestPayXml::pick($payload, 'taksit')
             ?? '1';
@@ -73,6 +85,11 @@ final class CallbackRequest
             tranType: NestPayXml::stringOrNull(NestPayXml::pick($payload, 'TranType')),
             hash: NestPayXml::pick($payload, 'HASH') ?? NestPayXml::pick($payload, 'hash') ?? '',
             raw: $payload,
+            md: NestPayXml::stringOrNull(NestPayXml::pick($payload, 'md')),
+            xid: NestPayXml::stringOrNull(NestPayXml::pick($payload, 'xid')),
+            eci: NestPayXml::stringOrNull(NestPayXml::pick($payload, 'eci')),
+            cavv: NestPayXml::stringOrNull(NestPayXml::pick($payload, 'cavv')),
+            storeType: NestPayXml::stringOrNull(NestPayXml::pick($payload, 'storetype')),
         );
     }
 

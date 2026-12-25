@@ -7,10 +7,12 @@ namespace OmniPayment\Gateways\Tosla;
 use OmniPayment\Contracts\PaymentGatewayInterface;
 use OmniPayment\Contracts\SupportsCancel;
 use OmniPayment\Contracts\SupportsCapture;
+use OmniPayment\Contracts\SupportsInstallmentQuery;
 use OmniPayment\Contracts\SupportsPartialRefund;
 use OmniPayment\Contracts\SupportsPaymentForm;
 use OmniPayment\Contracts\SupportsPreAuth;
 use OmniPayment\Contracts\SupportsQuery;
+use OmniPayment\Contracts\SupportsQueryDetailed;
 use OmniPayment\Contracts\SupportsRefund;
 use OmniPayment\Contracts\SupportsThreeD;
 use OmniPayment\Exceptions\CancelException;
@@ -24,21 +26,25 @@ use OmniPayment\Gateways\Tosla\Support\ToslaJson;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
+use OmniPayment\Models\Request\InstallmentQueryRequest;
 use OmniPayment\Models\Request\PartialRefundRequest;
 use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
 use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Models\Response\CancelResponse;
 use OmniPayment\Models\Response\CaptureResponse;
+use OmniPayment\Models\Response\InstallmentQueryResponse;
 use OmniPayment\Models\Response\PartialRefundResponse;
 use OmniPayment\Models\Response\PaymentFormResponse;
 use OmniPayment\Models\Response\PaymentResponse;
 use OmniPayment\Models\Response\PreAuthResponse;
+use OmniPayment\Models\Response\QueryDetailedResponse;
 use OmniPayment\Models\Response\QueryResponse;
 use OmniPayment\Models\Response\RefundResponse;
 use OmniPayment\Models\Response\ThreeDFormResponse;
@@ -57,7 +63,9 @@ final class ToslaGateway implements
     SupportsPartialRefund,
     SupportsCancel,
     SupportsPreAuth,
-    SupportsCapture
+    SupportsCapture,
+    SupportsInstallmentQuery,
+    SupportsQueryDetailed
 {
     private HttpClient $http;
 
@@ -406,6 +414,109 @@ final class ToslaGateway implements
         return $this->refundAmount($orderId, $request->amount, PartialRefundResponse::class);
     }
 
+    public function queryDetailed(QueryDetailedRequest $request): QueryDetailedResponse
+    {
+        $orderId = trim($request->orderId);
+        if ($orderId === '') {
+            throw new QueryException('orderId is required for Tosla queryDetailed.');
+        }
+
+        $raw = $this->post('history', ['orderId' => $orderId]);
+        $rows = $this->historyRows($raw);
+        $saleAmount = null;
+        $refundTotal = 0;
+        $refunds = [];
+        $status = ((int) ($raw['Code'] ?? -1) === 0) ? 'paid' : 'failed';
+
+        foreach ($rows as $row) {
+            $type = strtoupper((string) ($row['Type'] ?? $row['TransactionType'] ?? $row['ProcessType'] ?? ''));
+            $amount = isset($row['Amount']) && is_numeric($row['Amount']) ? (int) $row['Amount'] : null;
+            if (in_array($type, ['REFUND', 'IADE', 'CREDIT'], true)) {
+                $refundTotal += $amount ?? 0;
+                $refunds[] = [
+                    'referenceNumber' => ToslaJson::stringOrNull($row['TransactionId'] ?? $row['HostReferenceNumber'] ?? null) ?? $orderId,
+                    'amount' => $amount,
+                    'transactionDate' => ToslaJson::stringOrNull($row['TransactionDate'] ?? $row['Date'] ?? null),
+                ];
+                continue;
+            }
+            if (in_array($type, ['VOID', 'CANCEL', 'IPTAL'], true)) {
+                $status = 'cancelled';
+                continue;
+            }
+            if ($saleAmount === null && $amount !== null) {
+                $saleAmount = $amount;
+            }
+        }
+
+        if ($refundTotal > 0 && $status === 'paid') {
+            $status = 'refunded';
+        }
+        if ($saleAmount === null && isset($raw['Amount']) && is_numeric($raw['Amount'])) {
+            $saleAmount = (int) $raw['Amount'];
+        }
+
+        $success = (int) ($raw['Code'] ?? -1) === 0 || $rows !== [];
+        if (!$success) {
+            throw new QueryException(ToslaJson::stringOrNull($raw['Message'] ?? null) ?: 'Tosla order history failed.', $raw);
+        }
+
+        return new QueryDetailedResponse(
+            success: $status !== 'failed',
+            resultCode: ToslaJson::stringOrNull($raw['BankResponseCode'] ?? $raw['Code'] ?? null),
+            resultDetail: ToslaJson::stringOrNull($raw['Message'] ?? $raw['BankResponseMessage'] ?? null),
+            orderId: ToslaJson::stringOrNull($raw['OrderId'] ?? null) ?? $orderId,
+            status: $status,
+            transactionAmount: $saleAmount,
+            refundTransactionAmount: $refundTotal > 0 ? $refundTotal : null,
+            netTransactionAmount: $saleAmount !== null ? $saleAmount - $refundTotal : null,
+            refunds: $refunds,
+            raw: $raw,
+            pending: false,
+        );
+    }
+
+    public function queryInstallments(InstallmentQueryRequest $request): InstallmentQueryResponse
+    {
+        if ($request->amount <= 0) {
+            throw new PaymentException('Tosla installment query amount must be greater than 0.');
+        }
+
+        $raw = $this->post('GetInstallmentOptions', ['amount' => $request->amount]);
+        $options = is_array($raw['InstallmentOptions'] ?? null) ? $raw['InstallmentOptions'] : [];
+        $wanted = max(1, $request->installment);
+        $vftAmount = null;
+        foreach ($options as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $count = (int) ($row['Installment'] ?? 0);
+            if ($count === $wanted || ($wanted === 1 && $count === 0)) {
+                $vftAmount = isset($row['Amount']) && is_numeric($row['Amount']) ? (int) $row['Amount'] : null;
+                break;
+            }
+        }
+
+        $success = (int) ($raw['Code'] ?? -1) === 0 || $options !== [];
+
+        return new InstallmentQueryResponse(
+            success: $success,
+            installment: $wanted,
+            amount: $request->amount,
+            vftAmount: $vftAmount,
+            currency: $request->currency,
+            transactionId: null,
+            resultCode: ToslaJson::stringOrNull($raw['Code'] ?? null),
+            resultDetail: ToslaJson::stringOrNull($raw['Message'] ?? null),
+            raw: $raw,
+        );
+    }
+
+    public function vftPay(PaymentRequest $request): PaymentResponse
+    {
+        return $this->pay($request);
+    }
+
     public function cancel(CancelRequest $request): CancelResponse
     {
         $orderId = trim($request->referenceTransactionId);
@@ -530,6 +641,30 @@ final class ToslaGateway implements
         ];
 
         return $this->http->postJson(rtrim($this->endpoint('api'), '/') . '/' . $path, $payload);
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     * @return list<array<string, mixed>>
+     */
+    private function historyRows(array $raw): array
+    {
+        $list = $raw['Transactions'] ?? $raw['TransactionList'] ?? $raw['History'] ?? [];
+        if (!is_array($list)) {
+            return [];
+        }
+        if (isset($list['TransactionId']) || isset($list['Amount']) || isset($list['Type'])) {
+            return [$list];
+        }
+
+        $rows = [];
+        foreach ($list as $row) {
+            if (is_array($row)) {
+                $rows[] = $row;
+            }
+        }
+
+        return $rows;
     }
 
     private function paymentFromQuery(QueryResponse $query, string $orderId): PaymentResponse

@@ -15,6 +15,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 use OmniPayment\Gateways\NestPay\NestPayCurrency;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -23,8 +24,14 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
+use OmniPayment\Models\Request\RecurringQueryRequest;
+use OmniPayment\Models\Request\RecurringRequest;
+use OmniPayment\Models\Request\RecurringUpdateRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\PaymentClient;
 
 $envFile = dirname(__DIR__) . '/.env';
@@ -74,6 +81,18 @@ if ($username !== '' && $password !== '') {
 $notifyUrl = getenv('ZIRAAT_NESTPAY_NOTIFY_URL') ?: '';
 if ($notifyUrl !== '') {
     $config['notify_url'] = $notifyUrl;
+}
+
+$storeType = getenv('ZIRAAT_NESTPAY_STORE_TYPE') ?: '';
+if ($storeType !== '') {
+    $config['store_type'] = $storeType;
+}
+if (getenv('ZIRAAT_NESTPAY_ALLOW_NON_SECURE') === '1') {
+    $config['allow_non_secure'] = true;
+}
+$clientIp = getenv('ZIRAAT_NESTPAY_CLIENT_IP') ?: '';
+if ($clientIp !== '') {
+    $config['client_ip'] = $clientIp;
 }
 
 $client = PaymentClient::ziraatNestpay($config);
@@ -150,3 +169,41 @@ echo $cancel->status->value . PHP_EOL;
 //     referenceTransactionId: $orderId,
 //     orderId: $orderId,
 // ));
+
+$card = new Card('4546711234567894', '12', '26', '000');
+// Klasik 3D: createThreeDForm() kart ister. store_type=3d_pay ise 3D Pay formu üretilir.
+// $threeD = $client->createThreeDForm(new ThreeDFormRequest(
+//     amount: $amount,
+//     card: $card,
+//     successUrl: $successUrl,
+//     failureUrl: $errorUrl,
+//     order: new Order($orderId . '-3D'),
+// ));
+// echo $threeD->html;
+// $verified = $client->verify(new VerifyRequest(
+//     payload: $_POST,
+//     verifyEnrollmentRequestId: $orderId . '-3D',
+//     amount: $amount,
+// ));
+
+// Non3D satış allow_non_secure ister.
+// $nonSecure = $client->pay(new PaymentRequest(
+//     amount: $amount,
+//     card: $card,
+//     order: new Order($orderId . '-NS'),
+//     clientIp: getenv('ZIRAAT_NESTPAY_CLIENT_IP') ?: '127.0.0.1',
+// ));
+
+// $history = $client->queryDetailed(new QueryDetailedRequest(orderId: $orderId));
+// $recurring = $client->createRecurring(new RecurringRequest(
+//     amount: $amount,
+//     card: $card,
+//     frequencyType: 'Month',
+//     frequency: 1,
+//     installmentCount: 3,
+//     triggerDate: '20260101',
+//     order: new Order($orderId . '-REC'),
+// ));
+// $recurringId = (string) ($recurring->raw['recurringId'] ?? '');
+// $plan = $client->queryRecurring(new RecurringQueryRequest(batchOrderId: $recurringId));
+// $client->updateRecurring(new RecurringUpdateRequest(batchOrderId: $recurringId, status: 'cancel'));

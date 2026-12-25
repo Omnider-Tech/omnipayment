@@ -17,6 +17,7 @@ use OmniPayment\Exceptions\RefundException;
 use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\AkbankNestpay\AkbankNestpayGateway;
 use OmniPayment\Gateways\NestPay\NestPayCurrency;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -25,8 +26,14 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
+use OmniPayment\Models\Request\RecurringQueryRequest;
+use OmniPayment\Models\Request\RecurringRequest;
+use OmniPayment\Models\Request\RecurringUpdateRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Models\Response\TransactionStatus;
 use OmniPayment\PaymentClient;
 use OmniPayment\Support\Hash\NestPayHash;
@@ -212,6 +219,267 @@ final class AkbankNestpayGatewayTest extends TestCase
 
         $this->assertSame(TransactionStatus::Pending, $response->status);
         $this->assertSame('PreAuth', $response->raw['fields']['TranType'] ?? null);
+    }
+
+    public function testConstructorAcceptsClassicThreeDStoreType(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config(['store_type' => '3d'])))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-1'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+        ));
+
+        $this->assertSame('3d_pay_hosting', $form->fields['storetype']);
+    }
+
+    public function testCreateThreeDFormUsesClassicStoreTypeAndCard(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config()))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: $this->card(),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertTrue($form->enrolled);
+        $this->assertSame('SIP-10045', $form->verifyEnrollmentRequestId);
+        $this->assertSame('3d', $form->fields['storetype']);
+        $this->assertSame('4546711234567894', $form->fields['pan']);
+        $this->assertSame('12', $form->fields['Ecom_Payment_Card_ExpDate_Month']);
+        $this->assertSame('26', $form->fields['Ecom_Payment_Card_ExpDate_Year']);
+        $this->assertSame('000', $form->fields['cv2']);
+        $this->assertSame((new NestPayHash())->generate($form->fields, 'test-store-key'), $form->fields['hash']);
+        $this->assertSame('[redacted]', $form->raw['fields']['pan'] ?? null);
+    }
+
+    public function testCreateThreeDFormUsesThreeDPayWhenConfigured(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config(['store_type' => '3d_pay'])))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: $this->card(),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertSame('3d_pay', $form->fields['storetype']);
+    }
+
+    public function testVerifyClassicThreeDProvisionsThenQueries(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verify(new VerifyRequest(
+            payload: $this->signedClassicCallback(),
+            verifyEnrollmentRequestId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('paid', $response->status);
+        $this->assertSame('SIP-10045', $response->mpiTransactionId);
+        $this->assertSame('05', $response->eci);
+
+        $provision = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>Auth</Type>', $provision);
+        $this->assertStringContainsString('<Number>md-token</Number>', $provision);
+        $this->assertStringContainsString('<PayerTxnId>xid-1</PayerTxnId>', $provision);
+        $this->assertStringContainsString('<PayerSecurityLevel>05</PayerSecurityLevel>', $provision);
+        $this->assertStringContainsString('<PayerAuthenticationCode>cavv-1</PayerAuthenticationCode>', $provision);
+        $this->assertStringNotContainsString('<Expires>', $provision);
+        $this->assertStringContainsString('<ORDERSTATUS>QUERY</ORDERSTATUS>', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testCreatePaymentFormUsesThreeDHostWithoutCard(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config(['store_type' => '3d_host'])))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-10045'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+        ));
+
+        $this->assertSame('3d_host', $form->fields['storetype']);
+        $this->assertArrayNotHasKey('pan', $form->fields);
+    }
+
+    public function testVerifyPaymentFormProvisionsThreeDHost(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(['store_type' => '3d_host']), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verifyPaymentForm(new PaymentFormVerifyRequest(
+            payload: $this->signedClassicCallback(['storetype' => '3d_host']),
+            orderId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame(TransactionStatus::Paid, $response->status);
+        $provision = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>Auth</Type>', $provision);
+        $this->assertStringContainsString('<Number>md-token</Number>', $provision);
+        $this->assertStringContainsString('<PayerTxnId>xid-1</PayerTxnId>', $provision);
+        $this->assertStringContainsString('<ORDERSTATUS>QUERY</ORDERSTATUS>', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testVerifyThreeDPayConfirmsApprovedCallbackWithQuery(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(['store_type' => '3d_pay']), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verify(new VerifyRequest(
+            payload: $this->signedCallback(['storetype' => '3d_pay']),
+            verifyEnrollmentRequestId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('paid', $response->status);
+        $this->assertStringContainsString('<ORDERSTATUS>QUERY</ORDERSTATUS>', (string) $this->history[0]['request']->getBody());
+    }
+
+    public function testPayWithCardRequiresNonSecureFlag(): void
+    {
+        $response = (new AkbankNestpayGateway($this->config([
+            'success_url' => 'https://www.store.com/success',
+            'error_url' => 'https://www.store.com/fail',
+        ])))->pay(new PaymentRequest(
+            amount: 14990,
+            card: $this->card(),
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertSame(TransactionStatus::Pending, $response->status);
+        $this->assertSame('3d', $response->raw['fields']['storetype'] ?? null);
+        $this->assertSame('[redacted]', $response->raw['fields']['pan'] ?? null);
+    }
+
+    public function testNonSecurePaySendsAuthXml(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(['allow_non_secure' => true]), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+            ]),
+        ]);
+
+        $response = $gateway->pay(new PaymentRequest(
+            amount: 14990,
+            card: $this->card(),
+            order: new Order('SIP-10045'),
+            clientIp: '1.2.3.4',
+            installment: 3,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame(TransactionStatus::Paid, $response->status);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>Auth</Type>', $body);
+        $this->assertStringContainsString('<Number>4546711234567894</Number>', $body);
+        $this->assertStringContainsString('<Expires>12/2026</Expires>', $body);
+        $this->assertStringContainsString('<Cvv2Val>000</Cvv2Val>', $body);
+        $this->assertStringContainsString('<Instalment>3</Instalment>', $body);
+        $this->assertStringContainsString('<Mode>T</Mode>', $body);
+        $this->assertStringContainsString('<IPAddress>1.2.3.4</IPAddress>', $body);
+    }
+
+    public function testQueryDetailedMapsOrderHistory(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->historyXml()),
+            ]),
+        ]);
+
+        $response = $gateway->queryDetailed(new QueryDetailedRequest(orderId: 'SIP-10045'));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('refunded', $response->status);
+        $this->assertSame(14990, $response->transactionAmount);
+        $this->assertSame(5000, $response->refundTransactionAmount);
+        $this->assertSame(9990, $response->netTransactionAmount);
+        $this->assertSame('REF-1', $response->refunds[0]['referenceNumber'] ?? null);
+        $this->assertStringContainsString('<ORDERHISTORY>QUERY</ORDERHISTORY>', (string) $this->history[0]['request']->getBody());
+    }
+
+    public function testCreateRecurringSendsPbOrder(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(['allow_non_secure' => true]), [
+            'guzzle' => $this->guzzle([
+                $this->xml('<CC5Response><OrderId>SIP-REC</OrderId><Response>Approved</Response><AuthCode>P12345</AuthCode><HostRefNum>123456789012</HostRefNum><ProcReturnCode>00</ProcReturnCode><TransId>24321ABC</TransId><Extra><RECURRINGID>REC-1</RECURRINGID></Extra></CC5Response>'),
+            ]),
+        ]);
+
+        $response = $gateway->createRecurring(new RecurringRequest(
+            amount: 14990,
+            card: $this->card(),
+            frequencyType: 'Month',
+            frequency: 1,
+            installmentCount: 3,
+            triggerDate: '20260101',
+            order: new Order('SIP-REC'),
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('REC-1', $response->raw['recurringId'] ?? null);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<OrderType>0</OrderType>', $body);
+        $this->assertStringContainsString('<TotalNumberPayments>3</TotalNumberPayments>', $body);
+        $this->assertStringContainsString('<OrderFrequencyCycle>M</OrderFrequencyCycle>', $body);
+        $this->assertStringContainsString('<OrderFrequencyInterval>1</OrderFrequencyInterval>', $body);
+    }
+
+    public function testQueryRecurringMapsIndexedItems(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->recurringQueryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->queryRecurring(new RecurringQueryRequest(batchOrderId: 'REC-1'));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('REC-1', $response->batchOrderId);
+        $this->assertCount(2, $response->items);
+        $this->assertSame(1001, $response->items[0]['amount'] ?? null);
+        $this->assertSame('PN', $response->items[0]['transStat'] ?? null);
+        $this->assertSame('C', $response->items[1]['transStat'] ?? null);
+        $this->assertStringContainsString('<RECURRINGID>REC-1</RECURRINGID>', (string) $this->history[0]['request']->getBody());
+    }
+
+    public function testUpdateRecurringCancelsRemainingPayments(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+            ]),
+        ]);
+
+        $response = $gateway->updateRecurring(new RecurringUpdateRequest(
+            batchOrderId: 'REC-1',
+            status: 'cancel',
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('REC-1', $response->batchOrderId);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>Void</Type>', $body);
+        $this->assertStringContainsString('<RECURRINGID>REC-1</RECURRINGID>', $body);
     }
 
     public function testVerifyPaymentFormConfirmsApprovedCallbackWithQuery(): void
@@ -484,9 +752,43 @@ final class AkbankNestpayGatewayTest extends TestCase
         return $payload;
     }
 
+    private function card(): Card
+    {
+        return new Card('4546711234567894', '12', '26', '000');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function signedClassicCallback(): array
+    {
+        return $this->signedCallback([
+            'storetype' => '3d',
+            'md' => 'md-token',
+            'xid' => 'xid-1',
+            'eci' => '05',
+            'cavv' => 'cavv-1',
+            'Response' => '',
+            'ProcReturnCode' => '',
+        ]);
+    }
+
     private function queryXml(): string
     {
         return '<CC5Response><Response>Approved</Response><ProcReturnCode>00</ProcReturnCode><OrderId>SIP-10045</OrderId><TransId>24321ABC</TransId><Extra><TRANS_STAT>S</TRANS_STAT><CAPTURE_AMT>149.90</CAPTURE_AMT><ORIG_TRANS_AMT>149.90</ORIG_TRANS_AMT><AUTH_CODE>P12345</AUTH_CODE><TRANS_ID>24321ABC</TRANS_ID><HOST_REF_NUM>123456789012</HOST_REF_NUM><CHARGE_TYPE_CD>S</CHARGE_TYPE_CD></Extra></CC5Response>';
+    }
+
+    private function historyXml(): string
+    {
+        $sale = implode("\t", ['S', 'S', '14990', '14990', '2026-01-01 10:00:00.0', '2026-01-01 10:00:00.0', '', '123456789012', 'P12345', '00', '24321ABC', '1']);
+        $refund = implode("\t", ['C', 'C', '5000', '5000', '2026-01-02 10:00:00.0', '2026-01-02 10:00:00.0', '', '123456789013', 'P12346', '00', 'REF-1', '1']);
+
+        return '<CC5Response><Response>Approved</Response><ProcReturnCode>00</ProcReturnCode><OrderId>SIP-10045</OrderId><Extra><TRXCOUNT>2</TRXCOUNT><TRX1>' . $sale . '</TRX1><TRX2>' . $refund . '</TRX2></Extra></CC5Response>';
+    }
+
+    private function recurringQueryXml(): string
+    {
+        return '<CC5Response><ErrMsg>Record(s) found for REC-1</ErrMsg><Extra><RECURRINGCOUNT>2</RECURRINGCOUNT><RECURRINGID>REC-1</RECURRINGID><ORIG_TRANS_AMT_1>1001</ORIG_TRANS_AMT_1><TRANS_STAT_1>PN</TRANS_STAT_1><ORD_ID_1>SIP-REC</ORD_ID_1><CAPTURE_AMT_2>1001</CAPTURE_AMT_2><ORIG_TRANS_AMT_2>1001</ORIG_TRANS_AMT_2><TRANS_STAT_2>C</TRANS_STAT_2><ORD_ID_2>SIP-REC-2</ORD_ID_2><TRANS_ID_2>TX-2</TRANS_ID_2></Extra></CC5Response>';
     }
 
     private function approvedXml(): string

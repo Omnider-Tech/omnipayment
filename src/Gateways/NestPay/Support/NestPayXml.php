@@ -55,10 +55,40 @@ final class NestPayXml
     /**
      * @param array<string, mixed> $raw
      */
+    public static function isQueryReadable(array $raw): bool
+    {
+        $extra = $raw['Extra'] ?? null;
+
+        return is_array($extra) && $extra !== [];
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     */
     public static function isSuccessful(array $raw): bool
     {
         return (string) ($raw['Response'] ?? '') === 'Approved'
             && (string) ($raw['ProcReturnCode'] ?? '') === '00';
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     * @return array<string, mixed>
+     */
+    public static function sanitize(array $raw): array
+    {
+        foreach (['Number', 'Cvv2Val', 'pan', 'cv2', 'Password', 'password'] as $secret) {
+            if (array_key_exists($secret, $raw)) {
+                $raw[$secret] = '[redacted]';
+            }
+        }
+        foreach ($raw as $key => $value) {
+            if (is_array($value)) {
+                $raw[$key] = self::sanitize($value);
+            }
+        }
+
+        return $raw;
     }
 
     /**

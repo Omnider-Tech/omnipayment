@@ -17,6 +17,7 @@ use OmniPayment\Exceptions\RefundException;
 use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\PayFor\PayForCurrency;
 use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -25,8 +26,11 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\Models\Response\TransactionStatus;
 use OmniPayment\PaymentClient;
 use OmniPayment\Support\Hash\PayForHash;
@@ -60,6 +64,7 @@ final class QnbPayforGatewayTest extends TestCase
 
         $this->assertSame('qnb_payfor', $gateway->name());
         $this->assertSame('https://vpostest.qnb.com.tr/Gateway/3DHost.aspx', $endpoints['payment']);
+        $this->assertSame('https://vpostest.qnb.com.tr/Gateway/Default.aspx', $endpoints['gateway_3d']);
         $this->assertSame('https://vpostest.qnb.com.tr/Gateway/XMLGate.aspx', $endpoints['api']);
     }
 
@@ -69,6 +74,7 @@ final class QnbPayforGatewayTest extends TestCase
         $endpoints = $this->endpointsOf($gateway);
 
         $this->assertSame('https://vpos.qnb.com.tr/Gateway/3DHost.aspx', $endpoints['payment']);
+        $this->assertSame('https://vpos.qnb.com.tr/Gateway/Default.aspx', $endpoints['gateway_3d']);
         $this->assertSame('https://vpos.qnb.com.tr/Gateway/XMLGate.aspx', $endpoints['api']);
     }
 
@@ -197,6 +203,188 @@ final class QnbPayforGatewayTest extends TestCase
 
         $this->assertSame(TransactionStatus::Pending, $response->status);
         $this->assertSame('PreAuth', $response->raw['fields']['TxnType'] ?? null);
+    }
+
+    public function testCreateThreeDFormUsesClassicModelAndCard(): void
+    {
+        $form = (new QnbPayforGateway($this->config()))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: $this->card(),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertTrue($form->enrolled);
+        $this->assertSame('SIP-10045', $form->verifyEnrollmentRequestId);
+        $this->assertSame('https://vpostest.qnb.com.tr/Gateway/Default.aspx', $form->acsUrl);
+        $this->assertSame('3DModel', $form->fields['SecureType']);
+        $this->assertSame('4155650100416111', $form->fields['Pan']);
+        $this->assertSame('0128', $form->fields['Expiry']);
+        $this->assertSame('123', $form->fields['Cvv2']);
+        $this->assertSame((new PayForHash())->generateForm($form->fields, 'test-merchant-pass'), $form->fields['Hash']);
+        $this->assertSame('[redacted]', $form->raw['fields']['Pan'] ?? null);
+        $this->assertSame('[redacted]', $form->raw['fields']['Cvv2'] ?? null);
+    }
+
+    public function testCreateThreeDFormUsesThreeDPayWhenConfigured(): void
+    {
+        $form = (new QnbPayforGateway($this->config(['secure_type' => '3DPay'])))->createThreeDForm(new ThreeDFormRequest(
+            amount: 14990,
+            card: $this->card(),
+            successUrl: 'https://www.store.com/success',
+            failureUrl: 'https://www.store.com/fail',
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertSame('3DPay', $form->fields['SecureType']);
+        $this->assertSame('https://vpostest.qnb.com.tr/Gateway/Default.aspx', $form->acsUrl);
+    }
+
+    public function testPayWithCardReturnsClassicThreeDForm(): void
+    {
+        $response = (new QnbPayforGateway($this->config([
+            'success_url' => 'https://www.store.com/success',
+            'error_url' => 'https://www.store.com/fail',
+        ])))->pay(new PaymentRequest(
+            amount: 14990,
+            card: $this->card(),
+            order: new Order('SIP-10045'),
+        ));
+
+        $this->assertSame(TransactionStatus::Pending, $response->status);
+        $this->assertSame('3DModel', $response->raw['fields']['SecureType'] ?? null);
+        $this->assertSame('[redacted]', $response->raw['fields']['Pan'] ?? null);
+        $this->assertSame('https://vpostest.qnb.com.tr/Gateway/Default.aspx', $response->raw['action'] ?? null);
+    }
+
+    public function testNonSecurePaySendsAuthXml(): void
+    {
+        $gateway = new QnbPayforGateway($this->apiConfig(['allow_non_secure' => true]), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+            ]),
+        ]);
+
+        $response = $gateway->pay(new PaymentRequest(
+            amount: 14990,
+            card: $this->card(),
+            order: new Order('SIP-10045'),
+            installment: 3,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame(TransactionStatus::Paid, $response->status);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<SecureType>NonSecure</SecureType>', $body);
+        $this->assertStringContainsString('<TxnType>Auth</TxnType>', $body);
+        $this->assertStringContainsString('<Pan>4155650100416111</Pan>', $body);
+        $this->assertStringContainsString('<Expiry>0128</Expiry>', $body);
+        $this->assertStringContainsString('<Cvv2>123</Cvv2>', $body);
+        $this->assertStringContainsString('<InstallmentCount>3</InstallmentCount>', $body);
+        $this->assertStringContainsString('<MOTO>0</MOTO>', $body);
+        $this->assertArrayNotHasKey('Pan', $response->raw);
+    }
+
+    public function testVerifyClassicThreeDProvisionsThenQueries(): void
+    {
+        $gateway = new QnbPayforGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verify(new VerifyRequest(
+            payload: $this->signedClassicCallback(),
+            verifyEnrollmentRequestId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('paid', $response->status);
+        $this->assertSame('SIP-10045', $response->mpiTransactionId);
+        $provision = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<SecureType>3DModelPayment</SecureType>', $provision);
+        $this->assertStringContainsString('<RequestGuid>GUID-1</RequestGuid>', $provision);
+        $this->assertStringContainsString('<TxnType>OrderInquiry</TxnType>', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testVerifyThreeDPayQueriesWithoutProvision(): void
+    {
+        $gateway = new QnbPayforGateway($this->apiConfig(['secure_type' => '3DPay']), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verify(new VerifyRequest(
+            payload: $this->signedCallback(['SecureType' => '3DPay']),
+            verifyEnrollmentRequestId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('paid', $response->status);
+        $this->assertCount(1, $this->history);
+        $this->assertStringContainsString('<TxnType>OrderInquiry</TxnType>', (string) $this->history[0]['request']->getBody());
+    }
+
+    public function testVerifyPaymentFormProvisionsClassicThreeDCallback(): void
+    {
+        $gateway = new QnbPayforGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->approvedXml()),
+                $this->xml($this->queryXml()),
+            ]),
+        ]);
+
+        $response = $gateway->verifyPaymentForm(new PaymentFormVerifyRequest(
+            payload: $this->signedClassicCallback(),
+            orderId: 'SIP-10045',
+            amount: 14990,
+        ));
+
+        $this->assertTrue($response->success);
+        $this->assertSame(TransactionStatus::Paid, $response->status);
+        $this->assertStringContainsString('<SecureType>3DModelPayment</SecureType>', (string) $this->history[0]['request']->getBody());
+    }
+
+    public function testQueryDetailedMapsOrderHistory(): void
+    {
+        $gateway = new QnbPayforGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                $this->xml($this->historyXml()),
+            ]),
+        ]);
+
+        $response = $gateway->queryDetailed(new QueryDetailedRequest(orderId: 'SIP-10045'));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('refunded', $response->status);
+        $this->assertSame(14990, $response->transactionAmount);
+        $this->assertSame(5000, $response->refundTransactionAmount);
+        $this->assertSame(9990, $response->netTransactionAmount);
+        $this->assertSame('REF-1', $response->refunds[0]['referenceNumber'] ?? null);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<SecureType>Report</SecureType>', $body);
+        $this->assertStringContainsString('<TxnType>TxnHistory</TxnType>', $body);
+        $this->assertStringContainsString('<OrderId>SIP-10045</OrderId>', $body);
+    }
+
+    public function testQueryDetailedReadsJsonHistory(): void
+    {
+        $gateway = new QnbPayforGateway($this->apiConfig(), [
+            'guzzle' => $this->guzzle([
+                new Response(200, ['Content-Type' => 'application/json'], $this->historyJson()),
+            ]),
+        ]);
+
+        $response = $gateway->queryDetailed(new QueryDetailedRequest(orderId: 'SIP-10045'));
+
+        $this->assertTrue($response->success);
+        $this->assertSame('paid', $response->status);
+        $this->assertSame(14990, $response->transactionAmount);
     }
 
     public function testVerifyPaymentFormConfirmsApprovedCallbackWithQuery(): void
@@ -476,9 +664,42 @@ final class QnbPayforGatewayTest extends TestCase
         return $payload;
     }
 
+    /**
+     * @param array<string, string> $overrides
+     * @return array<string, string>
+     */
+    private function signedClassicCallback(array $overrides = []): array
+    {
+        return $this->signedCallback($overrides + [
+            'ProcReturnCode' => 'V033',
+            'AuthCode' => '',
+            'SecureType' => '3DModel',
+            'RequestGuid' => 'GUID-1',
+            '3DStatus' => '1',
+        ]);
+    }
+
+    private function card(): Card
+    {
+        return new Card('4155650100416111', '01', '28', '123');
+    }
+
     private function queryXml(): string
     {
         return '<PayforResponse><ProcReturnCode>00</ProcReturnCode><OrderId>SIP-10045</OrderId><TxnType>Auth</TxnType><TxnResult>Success</TxnResult><PurchAmount>149.9</PurchAmount><AuthCode>P12345</AuthCode><HostRefNum>123456789012</HostRefNum><IsVoided>false</IsVoided><IsRefunded>false</IsRefunded></PayforResponse>';
+    }
+
+    private function historyXml(): string
+    {
+        return '<PayforResponse><PaymentRequestExtended>'
+            . '<PaymentRequest><TxnType>Auth</TxnType><PurchAmount>149.9</PurchAmount><ProcReturnCode>00</ProcReturnCode><HostRefNum>123456789012</HostRefNum><InsertDatetime>20260101120000</InsertDatetime></PaymentRequest>'
+            . '<PaymentRequest><TxnType>Refund</TxnType><PurchAmount>50</PurchAmount><ProcReturnCode>00</ProcReturnCode><HostRefNum>REF-1</HostRefNum><InsertDatetime>20260102120000</InsertDatetime></PaymentRequest>'
+            . '</PaymentRequestExtended></PayforResponse>';
+    }
+
+    private function historyJson(): string
+    {
+        return '{"PaymentRequestExtended":[{"PaymentRequest":{"TxnType":"Auth","PurchAmount":"149.9","ProcReturnCode":"00","HostRefNum":"123456789012","InsertDatetime":"20260101120000"}}]}';
     }
 
     private function approvedXml(): string

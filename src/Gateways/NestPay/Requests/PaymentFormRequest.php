@@ -6,6 +6,7 @@ namespace OmniPayment\Gateways\NestPay\Requests;
 
 use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Gateways\NestPay\NestPayCurrency;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Request\PaymentFormRequest as PaymentFormRequestModel;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\NestPayHash;
@@ -25,6 +26,7 @@ final class PaymentFormRequest
         string $tranType,
         ?string $notifyUrl,
         NestPayHash $hash,
+        ?Card $card = null,
     ): array {
         $currency = self::requireCurrency($request->currency);
 
@@ -72,6 +74,13 @@ final class PaymentFormRequest
             $data['callbackUrl'] = $notifyUrl;
         }
 
+        if ($card !== null) {
+            $data['pan'] = preg_replace('/\D+/', '', $card->number) ?? $card->number;
+            $data['Ecom_Payment_Card_ExpDate_Month'] = str_pad((string) ((int) $card->expireMonth), 2, '0', STR_PAD_LEFT);
+            $data['Ecom_Payment_Card_ExpDate_Year'] = self::year2($card->expireYear);
+            $data['cv2'] = (string) ($card->cvv ?? '');
+        }
+
         $data['hash'] = $hash->generate($data, $storeKey);
         $data['encoding'] = 'utf-8';
 
@@ -91,6 +100,13 @@ final class PaymentFormRequest
     public static function assertCurrency(string $currency): void
     {
         self::requireCurrency($currency);
+    }
+
+    private static function year2(string $year): string
+    {
+        $digits = preg_replace('/\D+/', '', $year) ?? '';
+
+        return strlen($digits) === 4 ? substr($digits, -2) : str_pad($digits, 2, '0', STR_PAD_LEFT);
     }
 
     private static function assertHttpsUrl(string $url, string $field): void

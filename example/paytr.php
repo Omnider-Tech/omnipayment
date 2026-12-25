@@ -170,7 +170,7 @@ if (isset($_POST['hash'])) {
         orderId: $orderId,
         amount: $amount,
     ));
-    echo 'OK';
+    echo $client->webhookAcknowledgement();
 }
 
 $query = $client->query(new QueryRequest(orderId: $orderId, amount: $amount));

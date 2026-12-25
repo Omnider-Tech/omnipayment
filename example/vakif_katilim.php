@@ -26,6 +26,7 @@ use OmniPayment\Models\Request\PaymentFormRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RefundRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
@@ -140,6 +141,9 @@ $query = $client->query(new QueryRequest(
     amount: $amount,
 ));
 echo ($query->status ?? '') . PHP_EOL;
+
+$detail = $client->queryDetailed(new QueryDetailedRequest($orderId));
+echo ($detail->status ?? '') . PHP_EOL;
 
 // $range = $client->query(new QueryRequest(
 //     startDate: '2020-12-01',

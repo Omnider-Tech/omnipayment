@@ -6,7 +6,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/iyzico.php`](../exa
 
 ## Config
 
-`api_key`, `secret_key`, `test_mode`, `timeout`, `locale` (`tr` / `en`), `client_ip`, `success_url` (`pay()` için gerekli), isteğe bağlı `error_url`, `api_base_url`, `buyer`, `billing_address`, `shipping_address`, `basket_items`, `enabled_installments`, `allow_non_secure`, `card_user_key`, `register_card`, `pricing_plan_reference_code`, `paypos_secret_key`, `paypos_base_url`.
+`api_key`, `secret_key`, `test_mode`, `timeout`, `locale` (`tr` / `en`), `client_ip`, `success_url` (`pay()` için gerekli), isteğe bağlı `error_url`, `api_base_url`, `buyer`, `billing_address`, `shipping_address`, `basket_items`, `enabled_installments`, `allow_non_secure`, `card_user_key`, `register_card`, `pricing_plan_reference_code`, `paypos_secret_key`, `paypos_base_url`, `merchant_id`.
 
 ## Tahsilat
 
@@ -25,6 +25,8 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/iyzico.php`](../exa
 Kart saklama `tokenize()` / `listCards()` / `deleteCard()` ile `/cardstorage` uçlarına gider. Taksit `queryInstallments()`, BIN `queryBin()` ile sorgulanır. Pay with iyzico `createPayWithIyzicoForm()`, Link / pazaryeri / raporlama / abonelik / PayPos / health check `PaymentClient` üzerindeki iyzico metotlarıyla çağrılır. PayPos, iyzico koleksiyonundaki Paynet SoftPOS uçlarıdır ve ayrı `paypos_secret_key` ister. `updateCard` desteklenmez.
 
 İstekler `IYZWSv2` HMAC-SHA256 ile imzalanır; `secret_key` forma konmaz. Initialize cevabı `conversationId:token`, retrieve cevabı `paymentStatus:paymentId:currency:basketId:conversationId:paidPrice:price:token`, 3D callback `conversationData:conversationId:mdStatus:paymentId:status` ile doğrulanır.
+
+Webhook `X-IYZ-SIGNATURE-V3` başlığı `verifyWebhook()` ile doğrulanır. Direct format `secretKey + iyziEventType + paymentId + paymentConversationId + status`, HPP format `secretKey + iyziEventType + iyziPaymentId + token + paymentConversationId + status`, abonelik `merchantId + secretKey + iyziEventType + subscriptionReferenceCode + orderReferenceCode + customerReferenceCode` kullanır. Abonelik bildiriminde `merchantId` yoksa config `merchant_id` gerekir. İmza özelliği iyzico hesabında açık olmalıdır. İptal ayrı `/payment/cancel` ucudur.
 
 ## Test ortamı
 
