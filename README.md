@@ -237,7 +237,7 @@ iyzico banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablo
 | PayPos / SoftPOS işlemi (`payPos`) | Evet |
 | Servis sağlık kontrolü (`healthCheck`) | Evet |
 
-Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard ve Multinet yalnızca TRY kabul eder. Yeni Akbank, NestPay, Garanti ve Vakıf Katılım bu beş para birimini kabul eder. PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider.
+Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard ve Multinet yalnızca TRY kabul eder. Yeni Akbank, Garanti ve Vakıf Katılım bu beş para birimini kabul eder. NestPay ve PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. NestPay istekte `currency` olarak `NestPayCurrency` değerini alır; verilmezse `TRY` gider. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider.
 
 ## Banka dokümanları
 

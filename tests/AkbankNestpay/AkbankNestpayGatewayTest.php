@@ -16,6 +16,7 @@ use OmniPayment\Exceptions\QueryException;
 use OmniPayment\Exceptions\RefundException;
 use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\AkbankNestpay\AkbankNestpayGateway;
+use OmniPayment\Gateways\NestPay\NestPayCurrency;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -107,6 +108,70 @@ final class AkbankNestpayGatewayTest extends TestCase
         $this->assertArrayNotHasKey('pan', $form->fields);
         $this->assertSame((new NestPayHash())->generate($form->fields, 'test-store-key'), $form->fields['hash']);
         $this->assertStringNotContainsString('test-store-key', $form->html);
+    }
+
+    public function testCreatePaymentFormSendsUsdCurrencyCode(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-USD'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: NestPayCurrency::Usd->value,
+        ));
+
+        $this->assertSame('840', $form->fields['currency']);
+    }
+
+    public function testCreatePaymentFormMapsTlAliasToTry(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-TL'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'TL',
+        ));
+
+        $this->assertSame('949', $form->fields['currency']);
+    }
+
+    public function testCreatePaymentFormSendsRubCurrencyCode(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 14990,
+            order: new Order('SIP-RUB'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: NestPayCurrency::Rub->value,
+        ));
+
+        $this->assertSame('643', $form->fields['currency']);
+    }
+
+    public function testCreatePaymentFormDefaultsEmptyCurrencyToTry(): void
+    {
+        $form = (new AkbankNestpayGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-EMPTY'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: '',
+        ));
+
+        $this->assertSame('949', $form->fields['currency']);
+    }
+
+    public function testCreatePaymentFormRejectsUnsupportedCurrency(): void
+    {
+        $this->expectException(PaymentException::class);
+        (new AkbankNestpayGateway($this->config()))->createPaymentForm(new PaymentFormRequest(
+            amount: 1000,
+            order: new Order('SIP-1'),
+            successUrl: 'https://www.store.com/success',
+            errorUrl: 'https://www.store.com/fail',
+            currency: 'CHF',
+        ));
     }
 
     public function testPayReturnsPendingForm(): void

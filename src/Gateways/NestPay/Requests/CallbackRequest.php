@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\NestPay\Requests;
 
 use OmniPayment\Exceptions\VerificationException;
+use OmniPayment\Gateways\NestPay\NestPayCurrency;
 use OmniPayment\Gateways\NestPay\Support\NestPayXml;
 use OmniPayment\Models\Request\PaymentFormVerifyRequest;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\NestPayHash;
-use Throwable;
 
 final class CallbackRequest
 {
@@ -45,9 +45,7 @@ final class CallbackRequest
             throw new VerificationException('amount is required for NestPay payment form verification.');
         }
 
-        try {
-            Currency::numeric($request->currency);
-        } catch (Throwable) {
+        if (NestPayCurrency::tryFromRequest($request->currency) === null) {
             throw new VerificationException("NestPay currency [{$request->currency}] is not supported.");
         }
 

@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+use OmniPayment\Gateways\NestPay\NestPayCurrency;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
 use OmniPayment\Models\Request\CaptureRequest;
@@ -83,8 +84,11 @@ $form = $client->createPaymentForm(new PaymentFormRequest(
     order: new Order($orderId),
     successUrl: $successUrl,
     errorUrl: $errorUrl,
+    currency: NestPayCurrency::Try->value,
     customerEmail: 'ali@ornek.com',
 ));
+// Dövizli POS: currency: NestPayCurrency::Usd->value  → currency 840
+// EUR 978, GBP 826, JPY 392, RUB 643. TL, TRY ile aynıdır. Verilmezse TRY gider.
 echo $form->html;
 
 if ($_GET !== [] || $_POST !== []) {

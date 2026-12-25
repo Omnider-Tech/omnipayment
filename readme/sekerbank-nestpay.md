@@ -15,7 +15,7 @@ Ana tablo: [`README.md`](../README.md). Kullanım: [`example/sekerbank_nestpay.p
 ## Tahsilat
 
 - Tutar SDK’da minor unit’tir. NestPay’e ondalık gider: `14990` → `149.90`.
-- Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`.
+- Para birimi istekte `currency` ile verilir: `TRY`, `USD`, `EUR`, `GBP`, `JPY`, `RUB`. `TL`, `TRY` sayılır. Verilmezse `TRY` gider.
 - Form ver3 SHA-512 ile imzalanır; `store_key` forma konmaz.
 - `verifyPaymentForm()` `HASH`, `clientid`, `oid` ve `amount` doğrular; ardından `ORDERSTATUS` ile teyit eder.
 - Callback alan adları olduğu gibi verilmelidir; PHP `$_POST` noktalı adları alt çizgiye çevirebilir.

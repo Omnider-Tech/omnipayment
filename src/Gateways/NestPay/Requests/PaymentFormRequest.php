@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\NestPay\Requests;
 
 use OmniPayment\Exceptions\PaymentException;
+use OmniPayment\Gateways\NestPay\NestPayCurrency;
 use OmniPayment\Models\Request\PaymentFormRequest as PaymentFormRequestModel;
 use OmniPayment\Support\Currency;
 use OmniPayment\Support\Hash\NestPayHash;
@@ -25,7 +26,7 @@ final class PaymentFormRequest
         ?string $notifyUrl,
         NestPayHash $hash,
     ): array {
-        self::assertCurrency($request->currency);
+        $currency = self::requireCurrency($request->currency);
 
         if ($request->amount <= 0) {
             throw new PaymentException('NestPay amount must be greater than 0.');
@@ -52,7 +53,7 @@ final class PaymentFormRequest
             'hashAlgorithm' => 'ver3',
             'TranType' => $tranType,
             'amount' => Currency::toDecimal($request->amount),
-            'currency' => Currency::numeric($request->currency),
+            'currency' => $currency->numeric(),
             'oid' => $orderId,
             'okUrl' => $successUrl,
             'failUrl' => $errorUrl,
@@ -77,13 +78,19 @@ final class PaymentFormRequest
         return $data;
     }
 
-    public static function assertCurrency(string $currency): void
+    public static function requireCurrency(string $currency): NestPayCurrency
     {
-        try {
-            Currency::numeric($currency);
-        } catch (\Throwable) {
+        $parsed = NestPayCurrency::tryFromRequest($currency);
+        if ($parsed === null) {
             throw new PaymentException("NestPay currency [{$currency}] is not supported.");
         }
+
+        return $parsed;
+    }
+
+    public static function assertCurrency(string $currency): void
+    {
+        self::requireCurrency($currency);
     }
 
     private static function assertHttpsUrl(string $url, string $field): void

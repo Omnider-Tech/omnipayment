@@ -34,7 +34,7 @@ final class ApiRequest
             'Type' => 'Credit',
             'OrderId' => $orderId,
             'Total' => Currency::toDecimal($amount),
-            'Currency' => Currency::numeric($currency),
+            'Currency' => PaymentFormRequest::requireCurrency($currency)->numeric(),
         ];
     }
 
@@ -72,7 +72,7 @@ final class ApiRequest
 
         if ($amount !== null) {
             $data['Total'] = Currency::toDecimal($amount);
-            $data['Currency'] = Currency::numeric($currency);
+            $data['Currency'] = PaymentFormRequest::requireCurrency($currency)->numeric();
         }
 
         return $data;
