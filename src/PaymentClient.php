@@ -26,9 +26,19 @@ use OmniPayment\Contracts\SupportsSettlementQuery;
 use OmniPayment\Contracts\SupportsThreeD;
 use OmniPayment\Contracts\SupportsTokenization;
 use OmniPayment\Exceptions\GatewayException;
+use OmniPayment\Gateways\Akbank\AkbankGateway;
+use OmniPayment\Gateways\AkbankNestpay\AkbankNestpayGateway;
+use OmniPayment\Gateways\AnadolubankNestpay\AnadolubankNestpayGateway;
+use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
+use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
+use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
+use OmniPayment\Gateways\QnbNestpay\QnbNestpayGateway;
+use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
+use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
+use OmniPayment\Gateways\ZiraatNestpay\ZiraatNestpayGateway;
 use OmniPayment\Models\Request\AgricultureCardRequest;
 use OmniPayment\Models\Request\AgricultureFlexRefundRequest;
 use OmniPayment\Models\Request\AgricultureFlexSaleRequest;
@@ -122,6 +132,105 @@ final class PaymentClient
     public static function multinet(array $config, array $options = []): self
     {
         return new self(new MultinetGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function akbank(array $config, array $options = []): self
+    {
+        return new self(new AkbankGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function akbankNestpay(array $config, array $options = []): self
+    {
+        return new self(new AkbankNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function isbankNestpay(array $config, array $options = []): self
+    {
+        return new self(new IsbankNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function halkbankNestpay(array $config, array $options = []): self
+    {
+        return new self(new HalkbankNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function ziraatNestpay(array $config, array $options = []): self
+    {
+        return new self(new ZiraatNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function tebNestpay(array $config, array $options = []): self
+    {
+        return new self(new TebNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function qnbNestpay(array $config, array $options = []): self
+    {
+        return new self(new QnbNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function finansbankNestpay(array $config, array $options = []): self
+    {
+        return self::qnbNestpay($config, $options);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function ingbankNestpay(array $config, array $options = []): self
+    {
+        return new self(new IngbankNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function sekerbankNestpay(array $config, array $options = []): self
+    {
+        return new self(new SekerbankNestpayGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function anadolubankNestpay(array $config, array $options = []): self
+    {
+        return new self(new AnadolubankNestpayGateway($config, $options));
     }
 
     /**
