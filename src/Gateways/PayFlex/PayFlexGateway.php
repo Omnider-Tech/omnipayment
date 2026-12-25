@@ -5,25 +5,16 @@ declare(strict_types=1);
 namespace OmniPayment\Gateways\PayFlex;
 
 use OmniPayment\Contracts\PaymentGatewayInterface;
-use OmniPayment\Contracts\SupportsAgriculture;
-use OmniPayment\Contracts\SupportsCampaignQuery;
 use OmniPayment\Contracts\SupportsCancel;
 use OmniPayment\Contracts\SupportsCapture;
-use OmniPayment\Contracts\SupportsCardDeletion;
-use OmniPayment\Contracts\SupportsCardList;
-use OmniPayment\Contracts\SupportsCardVerification;
-use OmniPayment\Contracts\SupportsInstallmentQuery;
-use OmniPayment\Contracts\SupportsPoints;
 use OmniPayment\Contracts\SupportsRecurring;
 use OmniPayment\Contracts\SupportsPartialRefund;
 use OmniPayment\Contracts\SupportsPreAuth;
 use OmniPayment\Contracts\SupportsQuery;
 use OmniPayment\Contracts\SupportsRefund;
 use OmniPayment\Contracts\SupportsReversal;
-use OmniPayment\Contracts\SupportsSettlementQuery;
 use OmniPayment\Contracts\SupportsSubMerchant;
 use OmniPayment\Contracts\SupportsThreeD;
-use OmniPayment\Contracts\SupportsTokenization;
 use OmniPayment\Exceptions\AgricultureException;
 use OmniPayment\Exceptions\CampaignException;
 use OmniPayment\Exceptions\CancelException;
@@ -38,32 +29,32 @@ use OmniPayment\Exceptions\ReversalException;
 use OmniPayment\Exceptions\SettlementException;
 use OmniPayment\Exceptions\TokenizationException;
 use OmniPayment\Exceptions\GatewayException;
-use OmniPayment\Gateways\Vakifbank\Requests\AgricultureRequest as VakifbankAgricultureRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\CallbackRequest as VakifbankCallbackRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\CampaignRequest as VakifbankCampaignRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\CardStorageRequest as VakifbankCardStorageRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\CardVerificationRequest as VakifbankCardVerificationRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\EnrollmentRequest as VakifbankEnrollmentRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\PointRequest as VakifbankPointRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\RecurringRequest as VakifbankRecurringRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\InstallmentRequest as VakifbankInstallmentRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\PaymentRequest as VakifbankPaymentRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\QueryRequest as VakifbankQueryRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\RefundRequest as VakifbankRefundRequest;
-use OmniPayment\Gateways\Vakifbank\Requests\SettlementRequest as VakifbankSettlementRequest;
-use OmniPayment\Gateways\Vakifbank\Responses\AgricultureResponse as VakifbankAgricultureResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\CallbackResponse as VakifbankCallbackResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\CampaignResponse as VakifbankCampaignResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\CardStorageResponse as VakifbankCardStorageResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\CardVerificationResponse as VakifbankCardVerificationResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\EnrollmentResponse as VakifbankEnrollmentResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\PointResponse as VakifbankPointResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\RecurringResponse as VakifbankRecurringResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\InstallmentResponse as VakifbankInstallmentResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\PaymentResponse as VakifbankPaymentResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\QueryResponse as VakifbankQueryResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\RefundResponse as VakifbankRefundResponse;
-use OmniPayment\Gateways\Vakifbank\Responses\SettlementResponse as VakifbankSettlementResponse;
+use OmniPayment\Gateways\PayFlex\Requests\AgricultureRequest as PayFlexAgricultureRequest;
+use OmniPayment\Gateways\PayFlex\Requests\CallbackRequest as PayFlexCallbackRequest;
+use OmniPayment\Gateways\PayFlex\Requests\CampaignRequest as PayFlexCampaignRequest;
+use OmniPayment\Gateways\PayFlex\Requests\CardStorageRequest as PayFlexCardStorageRequest;
+use OmniPayment\Gateways\PayFlex\Requests\CardVerificationRequest as PayFlexCardVerificationRequest;
+use OmniPayment\Gateways\PayFlex\Requests\EnrollmentRequest as PayFlexEnrollmentRequest;
+use OmniPayment\Gateways\PayFlex\Requests\PointRequest as PayFlexPointRequest;
+use OmniPayment\Gateways\PayFlex\Requests\RecurringRequest as PayFlexRecurringRequest;
+use OmniPayment\Gateways\PayFlex\Requests\InstallmentRequest as PayFlexInstallmentRequest;
+use OmniPayment\Gateways\PayFlex\Requests\PaymentRequest as PayFlexPaymentRequest;
+use OmniPayment\Gateways\PayFlex\Requests\QueryRequest as PayFlexQueryRequest;
+use OmniPayment\Gateways\PayFlex\Requests\RefundRequest as PayFlexRefundRequest;
+use OmniPayment\Gateways\PayFlex\Requests\SettlementRequest as PayFlexSettlementRequest;
+use OmniPayment\Gateways\PayFlex\Responses\AgricultureResponse as PayFlexAgricultureResponse;
+use OmniPayment\Gateways\PayFlex\Responses\CallbackResponse as PayFlexCallbackResponse;
+use OmniPayment\Gateways\PayFlex\Responses\CampaignResponse as PayFlexCampaignResponse;
+use OmniPayment\Gateways\PayFlex\Responses\CardStorageResponse as PayFlexCardStorageResponse;
+use OmniPayment\Gateways\PayFlex\Responses\CardVerificationResponse as PayFlexCardVerificationResponse;
+use OmniPayment\Gateways\PayFlex\Responses\EnrollmentResponse as PayFlexEnrollmentResponse;
+use OmniPayment\Gateways\PayFlex\Responses\PointResponse as PayFlexPointResponse;
+use OmniPayment\Gateways\PayFlex\Responses\RecurringResponse as PayFlexRecurringResponse;
+use OmniPayment\Gateways\PayFlex\Responses\InstallmentResponse as PayFlexInstallmentResponse;
+use OmniPayment\Gateways\PayFlex\Responses\PaymentResponse as PayFlexPaymentResponse;
+use OmniPayment\Gateways\PayFlex\Responses\QueryResponse as PayFlexQueryResponse;
+use OmniPayment\Gateways\PayFlex\Responses\RefundResponse as PayFlexRefundResponse;
+use OmniPayment\Gateways\PayFlex\Responses\SettlementResponse as PayFlexSettlementResponse;
 use OmniPayment\Models\Request\AgricultureCardRequest;
 use OmniPayment\Models\Request\AgricultureFlexRefundRequest;
 use OmniPayment\Models\Request\AgricultureFlexSaleRequest;
@@ -132,18 +123,9 @@ class PayFlexGateway extends PayFlexBase implements
     SupportsCapture,
     SupportsPreAuth,
     SupportsThreeD,
-    SupportsTokenization,
-    SupportsCardDeletion,
-    SupportsCardList,
-    SupportsInstallmentQuery,
     SupportsReversal,
-    SupportsSettlementQuery,
-    SupportsPoints,
-    SupportsAgriculture,
     SupportsRecurring,
-    SupportsSubMerchant,
-    SupportsCardVerification,
-    SupportsCampaignQuery
+    SupportsSubMerchant
 {
     private PayFlexHash $hash;
 
@@ -184,7 +166,7 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
-        $raw = $this->sendVpos(VakifbankPaymentRequest::sale(
+        $raw = $this->sendVpos(PayFlexPaymentRequest::sale(
             $request,
             $this->merchantId(),
             $this->password(),
@@ -192,9 +174,9 @@ class PayFlexGateway extends PayFlexBase implements
             !empty($this->config['allow_non_secure']),
         ));
 
-        $response = VakifbankPaymentResponse::fromVpos($raw);
+        $response = PayFlexPaymentResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new PaymentException($response->resultDetail ?: 'Vakıfbank payment failed.', $raw);
+            throw new PaymentException($response->resultDetail ?: 'PayFlex payment failed.', $raw);
         }
 
         return $response;
@@ -202,21 +184,22 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function queryInstallments(InstallmentQueryRequest $request): InstallmentQueryResponse
     {
-        $raw = $this->sendVpos(VakifbankInstallmentRequest::vftSearch(
+        $this->assertVakifbankFeature('queryInstallments');
+        $raw = $this->sendVpos(PayFlexInstallmentRequest::vftSearch(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
 
-        $response = VakifbankInstallmentResponse::fromVftSearch(
+        $response = PayFlexInstallmentResponse::fromVftSearch(
             $raw,
             $request->installment,
             $request->amount,
             $request->currency,
         );
         if (!$response->success) {
-            throw new QueryException($response->resultDetail ?: 'Vakıfbank VFTSearch failed.', $raw);
+            throw new QueryException($response->resultDetail ?: 'PayFlex VFTSearch failed.', $raw);
         }
 
         return $response;
@@ -224,7 +207,8 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function vftPay(PaymentRequest $request): PaymentResponse
     {
-        $raw = $this->sendVpos(VakifbankInstallmentRequest::vftSale(
+        $this->assertVakifbankFeature('vftPay');
+        $raw = $this->sendVpos(PayFlexInstallmentRequest::vftSale(
             $request,
             $this->merchantId(),
             $this->password(),
@@ -232,9 +216,9 @@ class PayFlexGateway extends PayFlexBase implements
             !empty($this->config['allow_non_secure']),
         ));
 
-        $response = VakifbankPaymentResponse::fromVpos($raw);
+        $response = PayFlexPaymentResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new PaymentException($response->resultDetail ?: 'Vakıfbank VFTSale failed.', $raw);
+            throw new PaymentException($response->resultDetail ?: 'PayFlex VFTSale failed.', $raw);
         }
 
         return $response;
@@ -242,7 +226,7 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function preAuth(PreAuthRequest $request): PreAuthResponse
     {
-        $raw = $this->sendVpos(VakifbankPaymentRequest::auth(
+        $raw = $this->sendVpos(PayFlexPaymentRequest::auth(
             $request,
             $this->merchantId(),
             $this->password(),
@@ -250,9 +234,9 @@ class PayFlexGateway extends PayFlexBase implements
             !empty($this->config['allow_non_secure']),
         ));
 
-        $response = VakifbankPaymentResponse::preAuth($raw);
+        $response = PayFlexPaymentResponse::preAuth($raw);
         if (!$response->success) {
-            throw new PaymentException($response->resultDetail ?: 'Vakıfbank pre-auth failed.', $raw);
+            throw new PaymentException($response->resultDetail ?: 'PayFlex pre-auth failed.', $raw);
         }
 
         return $response;
@@ -260,16 +244,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function capture(CaptureRequest $request): CaptureResponse
     {
-        $raw = $this->sendVpos(VakifbankRefundRequest::capture(
+        $raw = $this->sendVpos(PayFlexRefundRequest::capture(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
 
-        $response = VakifbankPaymentResponse::capture($raw);
+        $response = PayFlexPaymentResponse::capture($raw);
         if (!$response->success) {
-            throw new CaptureException($response->resultDetail ?: 'Vakıfbank capture failed.', $raw);
+            throw new CaptureException($response->resultDetail ?: 'PayFlex capture failed.', $raw);
         }
 
         return $response;
@@ -277,16 +261,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function refund(RefundRequest $request): RefundResponse
     {
-        $raw = $this->sendVpos(VakifbankRefundRequest::refund(
+        $raw = $this->sendVpos(PayFlexRefundRequest::refund(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
 
-        $response = VakifbankRefundResponse::fromVpos($raw);
+        $response = PayFlexRefundResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new RefundException($response->resultDetail ?: 'Vakıfbank refund failed.', $raw);
+            throw new RefundException($response->resultDetail ?: 'PayFlex refund failed.', $raw);
         }
 
         return $response;
@@ -294,16 +278,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function partialRefund(PartialRefundRequest $request): PartialRefundResponse
     {
-        $raw = $this->sendVpos(VakifbankRefundRequest::partialRefund(
+        $raw = $this->sendVpos(PayFlexRefundRequest::partialRefund(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
 
-        $response = VakifbankRefundResponse::partial($raw);
+        $response = PayFlexRefundResponse::partial($raw);
         if (!$response->success) {
-            throw new RefundException($response->resultDetail ?: 'Vakıfbank partial refund failed.', $raw);
+            throw new RefundException($response->resultDetail ?: 'PayFlex partial refund failed.', $raw);
         }
 
         return $response;
@@ -311,16 +295,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function cancel(CancelRequest $request): CancelResponse
     {
-        $raw = $this->sendVpos(VakifbankRefundRequest::cancel(
+        $raw = $this->sendVpos(PayFlexRefundRequest::cancel(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
 
-        $response = VakifbankPaymentResponse::cancel($raw);
+        $response = PayFlexPaymentResponse::cancel($raw);
         if (!$response->success) {
-            throw new CancelException($response->resultDetail ?: 'Vakıfbank cancel failed.', $raw);
+            throw new CancelException($response->resultDetail ?: 'PayFlex cancel failed.', $raw);
         }
 
         return $response;
@@ -328,16 +312,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function reversal(ReversalRequest $request): ReversalResponse
     {
-        $raw = $this->sendVpos(VakifbankRefundRequest::reversal(
+        $raw = $this->sendVpos(PayFlexRefundRequest::reversal(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
 
-        $response = VakifbankPaymentResponse::reversal($raw);
+        $response = PayFlexPaymentResponse::reversal($raw);
         if (!$response->success) {
-            throw new ReversalException($response->resultDetail ?: 'Vakıfbank reversal failed.', $raw);
+            throw new ReversalException($response->resultDetail ?: 'PayFlex reversal failed.', $raw);
         }
 
         return $response;
@@ -345,13 +329,13 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function query(QueryRequest $request): QueryResponse
     {
-        $xml = VakifbankQueryRequest::toXml($request, $this->merchantId(), $this->password());
+        $xml = PayFlexQueryRequest::toXml($request, $this->merchantId(), $this->password());
         $rawXml = $this->http->postPrmstr($this->endpoint('search'), $xml);
         $raw = $this->parseXml($rawXml);
-        $response = VakifbankQueryResponse::fromSearch($raw);
+        $response = PayFlexQueryResponse::fromSearch($raw);
 
         if (!$response->success) {
-            throw new QueryException($response->resultDetail ?: 'Vakıfbank query failed.', $raw);
+            throw new QueryException($response->resultDetail ?: 'PayFlex query failed.', $raw);
         }
 
         return $response;
@@ -359,13 +343,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function settlement(SettlementRequest $request): SettlementResponse
     {
+        $this->assertVakifbankFeature('settlement');
         $raw = $this->sendUi(
             'settlement',
-            VakifbankSettlementRequest::settlement($request, $this->merchantId(), $this->password()),
+            PayFlexSettlementRequest::settlement($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankSettlementResponse::summary($raw);
+        $response = PayFlexSettlementResponse::summary($raw);
         if (!$response->success) {
-            throw new SettlementException($response->resultDetail ?: 'Vakıfbank settlement failed.', $raw);
+            throw new SettlementException($response->resultDetail ?: 'PayFlex settlement failed.', $raw);
         }
 
         return $response;
@@ -373,13 +358,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function settlementDetail(SettlementDetailRequest $request): SettlementDetailResponse
     {
+        $this->assertVakifbankFeature('settlementDetail');
         $raw = $this->sendUi(
             'settlement_detail',
-            VakifbankSettlementRequest::detail($request, $this->merchantId(), $this->password()),
+            PayFlexSettlementRequest::detail($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankSettlementResponse::detail($raw, $request->pageIndex, $request->pageSize);
+        $response = PayFlexSettlementResponse::detail($raw, $request->pageIndex, $request->pageSize);
         if (!$response->success) {
-            throw new SettlementException($response->resultDetail ?: 'Vakıfbank settlement detail failed.', $raw);
+            throw new SettlementException($response->resultDetail ?: 'PayFlex settlement detail failed.', $raw);
         }
 
         return $response;
@@ -387,14 +373,15 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function openBatch(?OpenBatchRequest $request = null): OpenBatchResponse
     {
+        $this->assertVakifbankFeature('openBatch');
         $request ??= new OpenBatchRequest();
         $raw = $this->sendUi(
             'open_batch',
-            VakifbankSettlementRequest::openBatch($request, $this->merchantId(), $this->password(), $this->terminalNo()),
+            PayFlexSettlementRequest::openBatch($request, $this->merchantId(), $this->password(), $this->terminalNo()),
         );
-        $response = VakifbankSettlementResponse::openBatch($raw);
+        $response = PayFlexSettlementResponse::openBatch($raw);
         if (!$response->success) {
-            throw new SettlementException($response->resultDetail ?: 'Vakıfbank open batch query failed.', $raw);
+            throw new SettlementException($response->resultDetail ?: 'PayFlex open batch query failed.', $raw);
         }
 
         return $response;
@@ -403,7 +390,7 @@ class PayFlexGateway extends PayFlexBase implements
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
         $verifyId = $request->verifyEnrollmentRequestId ?: bin2hex(random_bytes(16));
-        $fields = VakifbankEnrollmentRequest::toForm(
+        $fields = PayFlexEnrollmentRequest::toForm(
             $request,
             $this->merchantId(),
             $this->password(),
@@ -415,14 +402,14 @@ class PayFlexGateway extends PayFlexBase implements
         $rawXml = $this->http->postForm($this->endpoint('enrollment'), $fields);
         $raw = $this->parseXml($rawXml);
 
-        return VakifbankEnrollmentResponse::fromMpi($raw, $verifyId, $this->threeDFormBuilder);
+        return PayFlexEnrollmentResponse::fromMpi($raw, $verifyId, $this->threeDFormBuilder);
     }
 
     public function verify(VerifyRequest $request): VerifyResponse
     {
-        $callback = VakifbankCallbackRequest::fromVerifyRequest($request);
+        $callback = PayFlexCallbackRequest::fromVerifyRequest($request);
 
-        return VakifbankCallbackResponse::verify(
+        return PayFlexCallbackResponse::verify(
             $request,
             $callback,
             $this->hash,
@@ -432,13 +419,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function createCustomer(CreateCustomerRequest $request): CustomerResponse
     {
+        $this->assertVakifbankFeature('createCustomer');
         $raw = $this->sendUi(
             'create_customer',
-            VakifbankCardStorageRequest::createCustomer($request, $this->merchantId(), $this->password()),
+            PayFlexCardStorageRequest::createCustomer($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankCardStorageResponse::customer($raw, $request->customerNumber);
+        $response = PayFlexCardStorageResponse::customer($raw, $request->customerNumber);
         if (!$response->success) {
-            throw new TokenizationException($response->resultDetail ?: 'Vakıfbank customer create failed.', $raw);
+            throw new TokenizationException($response->resultDetail ?: 'PayFlex customer create failed.', $raw);
         }
 
         return $response;
@@ -446,13 +434,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function updateCustomer(CreateCustomerRequest $request): CustomerResponse
     {
+        $this->assertVakifbankFeature('updateCustomer');
         $raw = $this->sendUi(
             'edit_customer',
-            VakifbankCardStorageRequest::editCustomer($request, $this->merchantId(), $this->password()),
+            PayFlexCardStorageRequest::editCustomer($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankCardStorageResponse::updatedCustomer($raw, $request->customerNumber);
+        $response = PayFlexCardStorageResponse::updatedCustomer($raw, $request->customerNumber);
         if (!$response->success) {
-            throw new TokenizationException($response->resultDetail ?: 'Vakıfbank customer update failed.', $raw);
+            throw new TokenizationException($response->resultDetail ?: 'PayFlex customer update failed.', $raw);
         }
 
         return $response;
@@ -460,13 +449,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function tokenize(TokenizeRequest $request): TokenizeResponse
     {
+        $this->assertVakifbankFeature('tokenize');
         $raw = $this->sendUi(
             'create_customer_pan',
-            VakifbankCardStorageRequest::createCustomerPan($request, $this->merchantId(), $this->password()),
+            PayFlexCardStorageRequest::createCustomerPan($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankCardStorageResponse::tokenize($raw, $request->customerNumber);
+        $response = PayFlexCardStorageResponse::tokenize($raw, $request->customerNumber);
         if (!$response->success) {
-            throw new TokenizationException($response->resultDetail ?: 'Vakıfbank card storage failed.', $raw);
+            throw new TokenizationException($response->resultDetail ?: 'PayFlex card storage failed.', $raw);
         }
 
         return $response;
@@ -474,13 +464,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function updateCard(UpdateCardRequest $request): TokenizeResponse
     {
+        $this->assertVakifbankFeature('updateCard');
         $raw = $this->sendUi(
             'edit_customer_pan',
-            VakifbankCardStorageRequest::editCustomerPan($request, $this->merchantId(), $this->password()),
+            PayFlexCardStorageRequest::editCustomerPan($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankCardStorageResponse::tokenize($raw, $request->customerNumber);
+        $response = PayFlexCardStorageResponse::tokenize($raw, $request->customerNumber);
         if (!$response->success) {
-            throw new TokenizationException($response->resultDetail ?: 'Vakıfbank card update failed.', $raw);
+            throw new TokenizationException($response->resultDetail ?: 'PayFlex card update failed.', $raw);
         }
 
         return $response;
@@ -488,13 +479,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function deleteCard(DeleteCardRequest $request): DeleteCardResponse
     {
+        $this->assertVakifbankFeature('deleteCard');
         $raw = $this->sendUi(
             'delete_customer_pan',
-            VakifbankCardStorageRequest::deleteCustomerPan($request, $this->merchantId(), $this->password()),
+            PayFlexCardStorageRequest::deleteCustomerPan($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankCardStorageResponse::delete($raw, $request->customerNumber, $request->panCode);
+        $response = PayFlexCardStorageResponse::delete($raw, $request->customerNumber, $request->panCode);
         if (!$response->success) {
-            throw new TokenizationException($response->resultDetail ?: 'Vakıfbank card delete failed.', $raw);
+            throw new TokenizationException($response->resultDetail ?: 'PayFlex card delete failed.', $raw);
         }
 
         return $response;
@@ -502,7 +494,8 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function listCards(ListCardsRequest $request): ListCardsResponse
     {
-        $xml = VakifbankCardStorageRequest::searchCustomerPan(
+        $this->assertVakifbankFeature('listCards');
+        $xml = PayFlexCardStorageRequest::searchCustomerPan(
             $request,
             $this->merchantId(),
             $this->password(),
@@ -513,14 +506,14 @@ class PayFlexGateway extends PayFlexBase implements
             $xml,
             'PayFlexVPosUIServerWebService/SearchCustomerPan',
         );
-        $response = VakifbankCardStorageResponse::list(
+        $response = PayFlexCardStorageResponse::list(
             $this->parseXml($rawXml),
             $request->customerNumber,
             $request->pageIndex,
             $request->pageSize,
         );
         if (!$response->success) {
-            throw new TokenizationException($response->resultDetail ?: 'Vakıfbank card list failed.', $response->raw);
+            throw new TokenizationException($response->resultDetail ?: 'PayFlex card list failed.', $response->raw);
         }
 
         return $response;
@@ -528,15 +521,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function verifyCard(CardVerificationRequest $request): CardVerificationResponse
     {
-        $raw = $this->sendVpos(VakifbankCardVerificationRequest::toFields(
+        $this->assertVakifbankFeature('verifyCard');
+        $raw = $this->sendVpos(PayFlexCardVerificationRequest::toFields(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
-        $response = VakifbankCardVerificationResponse::fromVpos($raw);
+        $response = PayFlexCardVerificationResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new CardVerificationException($response->resultDetail ?: 'Vakıfbank CardTest failed.', $response->raw);
+            throw new CardVerificationException($response->resultDetail ?: 'PayFlex CardTest failed.', $response->raw);
         }
 
         return $response;
@@ -544,15 +538,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function queryCampaigns(?CampaignQueryRequest $request = null): CampaignQueryResponse
     {
-        $raw = $this->sendVpos(VakifbankCampaignRequest::search(
+        $this->assertVakifbankFeature('queryCampaigns');
+        $raw = $this->sendVpos(PayFlexCampaignRequest::search(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
-        $response = VakifbankCampaignResponse::fromSearch($raw);
+        $response = PayFlexCampaignResponse::fromSearch($raw);
         if (!$response->success) {
-            throw new CampaignException($response->resultDetail ?: 'Vakıfbank CampaignSearch failed.', $raw);
+            throw new CampaignException($response->resultDetail ?: 'PayFlex CampaignSearch failed.', $raw);
         }
 
         return $response;
@@ -560,15 +555,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function queryPoints(PointQueryRequest $request): PointQueryResponse
     {
-        $raw = $this->sendVpos(VakifbankPointRequest::search(
+        $this->assertVakifbankFeature('queryPoints');
+        $raw = $this->sendVpos(PayFlexPointRequest::search(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
-        $response = VakifbankPointResponse::fromSearch($raw);
+        $response = PayFlexPointResponse::fromSearch($raw);
         if (!$response->success) {
-            throw new PointException($response->resultDetail ?: 'Vakıfbank PointSearch failed.', $raw);
+            throw new PointException($response->resultDetail ?: 'PayFlex PointSearch failed.', $raw);
         }
 
         return $response;
@@ -576,16 +572,17 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function payWithPoints(PointSaleRequest $request): PaymentResponse
     {
-        $raw = $this->sendVpos(VakifbankPointRequest::sale(
+        $this->assertVakifbankFeature('payWithPoints');
+        $raw = $this->sendVpos(PayFlexPointRequest::sale(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
             !empty($this->config['allow_non_secure']),
         ));
-        $response = VakifbankPaymentResponse::fromVpos($raw);
+        $response = PayFlexPaymentResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new PaymentException($response->resultDetail ?: 'Vakıfbank PointSale failed.', $raw);
+            throw new PaymentException($response->resultDetail ?: 'PayFlex PointSale failed.', $raw);
         }
 
         return $response;
@@ -593,16 +590,17 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function agricultureSale(AgricultureSaleRequest $request): PaymentResponse
     {
-        $raw = $this->sendVpos(VakifbankAgricultureRequest::sale(
+        $this->assertVakifbankFeature('agricultureSale');
+        $raw = $this->sendVpos(PayFlexAgricultureRequest::sale(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
             !empty($this->config['allow_non_secure']),
         ));
-        $response = VakifbankPaymentResponse::fromVpos($raw);
+        $response = PayFlexPaymentResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new PaymentException($response->resultDetail ?: 'Vakıfbank TKSale failed.', $raw);
+            throw new PaymentException($response->resultDetail ?: 'PayFlex TKSale failed.', $raw);
         }
 
         return $response;
@@ -610,16 +608,17 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function agricultureFlexSale(AgricultureFlexSaleRequest $request): PaymentResponse
     {
-        $raw = $this->sendVpos(VakifbankAgricultureRequest::flexSale(
+        $this->assertVakifbankFeature('agricultureFlexSale');
+        $raw = $this->sendVpos(PayFlexAgricultureRequest::flexSale(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
             !empty($this->config['allow_non_secure']),
         ));
-        $response = VakifbankPaymentResponse::fromVpos($raw);
+        $response = PayFlexPaymentResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new PaymentException($response->resultDetail ?: 'Vakıfbank TKFlexSale failed.', $raw);
+            throw new PaymentException($response->resultDetail ?: 'PayFlex TKFlexSale failed.', $raw);
         }
 
         return $response;
@@ -627,16 +626,17 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function agricultureLimit(AgricultureCardRequest $request): AgricultureLimitResponse
     {
-        $raw = $this->sendVpos(VakifbankAgricultureRequest::cardQuery(
+        $this->assertVakifbankFeature('agricultureLimit');
+        $raw = $this->sendVpos(PayFlexAgricultureRequest::cardQuery(
             'TKLimitSearch',
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
-        $response = VakifbankAgricultureResponse::limits($raw);
+        $response = PayFlexAgricultureResponse::limits($raw);
         if (!$response->success) {
-            throw new AgricultureException($response->resultDetail ?: 'Vakıfbank TKLimitSearch failed.', $raw);
+            throw new AgricultureException($response->resultDetail ?: 'PayFlex TKLimitSearch failed.', $raw);
         }
 
         return $response;
@@ -644,16 +644,17 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function agriculturePlan(AgricultureCardRequest $request): AgriculturePlanResponse
     {
-        $raw = $this->sendVpos(VakifbankAgricultureRequest::cardQuery(
+        $this->assertVakifbankFeature('agriculturePlan');
+        $raw = $this->sendVpos(PayFlexAgricultureRequest::cardQuery(
             'TKPlanSearch',
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
-        $response = VakifbankAgricultureResponse::plans($raw);
+        $response = PayFlexAgricultureResponse::plans($raw);
         if (!$response->success) {
-            throw new AgricultureException($response->resultDetail ?: 'Vakıfbank TKPlanSearch failed.', $raw);
+            throw new AgricultureException($response->resultDetail ?: 'PayFlex TKPlanSearch failed.', $raw);
         }
 
         return $response;
@@ -661,15 +662,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function agricultureFlexRefund(AgricultureFlexRefundRequest $request): RefundResponse
     {
-        $raw = $this->sendVpos(VakifbankAgricultureRequest::flexRefund(
+        $this->assertVakifbankFeature('agricultureFlexRefund');
+        $raw = $this->sendVpos(PayFlexAgricultureRequest::flexRefund(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
         ));
-        $response = VakifbankRefundResponse::fromVpos($raw);
+        $response = PayFlexRefundResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new RefundException($response->resultDetail ?: 'Vakıfbank agriculture flex refund failed.', $raw);
+            throw new RefundException($response->resultDetail ?: 'PayFlex agriculture flex refund failed.', $raw);
         }
 
         return $response;
@@ -677,16 +679,16 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function createRecurring(RecurringRequest $request): PaymentResponse
     {
-        $raw = $this->sendVpos(VakifbankRecurringRequest::sale(
+        $raw = $this->sendVpos(PayFlexRecurringRequest::sale(
             $request,
             $this->merchantId(),
             $this->password(),
             $this->terminalNo(),
             !empty($this->config['allow_non_secure']),
         ));
-        $response = VakifbankPaymentResponse::fromVpos($raw);
+        $response = PayFlexPaymentResponse::fromVpos($raw);
         if (!$response->success) {
-            throw new PaymentException($response->resultDetail ?: 'Vakıfbank recurring sale failed.', $raw);
+            throw new PaymentException($response->resultDetail ?: 'PayFlex recurring sale failed.', $raw);
         }
 
         return $response;
@@ -694,13 +696,14 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function queryRecurring(RecurringQueryRequest $request): RecurringQueryResponse
     {
+        $this->assertVakifbankFeature('queryRecurring');
         $raw = $this->sendUi(
             'search_batch',
-            VakifbankRecurringRequest::query($request, $this->merchantId(), $this->password()),
+            PayFlexRecurringRequest::query($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankRecurringResponse::query($raw);
+        $response = PayFlexRecurringResponse::query($raw);
         if (!$response->success) {
-            throw new RecurringException($response->resultDetail ?: 'Vakıfbank recurring query failed.', $raw);
+            throw new RecurringException($response->resultDetail ?: 'PayFlex recurring query failed.', $raw);
         }
 
         return $response;
@@ -708,16 +711,28 @@ class PayFlexGateway extends PayFlexBase implements
 
     public function updateRecurring(RecurringUpdateRequest $request): RecurringUpdateResponse
     {
+        $this->assertVakifbankFeature('updateRecurring');
         $raw = $this->sendUi(
             'edit_batch',
-            VakifbankRecurringRequest::update($request, $this->merchantId(), $this->password()),
+            PayFlexRecurringRequest::update($request, $this->merchantId(), $this->password()),
         );
-        $response = VakifbankRecurringResponse::update($raw);
+        $response = PayFlexRecurringResponse::update($raw);
         if (!$response->success) {
-            throw new RecurringException($response->resultDetail ?: 'Vakıfbank recurring update failed.', $raw);
+            throw new RecurringException($response->resultDetail ?: 'PayFlex recurring update failed.', $raw);
         }
 
         return $response;
+    }
+
+    private function assertVakifbankFeature(string $feature): void
+    {
+        if ($this->bank !== 'vakifbank') {
+            throw new GatewayException(sprintf(
+                'PayFlex [%s] does not support [%s].',
+                $this->gatewayName,
+                $feature,
+            ));
+        }
     }
 
     /**
@@ -788,7 +803,7 @@ class PayFlexGateway extends PayFlexBase implements
     {
         $id = $this->subMerchantId();
         if ($id === null) {
-            throw new PaymentException('Vakıfbank MerchantType 2 requires sub_merchant_id.');
+            throw new PaymentException('PayFlex MerchantType 2 requires sub_merchant_id.');
         }
 
         return $id;

@@ -12,10 +12,12 @@ use GuzzleHttp\Psr7\Response;
 use OmniPayment\Exceptions\GatewayException;
 use OmniPayment\Gateways\IsbankPayflex\IsbankPayflexGateway;
 use OmniPayment\Gateways\PayFlex\PayFlexGateway;
-use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
+use OmniPayment\Gateways\VakifbankPayflex\VakifbankPayflexGateway;
 use OmniPayment\Gateways\ZiraatPayflex\ZiraatPayflexGateway;
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
+use OmniPayment\Models\Request\CreateCustomerRequest;
+use OmniPayment\Models\Request\InstallmentQueryRequest;
 use OmniPayment\Models\Request\PaymentRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RecurringQueryRequest;
@@ -36,7 +38,7 @@ final class PayFlexBanksTest extends TestCase
     {
         return [
             'vakifbank' => [
-                VakifbankGateway::class,
+                VakifbankPayflexGateway::class,
                 'vakifbank',
                 'https://3dsecuretest.vakifbank.com.tr:4443/MPIAPI/MPI_Enrollment.aspx',
                 'https://onlineodemetest.vakifbank.com.tr:4443/VposService/v3/Vposreq.aspx',
@@ -195,13 +197,37 @@ final class PayFlexBanksTest extends TestCase
         );
     }
 
-    public function testZiraatRecurringQueryRequiresConfiguredBatchEndpoint(): void
+    public function testZiraatRecurringQueryIsUnsupported(): void
     {
         $gateway = new ZiraatPayflexGateway($this->config());
 
         $this->expectException(GatewayException::class);
-        $this->expectExceptionMessage('PayFlex endpoint [search_batch] is not configured for [ziraat_payflex].');
+        $this->expectExceptionMessage('PayFlex [ziraat_payflex] does not support [queryRecurring].');
         $gateway->queryRecurring(new RecurringQueryRequest(batchOrderId: 'order-1001'));
+    }
+
+    public function testZiraatClientRejectsCardStorage(): void
+    {
+        $client = PaymentClient::ziraatPayflex($this->config());
+
+        $this->assertFalse($client->gateway() instanceof \OmniPayment\Contracts\SupportsTokenization);
+        $this->expectException(GatewayException::class);
+        $this->expectExceptionMessage('Gateway [ziraat_payflex] does not support [OmniPayment\\Contracts\\SupportsTokenization].');
+        $client->createCustomer(new CreateCustomerRequest('1001', 'Test User'));
+    }
+
+    public function testIsbankClientRejectsInstallmentQuery(): void
+    {
+        $client = PaymentClient::isbankPayflex($this->config());
+
+        $this->assertFalse($client->gateway() instanceof \OmniPayment\Contracts\SupportsInstallmentQuery);
+        $this->expectException(GatewayException::class);
+        $this->expectExceptionMessage('Gateway [isbank_payflex] does not support [OmniPayment\\Contracts\\SupportsInstallmentQuery].');
+        $client->queryInstallments(new InstallmentQueryRequest(
+            amount: 1050,
+            card: new Card('5521010140829928', '12', '2029', '000'),
+            installment: 3,
+        ));
     }
 
     public function testEndpointOverride(): void

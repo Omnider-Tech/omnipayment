@@ -34,7 +34,7 @@ use OmniPayment\Gateways\Ticket\TicketGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
 use OmniPayment\Gateways\Tosla\ToslaGateway;
 use OmniPayment\Gateways\TurkiyefinansNestpay\TurkiyefinansNestpayGateway;
-use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
+use OmniPayment\Gateways\VakifbankPayflex\VakifbankPayflexGateway;
 use OmniPayment\Gateways\VakifKatilim\VakifKatilimGateway;
 use OmniPayment\Gateways\Yapikredi\YapikrediGateway;
 use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
@@ -42,7 +42,7 @@ use OmniPayment\Gateways\ZiraatNestpay\ZiraatNestpayGateway;
 use OmniPayment\Gateways\ZiraatPayflex\ZiraatPayflexGateway;
 
 return [
-    'vakifbank' => VakifbankGateway::class,
+    'vakifbank' => VakifbankPayflexGateway::class,
     'ziraat_payflex' => ZiraatPayflexGateway::class,
     'isbank_payflex' => IsbankPayflexGateway::class,
     'setcard' => SetcardGateway::class,

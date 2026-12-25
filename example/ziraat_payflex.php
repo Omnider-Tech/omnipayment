@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-use OmniPayment\Gateways\Vakifbank\VakifbankCurrency;
+use OmniPayment\Gateways\PayFlex\PayFlexCurrency;
 use OmniPayment\Models\Card;
 use OmniPayment\Models\Order;
 use OmniPayment\Models\Request\CancelRequest;
@@ -26,6 +26,7 @@ use OmniPayment\Models\Request\PreAuthRequest;
 use OmniPayment\Models\Request\QueryRequest;
 use OmniPayment\Models\Request\RecurringRequest;
 use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ReversalRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
 use OmniPayment\Models\Request\VerifyRequest;
 use OmniPayment\PaymentClient;
@@ -78,7 +79,7 @@ $form = $client->createThreeDForm(new ThreeDFormRequest(
     failureUrl: $failureUrl,
     order: new Order('order-1001'),
     clientIp: '1.1.1.1',
-    currency: VakifbankCurrency::Try->value,
+    currency: PayFlexCurrency::Try->value,
 ));
 echo $form->html;
 
@@ -87,12 +88,12 @@ if ($_POST !== []) {
         payload: $_POST,
         verifyEnrollmentRequestId: $form->verifyEnrollmentRequestId,
         amount: 1050,
-        currency: VakifbankCurrency::Try->value,
+        currency: PayFlexCurrency::Try->value,
     ));
 
     $payment = $client->pay(new PaymentRequest(
         amount: 1050,
-        currency: VakifbankCurrency::Try->value,
+        currency: PayFlexCurrency::Try->value,
         card: $card,
         order: new Order('order-1001'),
         clientIp: '1.1.1.1',
@@ -105,7 +106,7 @@ if ($_POST !== []) {
 
 $sale = $nonSecure->pay(new PaymentRequest(
     amount: 1050,
-    currency: VakifbankCurrency::Try->value,
+    currency: PayFlexCurrency::Try->value,
     card: $card,
     order: new Order('order-1002'),
     clientIp: '1.1.1.1',
@@ -117,7 +118,7 @@ echo (string) $query->resultCode . PHP_EOL;
 
 $preAuth = $nonSecure->preAuth(new PreAuthRequest(
     amount: 1050,
-    currency: VakifbankCurrency::Try->value,
+    currency: PayFlexCurrency::Try->value,
     card: $card,
     order: new Order('order-1003'),
     clientIp: '1.1.1.1',
@@ -125,30 +126,36 @@ $preAuth = $nonSecure->preAuth(new PreAuthRequest(
 $capture = $client->capture(new CaptureRequest(
     referenceTransactionId: $preAuth->transactionId,
     amount: 1050,
-    currency: VakifbankCurrency::Try->value,
+    currency: PayFlexCurrency::Try->value,
 ));
 echo $capture->transactionId . PHP_EOL;
 
 $refund = $client->refund(new RefundRequest(
     referenceTransactionId: $sale->transactionId,
     amount: 1050,
-    currency: VakifbankCurrency::Try->value,
+    currency: PayFlexCurrency::Try->value,
 ));
 echo $refund->transactionId . PHP_EOL;
 
 $partial = $client->partialRefund(new PartialRefundRequest(
     referenceTransactionId: $sale->transactionId,
     amount: 500,
-    currency: VakifbankCurrency::Try->value,
+    currency: PayFlexCurrency::Try->value,
 ));
 echo $partial->transactionId . PHP_EOL;
 
 $cancel = $client->cancel(new CancelRequest(referenceTransactionId: $sale->transactionId));
 echo $cancel->transactionId . PHP_EOL;
 
+$reversal = $client->reversal(new ReversalRequest(
+    referenceTransactionId: $sale->transactionId,
+    clientIp: '1.1.1.1',
+));
+echo $reversal->transactionId . PHP_EOL;
+
 $recurring = $nonSecure->createRecurring(new RecurringRequest(
     amount: 1050,
-    currency: VakifbankCurrency::Try->value,
+    currency: PayFlexCurrency::Try->value,
     card: $card,
     order: new Order('order-1004'),
     clientIp: '1.1.1.1',

@@ -11,7 +11,7 @@ final class Installment
     public static function assert(int $installment, string $context = 'payment'): void
     {
         if ($installment < 1) {
-            throw new GatewayException("Vakıfbank {$context} installment must be at least 1.");
+            throw new GatewayException("PayFlex {$context} installment must be at least 1.");
         }
     }
 
@@ -20,7 +20,7 @@ final class Installment
         self::assert($installment, 'VFT');
 
         if ($installment < 2) {
-            throw new GatewayException('Vakıfbank VFT requires installment of 2 or more.');
+            throw new GatewayException('PayFlex VFT requires installment of 2 or more.');
         }
     }
 
