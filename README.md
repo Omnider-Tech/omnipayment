@@ -6,13 +6,13 @@ Uygulama kodu bankaya özel XML, hash veya uç adresleriyle uğraşmaz. `Payment
 
 Bu paket bağımsızdır. Başka bir ürün veya SDK’ya bağlı değildir.
 
-İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard**, **Multinet**, **TokenFlex**, **Metropol** ve **Pluxee** eklendi; bunlar banka tablosuna dahil değildir. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır. Harici ödeme kuruluşu olarak **iyzico**, **PayTR**, **Param** (Türk Elektronik Para) ve **Tosla** (eski AKÖde) vardır; banka tablosuna dahil değildir.
+İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard**, **Multinet**, **TokenFlex**, **Metropol** ve **Pluxee** eklendi; bunlar banka tablosuna dahil değildir. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır. Harici ödeme kuruluşu olarak **iyzico**, **PayTR**, **Param** (Türk Elektronik Para), **Tosla** (eski AKÖde) ve **Sipay** vardır; banka tablosuna dahil değildir.
 
 Dokümanlar: [`readme/`](readme/). Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 
 ## Ne sağlar
 
-- Tek `PaymentClient` ile banka / yemek kartı / ödeme kuruluşu seçimi (`vakifbank`, `setcard`, `multinet`, `tokenflex`, `metropol`, `pluxee`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`, `iyzico`, `paytr`, `param`, `tosla`)
+- Tek `PaymentClient` ile banka / yemek kartı / ödeme kuruluşu seçimi (`vakifbank`, `setcard`, `multinet`, `tokenflex`, `metropol`, `pluxee`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`, `iyzico`, `paytr`, `param`, `tosla`, `sipay`)
 - Tutarların minor unit tutulması (`1050` = 10.50)
 - 3D Secure, non-secure satış, ön provizyon, iptal, iade, sorgu
 - Bankaya özel yetenekler: taksit, kart saklama, puan, tarım kart, recurring, mutabakat
@@ -31,6 +31,7 @@ Dokümanlar: [`readme/`](readme/). Kullanım örnekleri ve örnek cevaplar: [`ex
 - PayTR iFrame, EFT iFrame, Direkt API 3D, Non3D, BKM Express, kart saklama, taksit, BIN, Link, durum sorgu, iade, işlem dökümü ve platform transfer
 - Param SOAP 3D Model, 3D Host, Non3D, kart saklama, BIN, taksit oranları, sorgu, izleme, iptal, iade, ön provizyon, capture, ETS ve talimat
 - Tosla 3D, ortak ödeme, Non3D, sorgu, iptal, iade, ön provizyon ve capture
+- Sipay 3D, ortak ödeme, Non3D, taksit, sorgu, iptal, iade, ön provizyon ve capture
 - Mock HTTP testleri; gerçek merchant şifresi, PAN ve CVV repoya girmez
 
 ## Gereksinimler
@@ -207,103 +208,103 @@ Setcard, Multinet, TokenFlex, Metropol ve Pluxee banka sanal POS’u değildir. 
 
 ## Harici Ödeme Kuruluşu
 
-iyzico, PayTR, Param ve Tosla banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili kuruluşun o işlemi desteklediğini gösterir.
+iyzico, PayTR, Param, Tosla ve Sipay banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili kuruluşun o işlemi desteklediğini gösterir.
 
-| İşlem | iyzico | PayTR | Param | Tosla |
-|-------|--------|-------|-------|-------|
-| Satış (`pay`) | Evet | Evet | Evet | Evet |
-| 3D Secure formu oluşturma (`createThreeDForm`) | Evet | Evet | Evet | Evet |
-| 3D Secure dönüş doğrulama (`verify`) | Evet | Evet | Evet | Evet |
-| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet | Evet | Evet | Evet |
-| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet | Evet | Evet | Evet |
-| Ön provizyon (`preAuth`) | Evet | — | Evet | Evet |
-| Provizyon kapama (`capture`) | Evet | — | Evet | Evet |
-| İptal (`cancel`) | Evet | — | Evet | Evet |
-| İade (`refund`) | Evet | Evet | Evet | Evet |
-| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet |
-| Teknik iptal (`reversal`) | Evet | — | — | — |
-| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet |
-| Detaylı işlem sorgulama (`queryDetailed`) | Evet | Evet | — | — |
-| Taksit sorgulama (`queryInstallments`) | Evet | Evet | Evet | — |
-| Vade farklı taksitli satış (`vftPay`) | Evet | Evet | Evet | — |
-| Müşteri oluşturma (`createCustomer`) | Evet | — | Evet | — |
-| Müşteri güncelleme (`updateCustomer`) | Evet | — | Evet | — |
-| Kart kaydetme (`tokenize`) | Evet | — | Evet | — |
-| Kayıtlı kart güncelleme (`updateCard`) | — | — | — | — |
-| Kayıtlı kartları listeleme (`listCards`) | Evet | Evet | Evet | — |
-| Kayıtlı kart silme (`deleteCard`) | Evet | Evet | Evet | — |
-| Kart doğrulama (`verifyCard`) | — | — | — | — |
-| Kampanya sorgulama (`queryCampaigns`) | — | — | — | — |
-| Puan sorgulama (`queryPoints`) | — | — | — | — |
-| Puan ile satış (`payWithPoints`) | — | — | — | — |
-| Tarım kart satışı (`agricultureSale`) | — | — | — | — |
-| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | — | — | — | — |
-| Tarım kart limit sorgulama (`agricultureLimit`) | — | — | — | — |
-| Tarım kart vade planı sorgulama (`agriculturePlan`) | — | — | — | — |
-| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | — | — | — | — |
-| Tekrarlayan ödeme oluşturma (`createRecurring`) | Evet | — | — | — |
-| Tekrarlayan ödeme sorgulama (`queryRecurring`) | Evet | — | — | — |
-| Tekrarlayan ödeme güncelleme (`updateRecurring`) | Evet | — | — | — |
-| Mutabakat özeti (`settlement`) | Evet | — | — | — |
-| Mutabakat detayı (`settlementDetail`) | Evet | — | — | — |
-| Açık gün sonu sorgulama (`openBatch`) | Evet | — | — | — |
-| BIN sorgulama (`queryBin`) | Evet | Evet | Evet | — |
-| Pay with iyzico formu (`createPayWithIyzicoForm`) | Evet | — | — | — |
-| 3D ön provizyon formu (`createThreeDPreAuthForm`) | Evet | — | — | — |
-| Alt üye işyeri oluşturma (`createSubMerchant`) | Evet | — | — | — |
-| Alt üye işyeri güncelleme (`updateSubMerchant`) | Evet | — | — | — |
-| Alt üye işyeri sorgulama (`retrieveSubMerchant`) | Evet | — | — | — |
-| Pazaryeri kalem onaylama (`approveItem`) | Evet | — | — | — |
-| Pazaryeri kalem reddetme (`disapproveItem`) | Evet | — | — | — |
-| Pazaryeri kalem güncelleme (`updatePaymentItem`) | Evet | — | — | — |
-| Link oluşturma (`createLink`) | Evet | Evet | — | — |
-| Hızlı iyzico Link oluşturma (`createFastLink`) | Evet | — | — | — |
-| iyzico Link güncelleme (`updateLink`) | Evet | — | — | — |
-| iyzico Link durumu güncelleme (`updateLinkStatus`) | Evet | — | — | — |
-| iyzico Link arama (`searchLinks`) | Evet | — | — | — |
-| iyzico Link sorgulama (`retrieveLink`) | Evet | — | — | — |
-| Link silme (`deleteLink`) | Evet | Evet | — | — |
-| Kaydırarak işlem raporu (`reportingScroll`) | Evet | — | — | — |
-| Günlük işlem raporu (`reportingTransactions`) | Evet | — | — | — |
-| Ödeme detay raporu (`reportingPayment`) | Evet | — | — | — |
-| Tamamlanan ödemeler raporu (`payoutCompleted`) | Evet | — | — | — |
-| Geri dönen ödemeler raporu (`bouncedPayments`) | Evet | — | — | — |
-| Abonelik API isteği (`subscriptionRequest`) | Evet | — | — | — |
-| PayPos / SoftPOS işlemi (`payPos`) | Evet | — | — | — |
-| Servis sağlık kontrolü (`healthCheck`) | Evet | — | — | — |
-| Havale/EFT iFrame formu (`createEftPaymentForm`) | — | Evet | — | — |
-| BKM Express formu (`createBkmForm`) | — | Evet | — | — |
-| Kayıtlı kart 3D formu (`createStoredCardThreeDForm`) | — | Evet | — | — |
-| Taksit oranları (`installmentRates`) | — | Evet | Evet | — |
-| Link SMS gönderme (`sendLinkSms`) | — | Evet | — | — |
-| Link e-posta gönderme (`sendLinkEmail`) | — | Evet | — | — |
-| Link callback doğrulama (`verifyLinkCallback`) | — | Evet | — | — |
-| İşlem dökümü (`transactionHistory`) | — | Evet | Evet | — |
-| Platform transfer (`platformTransfer`) | — | Evet | — | — |
-| Geri dönen transfer listesi (`returnedTransfers`) | — | Evet | — | — |
-| Geri dönen ödemeyi hesaptan gönderme (`sendReturnedFromAccount`) | — | Evet | — | — |
-| Firma POS oranları (`companyRates`) | — | — | Evet | — |
-| Özel oran güncelleme (`updateSpecialRates`) | — | — | Evet | — |
-| Eski satış (`payLegacy`) | — | — | Evet | — |
-| Pos_Odeme satışı (`payPosOdeme`) | — | — | Evet | — |
-| WNS satışı (`payWns`) | — | — | Evet | — |
-| Dekont sorgulama (`queryByReceipt`) | — | — | Evet | — |
-| Dekont ile iptal (`cancelByReceipt`) | — | — | Evet | — |
-| Dekont ile kısmi iade (`refundByReceipt`) | — | — | Evet | — |
-| Dekont e-posta (`sendReceipt`) | — | — | Evet | — |
-| ETS kontrol (`etsKontrol`) | — | — | Evet | — |
-| Ortak ödeme ETS formu (`createSharedPaymentForm`) | — | — | Evet | — |
-| Ortak ödeme listesi (`sharedPaymentList`) | — | — | Evet | — |
-| Host dekont (`sendHostReceipt`) | — | — | Evet | — |
-| Talimat önizleme (`instructionPreview`) | — | — | Evet | — |
-| Talimat kaydetme (`instructionSave`) | — | — | Evet | — |
-| Talimat listesi (`instructionList`) | — | — | Evet | — |
-| Talimat detayı (`instructionDetail`) | — | — | Evet | — |
-| Talimat aktifleştirme (`instructionActivate`) | — | — | Evet | — |
-| Talimat pasifleştirme (`instructionDeactivate`) | — | — | Evet | — |
-| Talimat kart şifreleme (`encryptInstructionCard`) | — | — | Evet | — |
+| İşlem | iyzico | PayTR | Param | Tosla | Sipay |
+|-------|--------|-------|-------|-------|-------|
+| Satış (`pay`) | Evet | Evet | Evet | Evet | Evet |
+| 3D Secure formu oluşturma (`createThreeDForm`) | Evet | Evet | Evet | Evet | Evet |
+| 3D Secure dönüş doğrulama (`verify`) | Evet | Evet | Evet | Evet | Evet |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet | Evet | Evet | Evet | Evet |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet | Evet | Evet | Evet | Evet |
+| Ön provizyon (`preAuth`) | Evet | — | Evet | Evet | Evet |
+| Provizyon kapama (`capture`) | Evet | — | Evet | Evet | Evet |
+| İptal (`cancel`) | Evet | — | Evet | Evet | Evet |
+| İade (`refund`) | Evet | Evet | Evet | Evet | Evet |
+| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet | Evet |
+| Teknik iptal (`reversal`) | Evet | — | — | — | — |
+| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet | Evet |
+| Detaylı işlem sorgulama (`queryDetailed`) | Evet | Evet | — | — | — |
+| Taksit sorgulama (`queryInstallments`) | Evet | Evet | Evet | — | Evet |
+| Vade farklı taksitli satış (`vftPay`) | Evet | Evet | Evet | — | Evet |
+| Müşteri oluşturma (`createCustomer`) | Evet | — | Evet | — | — |
+| Müşteri güncelleme (`updateCustomer`) | Evet | — | Evet | — | — |
+| Kart kaydetme (`tokenize`) | Evet | — | Evet | — | — |
+| Kayıtlı kart güncelleme (`updateCard`) | — | — | — | — | — |
+| Kayıtlı kartları listeleme (`listCards`) | Evet | Evet | Evet | — | — |
+| Kayıtlı kart silme (`deleteCard`) | Evet | Evet | Evet | — | — |
+| Kart doğrulama (`verifyCard`) | — | — | — | — | — |
+| Kampanya sorgulama (`queryCampaigns`) | — | — | — | — | — |
+| Puan sorgulama (`queryPoints`) | — | — | — | — | — |
+| Puan ile satış (`payWithPoints`) | — | — | — | — | — |
+| Tarım kart satışı (`agricultureSale`) | — | — | — | — | — |
+| Esnek vadeli tarım kart satışı (`agricultureFlexSale`) | — | — | — | — | — |
+| Tarım kart limit sorgulama (`agricultureLimit`) | — | — | — | — | — |
+| Tarım kart vade planı sorgulama (`agriculturePlan`) | — | — | — | — | — |
+| Esnek vadeli tarım kart iadesi (`agricultureFlexRefund`) | — | — | — | — | — |
+| Tekrarlayan ödeme oluşturma (`createRecurring`) | Evet | — | — | — | — |
+| Tekrarlayan ödeme sorgulama (`queryRecurring`) | Evet | — | — | — | — |
+| Tekrarlayan ödeme güncelleme (`updateRecurring`) | Evet | — | — | — | — |
+| Mutabakat özeti (`settlement`) | Evet | — | — | — | — |
+| Mutabakat detayı (`settlementDetail`) | Evet | — | — | — | — |
+| Açık gün sonu sorgulama (`openBatch`) | Evet | — | — | — | — |
+| BIN sorgulama (`queryBin`) | Evet | Evet | Evet | — | — |
+| Pay with iyzico formu (`createPayWithIyzicoForm`) | Evet | — | — | — | — |
+| 3D ön provizyon formu (`createThreeDPreAuthForm`) | Evet | — | — | — | — |
+| Alt üye işyeri oluşturma (`createSubMerchant`) | Evet | — | — | — | — |
+| Alt üye işyeri güncelleme (`updateSubMerchant`) | Evet | — | — | — | — |
+| Alt üye işyeri sorgulama (`retrieveSubMerchant`) | Evet | — | — | — | — |
+| Pazaryeri kalem onaylama (`approveItem`) | Evet | — | — | — | — |
+| Pazaryeri kalem reddetme (`disapproveItem`) | Evet | — | — | — | — |
+| Pazaryeri kalem güncelleme (`updatePaymentItem`) | Evet | — | — | — | — |
+| Link oluşturma (`createLink`) | Evet | Evet | — | — | — |
+| Hızlı iyzico Link oluşturma (`createFastLink`) | Evet | — | — | — | — |
+| iyzico Link güncelleme (`updateLink`) | Evet | — | — | — | — |
+| iyzico Link durumu güncelleme (`updateLinkStatus`) | Evet | — | — | — | — |
+| iyzico Link arama (`searchLinks`) | Evet | — | — | — | — |
+| iyzico Link sorgulama (`retrieveLink`) | Evet | — | — | — | — |
+| Link silme (`deleteLink`) | Evet | Evet | — | — | — |
+| Kaydırarak işlem raporu (`reportingScroll`) | Evet | — | — | — | — |
+| Günlük işlem raporu (`reportingTransactions`) | Evet | — | — | — | — |
+| Ödeme detay raporu (`reportingPayment`) | Evet | — | — | — | — |
+| Tamamlanan ödemeler raporu (`payoutCompleted`) | Evet | — | — | — | — |
+| Geri dönen ödemeler raporu (`bouncedPayments`) | Evet | — | — | — | — |
+| Abonelik API isteği (`subscriptionRequest`) | Evet | — | — | — | — |
+| PayPos / SoftPOS işlemi (`payPos`) | Evet | — | — | — | — |
+| Servis sağlık kontrolü (`healthCheck`) | Evet | — | — | — | — |
+| Havale/EFT iFrame formu (`createEftPaymentForm`) | — | Evet | — | — | — |
+| BKM Express formu (`createBkmForm`) | — | Evet | — | — | — |
+| Kayıtlı kart 3D formu (`createStoredCardThreeDForm`) | — | Evet | — | — | — |
+| Taksit oranları (`installmentRates`) | — | Evet | Evet | — | — |
+| Link SMS gönderme (`sendLinkSms`) | — | Evet | — | — | — |
+| Link e-posta gönderme (`sendLinkEmail`) | — | Evet | — | — | — |
+| Link callback doğrulama (`verifyLinkCallback`) | — | Evet | — | — | — |
+| İşlem dökümü (`transactionHistory`) | — | Evet | Evet | — | — |
+| Platform transfer (`platformTransfer`) | — | Evet | — | — | — |
+| Geri dönen transfer listesi (`returnedTransfers`) | — | Evet | — | — | — |
+| Geri dönen ödemeyi hesaptan gönderme (`sendReturnedFromAccount`) | — | Evet | — | — | — |
+| Firma POS oranları (`companyRates`) | — | — | Evet | — | — |
+| Özel oran güncelleme (`updateSpecialRates`) | — | — | Evet | — | — |
+| Eski satış (`payLegacy`) | — | — | Evet | — | — |
+| Pos_Odeme satışı (`payPosOdeme`) | — | — | Evet | — | — |
+| WNS satışı (`payWns`) | — | — | Evet | — | — |
+| Dekont sorgulama (`queryByReceipt`) | — | — | Evet | — | — |
+| Dekont ile iptal (`cancelByReceipt`) | — | — | Evet | — | — |
+| Dekont ile kısmi iade (`refundByReceipt`) | — | — | Evet | — | — |
+| Dekont e-posta (`sendReceipt`) | — | — | Evet | — | — |
+| ETS kontrol (`etsKontrol`) | — | — | Evet | — | — |
+| Ortak ödeme ETS formu (`createSharedPaymentForm`) | — | — | Evet | — | — |
+| Ortak ödeme listesi (`sharedPaymentList`) | — | — | Evet | — | — |
+| Host dekont (`sendHostReceipt`) | — | — | Evet | — | — |
+| Talimat önizleme (`instructionPreview`) | — | — | Evet | — | — |
+| Talimat kaydetme (`instructionSave`) | — | — | Evet | — | — |
+| Talimat listesi (`instructionList`) | — | — | Evet | — | — |
+| Talimat detayı (`instructionDetail`) | — | — | Evet | — | — |
+| Talimat aktifleştirme (`instructionActivate`) | — | — | Evet | — | — |
+| Talimat pasifleştirme (`instructionDeactivate`) | — | — | Evet | — | — |
+| Talimat kart şifreleme (`encryptInstructionCard`) | — | — | Evet | — | — |
 
-Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet, TokenFlex, Metropol ve Pluxee yalnızca TRY kabul eder. Yeni Akbank bu beş para birimini kabul eder. Vakıfbank istekte `currency` olarak `VakifbankCurrency` değerini alır; verilmezse `TRY` gider. Garanti ve Vakıf Katılım `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Garanti istekte `GarantiCurrency` değerini alır; RUB bankaya `810` gider. Vakıf Katılım istekte `VakifKatilimCurrency` değerini alır; RUB bankaya `0810` gider. NestPay ve PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. NestPay istekte `currency` olarak `NestPayCurrency` değerini alır; verilmezse `TRY` gider. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. Kuveyt istekte `KuveytCurrency` değerini alır; verilmezse `TRY` gider. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider. PayTR `TRY`, `USD`, `EUR`, `GBP` ve `RUB` kabul eder. PayTR istekte `PayTrCurrency` değerini alır; TRY PayTR’ye `TL` gider. Param `TRY`, `USD`, `EUR` ve `GBP` kabul eder. Param istekte `ParamCurrency` değerini alır. Tosla `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Tosla istekte `ToslaCurrency` değerini alır; Tosla’ya ISO sayısal kod gider.
+Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet, TokenFlex, Metropol ve Pluxee yalnızca TRY kabul eder. Yeni Akbank bu beş para birimini kabul eder. Vakıfbank istekte `currency` olarak `VakifbankCurrency` değerini alır; verilmezse `TRY` gider. Garanti ve Vakıf Katılım `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Garanti istekte `GarantiCurrency` değerini alır; RUB bankaya `810` gider. Vakıf Katılım istekte `VakifKatilimCurrency` değerini alır; RUB bankaya `0810` gider. NestPay ve PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. NestPay istekte `currency` olarak `NestPayCurrency` değerini alır; verilmezse `TRY` gider. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. Kuveyt istekte `KuveytCurrency` değerini alır; verilmezse `TRY` gider. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider. PayTR `TRY`, `USD`, `EUR`, `GBP` ve `RUB` kabul eder. PayTR istekte `PayTrCurrency` değerini alır; TRY PayTR’ye `TL` gider. Param `TRY`, `USD`, `EUR` ve `GBP` kabul eder. Param istekte `ParamCurrency` değerini alır. Tosla `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Tosla istekte `ToslaCurrency` değerini alır; Tosla’ya ISO sayısal kod gider. Sipay `TRY`, `USD` ve `EUR` kabul eder. Sipay istekte `SipayCurrency` değerini alır; verilmezse `TRY` gider.
 
 ## Dokümanlar ve örnekler
 
@@ -337,6 +338,7 @@ Config, tahsilat akışı, uçlar ve test ortamı her kuruluşun kendi dosyasın
 | PayTR | [`readme/paytr.md`](readme/paytr.md) | [`example/paytr.php`](example/paytr.php) |
 | Param | [`readme/param.md`](readme/param.md) | [`example/param.php`](example/param.php) |
 | Tosla | [`readme/tosla.md`](readme/tosla.md) | [`example/tosla.php`](example/tosla.php) |
+| Sipay | [`readme/sipay.md`](readme/sipay.md) | [`example/sipay.php`](example/sipay.php) |
 
 ## Geliştirme
 

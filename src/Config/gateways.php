@@ -21,6 +21,7 @@ use OmniPayment\Gateways\QnbNestpay\QnbNestpayGateway;
 use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
 use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
+use OmniPayment\Gateways\Sipay\SipayGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
 use OmniPayment\Gateways\Tosla\ToslaGateway;
@@ -58,4 +59,5 @@ return [
     'paytr' => PayTrGateway::class,
     'param' => ParamGateway::class,
     'tosla' => ToslaGateway::class,
+    'sipay' => SipayGateway::class,
 ];
