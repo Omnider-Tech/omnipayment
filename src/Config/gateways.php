@@ -16,6 +16,7 @@ use OmniPayment\Gateways\PayTr\PayTrGateway;
 use OmniPayment\Gateways\Pluxee\PluxeeGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Metropol\MetropolGateway;
+use OmniPayment\Gateways\Moka\MokaGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
 use OmniPayment\Gateways\QnbNestpay\QnbNestpayGateway;
 use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
@@ -62,4 +63,5 @@ return [
     'param' => ParamGateway::class,
     'tosla' => ToslaGateway::class,
     'sipay' => SipayGateway::class,
+    'moka' => MokaGateway::class,
 ];
