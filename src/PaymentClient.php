@@ -53,6 +53,7 @@ use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\Sipay\SipayGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
+use OmniPayment\Gateways\Ticket\TicketGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
 use OmniPayment\Gateways\Tosla\ToslaGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
@@ -182,6 +183,15 @@ final class PaymentClient
     public static function pluxee(array $config, array $options = []): self
     {
         return new self(new PluxeeGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function ticket(array $config, array $options = []): self
+    {
+        return new self(new TicketGateway($config, $options));
     }
 
     /**

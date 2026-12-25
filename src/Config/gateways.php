@@ -23,6 +23,7 @@ use OmniPayment\Gateways\SekerbankNestpay\SekerbankNestpayGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\Sipay\SipayGateway;
 use OmniPayment\Gateways\TebNestpay\TebNestpayGateway;
+use OmniPayment\Gateways\Ticket\TicketGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
 use OmniPayment\Gateways\Tosla\ToslaGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
@@ -37,6 +38,7 @@ return [
     'tokenflex' => TokenFlexGateway::class,
     'metropol' => MetropolGateway::class,
     'pluxee' => PluxeeGateway::class,
+    'ticket' => TicketGateway::class,
     'akbank' => AkbankGateway::class,
     'akbank_nestpay' => AkbankNestpayGateway::class,
     'isbank_nestpay' => IsbankNestpayGateway::class,

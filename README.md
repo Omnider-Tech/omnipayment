@@ -6,13 +6,13 @@ Uygulama kodu bankaya özel XML, hash veya uç adresleriyle uğraşmaz. `Payment
 
 Bu paket bağımsızdır. Başka bir ürün veya SDK’ya bağlı değildir.
 
-İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard**, **Multinet**, **TokenFlex**, **Metropol** ve **Pluxee** eklendi; bunlar banka tablosuna dahil değildir. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır. Harici ödeme kuruluşu olarak **iyzico**, **PayTR**, **Param** (Türk Elektronik Para), **Tosla** (eski AKÖde) ve **Sipay** vardır; banka tablosuna dahil değildir.
+İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard**, **Multinet**, **TokenFlex**, **Metropol**, **Pluxee** ve **Ticket** eklendi; bunlar banka tablosuna dahil değildir. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır. Harici ödeme kuruluşu olarak **iyzico**, **PayTR**, **Param** (Türk Elektronik Para), **Tosla** (eski AKÖde) ve **Sipay** vardır; banka tablosuna dahil değildir.
 
 Dokümanlar: [`readme/`](readme/). Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 
 ## Ne sağlar
 
-- Tek `PaymentClient` ile banka / yemek kartı / ödeme kuruluşu seçimi (`vakifbank`, `setcard`, `multinet`, `tokenflex`, `metropol`, `pluxee`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`, `iyzico`, `paytr`, `param`, `tosla`, `sipay`)
+- Tek `PaymentClient` ile banka / yemek kartı / ödeme kuruluşu seçimi (`vakifbank`, `setcard`, `multinet`, `tokenflex`, `metropol`, `pluxee`, `ticket`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`, `iyzico`, `paytr`, `param`, `tosla`, `sipay`)
 - Tutarların minor unit tutulması (`1050` = 10.50)
 - 3D Secure, non-secure satış, ön provizyon, iptal, iade, sorgu
 - Bankaya özel yetenekler: taksit, kart saklama, puan, tarım kart, recurring, mutabakat
@@ -21,6 +21,7 @@ Dokümanlar: [`readme/`](readme/). Kullanım örnekleri ve örnek cevaplar: [`ex
 - TokenFlex ödeme kodu / QR tahsilat, OTP, Confirm, Rollback, Void, OIS harcama itirazı, gün sonu ve raporlama
 - Metropol kart + SMS OTP tahsilat, cüzdan seçimi, sorgu, iptal ve iade
 - Pluxee GSM + mobil ödeme kodu tahsilat, iade, kısmi iade ve teknik iptal
+- Ticket (Edenred) form tahsilat ve Inquiry teyidi
 - Akbank 3D Pay Hosting form tahsilat, sipariş dökümü, iptal ve iade
 - NestPay 3D Pay Hosting form, ORDERSTATUS sorgu, iptal, iade, ön provizyon ve capture
 - PayFor 3DHost form, OrderInquiry sorgu, Void iptal, Refund iade, PreAuth ve PostAuth
@@ -178,33 +179,33 @@ Bu bankalar ortak `PayForGateway` sınıfını kullanır. İlk sütun işlemin n
 
 ## Yemek kartları
 
-Setcard, Multinet, TokenFlex, Metropol ve Pluxee banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili yemek kartının o işlemi desteklediğini gösterir.
+Setcard, Multinet, TokenFlex, Metropol, Pluxee ve Ticket banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. İlk sütun işlemin ne yaptığını, parantez içi `PaymentClient` metodunu gösterir. `Evet` ilgili yemek kartının o işlemi desteklediğini gösterir.
 
-| İşlem | Setcard | Multinet | TokenFlex | Metropol | Pluxee |
-|-------|---------|----------|-----------|----------|--------|
-| Satış (`pay`) | Evet | Evet | Evet | Evet | Evet |
-| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet | Evet | — | — | — |
-| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet | Evet | — | — | — |
-| Provizyon kapama (`capture`) | — | — | Evet | — | — |
-| İptal (`cancel`) | — | — | Evet | Evet | — |
-| İade (`refund`) | Evet | Evet | Evet | Evet | Evet |
-| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet | Evet |
-| Teknik iptal (`reversal`) | Evet | Evet | — | — | Evet |
-| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet | — |
-| OTP doğrulama (`verifyOtp`) | — | — | Evet | Evet | — |
-| OTP yeniden gönderme (`resendOtp`) | — | — | Evet | Evet | — |
-| Detaylı işlem sorgulama (`queryDetailed`) | Evet | — | — | — | — |
-| Mutabakat özeti (`settlement`) | — | — | Evet | — | — |
-| Mutabakat detayı (`settlementDetail`) | — | — | Evet | — | — |
-| Açık gün sonu sorgulama (`openBatch`) | — | — | Evet | — | — |
-| Gün sonu (`eod`) | — | — | Evet | — | — |
-| Batch özeti (`batchSummary`) | — | — | Evet | — | — |
-| Batch işlem listesi (`batchTransactions`) | — | — | Evet | — | — |
-| Günlük işlem listesi (`transactionsByDate`) | — | — | Evet | — | — |
-| Tarih aralığı işlem listesi (`allTransactionsByDateRange`) | — | — | Evet | — | — |
-| Application dışı işlem listesi (`nonApplicationTransactions`) | — | — | Evet | — | — |
-| Servis sağlık kontrolü (`healthCheck`) | — | — | Evet | — | — |
-| Kullanılabilir cüzdan listesi (`usableWallets`) | — | — | — | Evet | — |
+| İşlem | Setcard | Multinet | TokenFlex | Metropol | Pluxee | Ticket |
+|-------|---------|----------|-----------|----------|--------|--------|
+| Satış (`pay`) | Evet | Evet | Evet | Evet | Evet | Evet |
+| Ortak ödeme formu oluşturma (`createPaymentForm`) | Evet | Evet | — | — | — | Evet |
+| Ortak ödeme formu dönüş doğrulama (`verifyPaymentForm`) | Evet | Evet | — | — | — | Evet |
+| Provizyon kapama (`capture`) | — | — | Evet | — | — | — |
+| İptal (`cancel`) | — | — | Evet | Evet | — | — |
+| İade (`refund`) | Evet | Evet | Evet | Evet | Evet | — |
+| Kısmi iade (`partialRefund`) | Evet | Evet | Evet | Evet | Evet | — |
+| Teknik iptal (`reversal`) | Evet | Evet | — | — | Evet | — |
+| İşlem sorgulama (`query`) | Evet | Evet | Evet | Evet | — | Evet |
+| OTP doğrulama (`verifyOtp`) | — | — | Evet | Evet | — | — |
+| OTP yeniden gönderme (`resendOtp`) | — | — | Evet | Evet | — | — |
+| Detaylı işlem sorgulama (`queryDetailed`) | Evet | — | — | — | — | — |
+| Mutabakat özeti (`settlement`) | — | — | Evet | — | — | — |
+| Mutabakat detayı (`settlementDetail`) | — | — | Evet | — | — | — |
+| Açık gün sonu sorgulama (`openBatch`) | — | — | Evet | — | — | — |
+| Gün sonu (`eod`) | — | — | Evet | — | — | — |
+| Batch özeti (`batchSummary`) | — | — | Evet | — | — | — |
+| Batch işlem listesi (`batchTransactions`) | — | — | Evet | — | — | — |
+| Günlük işlem listesi (`transactionsByDate`) | — | — | Evet | — | — | — |
+| Tarih aralığı işlem listesi (`allTransactionsByDateRange`) | — | — | Evet | — | — | — |
+| Application dışı işlem listesi (`nonApplicationTransactions`) | — | — | Evet | — | — | — |
+| Servis sağlık kontrolü (`healthCheck`) | — | — | Evet | — | — | — |
+| Kullanılabilir cüzdan listesi (`usableWallets`) | — | — | — | Evet | — | — |
 
 ## Harici Ödeme Kuruluşu
 
@@ -304,7 +305,7 @@ iyzico, PayTR, Param, Tosla ve Sipay banka sanal POS’u değildir. Aşağıdaki
 | Talimat pasifleştirme (`instructionDeactivate`) | — | — | Evet | — | — |
 | Talimat kart şifreleme (`encryptInstructionCard`) | — | — | Evet | — | — |
 
-Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet, TokenFlex, Metropol ve Pluxee yalnızca TRY kabul eder. Yeni Akbank bu beş para birimini kabul eder. Vakıfbank istekte `currency` olarak `VakifbankCurrency` değerini alır; verilmezse `TRY` gider. Garanti ve Vakıf Katılım `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Garanti istekte `GarantiCurrency` değerini alır; RUB bankaya `810` gider. Vakıf Katılım istekte `VakifKatilimCurrency` değerini alır; RUB bankaya `0810` gider. NestPay ve PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. NestPay istekte `currency` olarak `NestPayCurrency` değerini alır; verilmezse `TRY` gider. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. Kuveyt istekte `KuveytCurrency` değerini alır; verilmezse `TRY` gider. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider. PayTR `TRY`, `USD`, `EUR`, `GBP` ve `RUB` kabul eder. PayTR istekte `PayTrCurrency` değerini alır; TRY PayTR’ye `TL` gider. Param `TRY`, `USD`, `EUR` ve `GBP` kabul eder. Param istekte `ParamCurrency` değerini alır. Tosla `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Tosla istekte `ToslaCurrency` değerini alır; Tosla’ya ISO sayısal kod gider. Sipay `TRY`, `USD` ve `EUR` kabul eder. Sipay istekte `SipayCurrency` değerini alır; verilmezse `TRY` gider.
+Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet, TokenFlex, Metropol, Pluxee ve Ticket yalnızca TRY kabul eder. Yeni Akbank bu beş para birimini kabul eder. Vakıfbank istekte `currency` olarak `VakifbankCurrency` değerini alır; verilmezse `TRY` gider. Garanti ve Vakıf Katılım `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Garanti istekte `GarantiCurrency` değerini alır; RUB bankaya `810` gider. Vakıf Katılım istekte `VakifKatilimCurrency` değerini alır; RUB bankaya `0810` gider. NestPay ve PayFor `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. NestPay istekte `currency` olarak `NestPayCurrency` değerini alır; verilmezse `TRY` gider. PayFor istekte `currency` olarak `PayForCurrency` değerini alır; verilmezse `TRY` gider. `TL`, `TRY` sayılır. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. Kuveyt istekte `KuveytCurrency` değerini alır; verilmezse `TRY` gider. iyzico `TRY`, `USD`, `EUR`, `GBP`, `CHF`, `NOK` ve `RUB` kabul eder. iyzico istekte `currency` olarak `IyzicoCurrency` değerini alır; verilmezse `TRY` gider. PayTR `TRY`, `USD`, `EUR`, `GBP` ve `RUB` kabul eder. PayTR istekte `PayTrCurrency` değerini alır; TRY PayTR’ye `TL` gider. Param `TRY`, `USD`, `EUR` ve `GBP` kabul eder. Param istekte `ParamCurrency` değerini alır. Tosla `TRY`, `USD`, `EUR`, `GBP`, `JPY` ve `RUB` kabul eder. Tosla istekte `ToslaCurrency` değerini alır; Tosla’ya ISO sayısal kod gider. Sipay `TRY`, `USD` ve `EUR` kabul eder. Sipay istekte `SipayCurrency` değerini alır; verilmezse `TRY` gider.
 
 ## Dokümanlar ve örnekler
 
@@ -318,6 +319,7 @@ Config, tahsilat akışı, uçlar ve test ortamı her kuruluşun kendi dosyasın
 | TokenFlex | [`readme/tokenflex.md`](readme/tokenflex.md) | [`example/tokenflex.php`](example/tokenflex.php) |
 | Metropol | [`readme/metropol.md`](readme/metropol.md) | [`example/metropol.php`](example/metropol.php) |
 | Pluxee | [`readme/pluxee.md`](readme/pluxee.md) | [`example/pluxee.php`](example/pluxee.php) |
+| Ticket | [`readme/ticket.md`](readme/ticket.md) | [`example/ticket.php`](example/ticket.php) |
 | Akbank | [`readme/akbank.md`](readme/akbank.md) | [`example/akbank.php`](example/akbank.php) |
 | Akbank NestPay | [`readme/akbank-nestpay.md`](readme/akbank-nestpay.md) | [`example/akbank_nestpay.php`](example/akbank_nestpay.php) |
 | İş Bankası NestPay | [`readme/isbank-nestpay.md`](readme/isbank-nestpay.md) | [`example/isbank_nestpay.php`](example/isbank_nestpay.php) |
