@@ -11,6 +11,9 @@ declare(strict_types=1);
  *
  * Canlı istek yalnızca kimlik bilgileri ve MULTINET_RUN_EXAMPLES=1 varken gider.
  * Yorum satırlarındaki çıktılar örnek response DTO değerleridir.
+ *
+ * Tek tahsilat için createPaymentForm() veya pay() kullanın; ikisini aynı
+ * order.id ile art arda çağırmayın. transferClientRequestRefNo benzersiz olmalıdır.
  */
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -79,6 +82,15 @@ if ($token !== '') {
     $config['password'] = $password;
 }
 
+$paymentUrl = getenv('MULTINET_PAYMENT_URL') ?: '';
+$apiBaseUrl = getenv('MULTINET_API_BASE_URL') ?: '';
+if ($paymentUrl !== '') {
+    $config['payment_url'] = $paymentUrl;
+}
+if ($apiBaseUrl !== '') {
+    $config['api_base_url'] = $apiBaseUrl;
+}
+
 $client = PaymentClient::multinet($config);
 
 // ---------------------------------------------------------------------------
@@ -94,20 +106,26 @@ $form = $client->createPaymentForm(new PaymentFormRequest(
 // PaymentFormResponse örneği:
 // action: https://test-multinet-webpos-merchant.inventiv.services/ThreeDPayment/ThreeDPayment
 // orderId: order-1001
+// amount: 1000
 // fields.requestId: aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee
 // fields.transferClientRequestRefNo: order-1001
 // html: <form method="post" action="...ThreeDPayment">...</form>
+$requestId = $form->fields['requestId'];
 echo $form->html;
 
-$pending = $client->pay(new PaymentRequest(
-    amount: $amount,
-    order: new Order($orderId),
-));
+// Alternatif: pay() aynı formu raw içinde döner. Ayrı bir sipariş no kullanın.
+// $pending = $client->pay(new PaymentRequest(
+//     amount: $amount,
+//     order: new Order('order-1002'),
+// ));
 // PaymentResponse örneği:
 // success: true
 // status: pending
-// orderId: order-1001
-echo $pending->status->value . PHP_EOL;
+// orderId: order-1002
+// raw.html: <form method="post" action="...ThreeDPayment">...</form>
+// raw.requestId: bbbbbbbb-cccc-4ddd-8eee-ffffffffffff
+// raw.transferClientRequestRefNo: order-1002
+// echo $pending->raw['html'];
 
 if ($_GET !== [] || $_POST !== []) {
     $payload = $_POST !== [] ? $_POST : $_GET;
@@ -115,16 +133,25 @@ if ($_GET !== [] || $_POST !== []) {
         payload: $payload,
         orderId: $orderId,
         amount: $amount,
-        requestId: $form->fields['requestId'],
+        requestId: $requestId,
     ));
     // PaymentResponse örneği:
     // success: true
     // status: paid
     // transactionId: 59524257
     echo $paid->status->value . PHP_EOL;
+} else {
+    // Tarayıcı dönmezse boş payload ile sorguya düşülür.
+    $paid = $client->verifyPaymentForm(new PaymentFormVerifyRequest(
+        payload: [],
+        orderId: $orderId,
+        amount: $amount,
+    ));
+    // Kayıt yoksa: success=false, status=pending, resultCode=65510
+    echo $paid->status->value . PHP_EOL;
 }
 
-// Tarayıcı dönmezse sorgu. Kayıt yoksa 65510 pending sayılır.
+// Sorgu. 65510 / 22161 pending sayılır. amount verilirse tutar eşleşmelidir.
 $query = $client->query(new QueryRequest(
     orderId: $orderId,
     amount: $amount,
@@ -134,12 +161,17 @@ $query = $client->query(new QueryRequest(
 // pending: false
 // status: paid
 // transactions: [
-//   [orderId: order-1001, transactionid: 59524257, cancelable: true, isRefundable: true]
+//   [orderId: order-1001, transactionid: 59524257, amount: 1000, cancelable: true, isRefundable: true]
 // ]
 echo ($query->status ?? '') . PHP_EOL;
 
+if (!$query->success) {
+    return;
+}
+
 $transactionId = (string) ($query->transactions[0]['transactionid'] ?? '');
 
+// İade ancak satış paid olduktan sonra denenir.
 $partial = $client->partialRefund(new PartialRefundRequest(
     referenceTransactionId: $transactionId,
     amount: 500,
@@ -149,21 +181,23 @@ $partial = $client->partialRefund(new PartialRefundRequest(
 // success: true
 // status: refunded
 // transactionId: 7001
+echo $partial->status->value . PHP_EOL;
 
-$refund = $client->refund(new RefundRequest(
-    referenceTransactionId: $transactionId,
-    orderId: $orderId,
-));
+// Kalan tutar için tam iade / iptal ayrı bir satışta denenmelidir.
+// $refund = $client->refund(new RefundRequest(
+//     referenceTransactionId: $transactionId,
+//     orderId: $orderId,
+// ));
 // RefundResponse örneği:
 // success: true
 // status: cancelled | refunded
 // transactionId: 7001
 
-$reversal = $client->reversal(new ReversalRequest(
-    referenceTransactionId: $orderId,
-    orderId: $orderId,
-));
+// Teknik iptal client referansı ister; satış kaydı oluşmadan kullanılır.
+// $reversal = $client->reversal(new ReversalRequest(
+//     referenceTransactionId: 'order-1003',
+//     orderId: 'order-1003',
+// ));
 // ReversalResponse örneği:
 // success: true
 // status: reversed
-echo $partial->status->value . ' ' . $refund->status->value . ' ' . $reversal->status->value . PHP_EOL;

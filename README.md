@@ -83,7 +83,47 @@ Surcharge satış `pay()` üzerinden `surchargeAmount` ile yapılır. Half secur
 
 Setcard `pay()` kart istemez; `order.id` zorunludur. Cevap `status=pending` döner, QR `qrCode` alanındadır. Tahsilat `query()` ile kesinleşir; `orderId` ve `amount` gerekir. `PAY00001` pending sayılır. İade `refund()` / `partialRefund()` ile yapılır; `referenceTransactionId` OrderQuery `transactionid`, ayrıca `orderId` gerekir. Kısmi iade tutarı iade edilecek tutardır. Teknik iptal `reversal()` ile aynı referans ve `orderId` ister. `queryDetailed()` satış, iade ve net tutarı minor unit olarak döner; `orderId` yeterlidir. Web 1.2 için `createPaymentForm()` HTML form üretir; `verifyPaymentForm()` callback hash’ini doğrular ve `OrderQuery` ile teyit eder.
 
-Multinet `pay()` ve `createPaymentForm()` kart istemez. Kart, cüzdan ve OTP Multinet 3D sayfasında alınır. `pay()` için config `success_url` / `error_url` gerekir; cevap `status=pending` döner, form `raw` içindedir. Çağıran `fields.requestId` ve `fields.transferClientRequestRefNo` saklamalıdır. `verifyPaymentForm()` `hasError`, `resultCode`, `responseSign` ve kayıtlı `requestId` doğrular; ardından `GetValidTransactionInfo` ile teyit eder. Sorgu henüz kayıt bulamazsa cevap `pending` kalır. Callback yoksa boş `payload` ile aynı sorguya düşer. Sorgu başarısı `ResultCode=0`, `State=1` ve `Process=1` ister; `amount` verilmişse tutar da eşleşmelidir. `65510` pending sayılır. İade önce sorgu yapar: parçalı `reason=9`, tam tutar ve `Cancelable` ise `reason=2`, yalnızca `IsRefundable` ise `reason=4`. `reason=2` başarısız olur ve satış hâlâ iade edilebilirse `reason=4` bir kez daha denenir. Teknik iptal `reversal()` client referansı ister (`reason=3`). Config’te `token` varsa Login atlanır; yoksa `app_token` + `email` + `password` ile UserToken alınır.
+Multinet `pay()` ve `createPaymentForm()` kart istemez. Kart, cüzdan ve OTP Multinet 3D sayfasında alınır. Aynı `order.id` / `transferClientRequestRefNo` ikinci kez kullanılmamalıdır.
+
+Önerilen config:
+
+```php
+PaymentClient::multinet([
+    'merchant_id' => '...',          // 6 haneye tamamlanır
+    'terminal_id' => '...',
+    'salt_key' => '...',
+    'merchant_product_id' => 142,    // varsayılan 142
+    'test_mode' => true,
+    'timeout' => 30,
+    'success_url' => 'https://merchant.example/ok',  // pay() için gerekli
+    'error_url' => 'https://merchant.example/fail',
+    // hazır UserToken varsa Login atlanır
+    'token' => null,
+    // token yoksa Login gerekir
+    'app_token' => '...',
+    'email' => '...',
+    'password' => '...',
+    // isteğe bağlı uç override
+    'payment_url' => null,
+    'api_base_url' => null,
+]);
+```
+
+Tutar SDK’da minor unit’tir: `1000` = 10.00 TL. Multinet’e `1000TRY` gider. `merchant_id` kısa ise soldan `0` ile 6 haneye tamamlanır.
+
+`createPaymentForm()` HTML form döner. `fields.requestId` ve `fields.transferClientRequestRefNo` saklanmalıdır. `pay()` aynı formu üretir; cevap `status=pending` olur, HTML `raw['html']`, takip id `raw['requestId']` içindedir. `pay()` için config `success_url` / `error_url` HTTPS olmalıdır.
+
+`verifyPaymentForm()` `hasError`, `resultCode`, `responseSign` ve kayıtlı `requestId` doğrular; ardından `GetValidTransactionInfo` ile teyit eder. Sorgu henüz kayıt bulamazsa cevap `pending` kalır. Callback yoksa boş `payload` ile aynı sorguya düşer:
+
+```php
+$client->verifyPaymentForm(new PaymentFormVerifyRequest(
+    payload: [],
+    orderId: $orderId,
+    amount: 1000,
+));
+```
+
+Sorgu başarısı `ResultCode=0`, `State=1` ve `Process=1` ister; `amount` verilmişse tutar da eşleşmelidir. `65510` ve `22161` pending sayılır. İade önce sorgu yapar: parçalı `reason=9`, tam tutar ve `Cancelable` ise `reason=2`, yalnızca `IsRefundable` ise `reason=4`. `reason=2` başarısız olur ve satış hâlâ iade edilebilirse `reason=4` bir kez daha denenir. Teknik iptal `reversal()` client referansı ister (`reason=3`).
 
 Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard ve Multinet yalnızca TRY kabul eder.
 
