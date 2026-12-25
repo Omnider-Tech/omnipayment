@@ -1,0 +1,508 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OmniPayment;
+
+use OmniPayment\Contracts\PaymentGatewayInterface;
+use OmniPayment\Contracts\SupportsAgriculture;
+use OmniPayment\Contracts\SupportsCampaignQuery;
+use OmniPayment\Contracts\SupportsCancel;
+use OmniPayment\Contracts\SupportsCapture;
+use OmniPayment\Contracts\SupportsCardDeletion;
+use OmniPayment\Contracts\SupportsCardList;
+use OmniPayment\Contracts\SupportsCardVerification;
+use OmniPayment\Contracts\SupportsInstallmentQuery;
+use OmniPayment\Contracts\SupportsPoints;
+use OmniPayment\Contracts\SupportsRecurring;
+use OmniPayment\Contracts\SupportsPartialRefund;
+use OmniPayment\Contracts\SupportsPaymentForm;
+use OmniPayment\Contracts\SupportsPreAuth;
+use OmniPayment\Contracts\SupportsQuery;
+use OmniPayment\Contracts\SupportsQueryDetailed;
+use OmniPayment\Contracts\SupportsRefund;
+use OmniPayment\Contracts\SupportsReversal;
+use OmniPayment\Contracts\SupportsSettlementQuery;
+use OmniPayment\Contracts\SupportsThreeD;
+use OmniPayment\Contracts\SupportsTokenization;
+use OmniPayment\Exceptions\GatewayException;
+use OmniPayment\Gateways\Setcard\SetcardGateway;
+use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
+use OmniPayment\Models\Request\AgricultureCardRequest;
+use OmniPayment\Models\Request\AgricultureFlexRefundRequest;
+use OmniPayment\Models\Request\AgricultureFlexSaleRequest;
+use OmniPayment\Models\Request\AgricultureSaleRequest;
+use OmniPayment\Models\Request\CampaignQueryRequest;
+use OmniPayment\Models\Request\CancelRequest;
+use OmniPayment\Models\Request\CardVerificationRequest;
+use OmniPayment\Models\Request\CaptureRequest;
+use OmniPayment\Models\Request\CreateCustomerRequest;
+use OmniPayment\Models\Request\DeleteCardRequest;
+use OmniPayment\Models\Request\InstallmentQueryRequest;
+use OmniPayment\Models\Request\ListCardsRequest;
+use OmniPayment\Models\Request\OpenBatchRequest;
+use OmniPayment\Models\Request\PartialRefundRequest;
+use OmniPayment\Models\Request\PaymentFormRequest;
+use OmniPayment\Models\Request\PaymentFormVerifyRequest;
+use OmniPayment\Models\Request\PaymentRequest;
+use OmniPayment\Models\Request\PointQueryRequest;
+use OmniPayment\Models\Request\PointSaleRequest;
+use OmniPayment\Models\Request\PreAuthRequest;
+use OmniPayment\Models\Request\QueryDetailedRequest;
+use OmniPayment\Models\Request\QueryRequest;
+use OmniPayment\Models\Request\RecurringQueryRequest;
+use OmniPayment\Models\Request\RecurringRequest;
+use OmniPayment\Models\Request\RecurringUpdateRequest;
+use OmniPayment\Models\Request\RefundRequest;
+use OmniPayment\Models\Request\ReversalRequest;
+use OmniPayment\Models\Request\SettlementDetailRequest;
+use OmniPayment\Models\Request\SettlementRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
+use OmniPayment\Models\Request\TokenizeRequest;
+use OmniPayment\Models\Request\UpdateCardRequest;
+use OmniPayment\Models\Request\VerifyRequest;
+use OmniPayment\Models\Response\AgricultureLimitResponse;
+use OmniPayment\Models\Response\AgriculturePlanResponse;
+use OmniPayment\Models\Response\CampaignQueryResponse;
+use OmniPayment\Models\Response\CancelResponse;
+use OmniPayment\Models\Response\CardVerificationResponse;
+use OmniPayment\Models\Response\CaptureResponse;
+use OmniPayment\Models\Response\CustomerResponse;
+use OmniPayment\Models\Response\DeleteCardResponse;
+use OmniPayment\Models\Response\InstallmentQueryResponse;
+use OmniPayment\Models\Response\ListCardsResponse;
+use OmniPayment\Models\Response\OpenBatchResponse;
+use OmniPayment\Models\Response\PartialRefundResponse;
+use OmniPayment\Models\Response\PaymentFormResponse;
+use OmniPayment\Models\Response\PaymentResponse;
+use OmniPayment\Models\Response\PointQueryResponse;
+use OmniPayment\Models\Response\PreAuthResponse;
+use OmniPayment\Models\Response\QueryDetailedResponse;
+use OmniPayment\Models\Response\QueryResponse;
+use OmniPayment\Models\Response\RecurringQueryResponse;
+use OmniPayment\Models\Response\RecurringUpdateResponse;
+use OmniPayment\Models\Response\RefundResponse;
+use OmniPayment\Models\Response\ReversalResponse;
+use OmniPayment\Models\Response\SettlementDetailResponse;
+use OmniPayment\Models\Response\SettlementResponse;
+use OmniPayment\Models\Response\ThreeDFormResponse;
+use OmniPayment\Models\Response\TokenizeResponse;
+use OmniPayment\Models\Response\VerifyResponse;
+
+final class PaymentClient
+{
+    public function __construct(
+        private readonly PaymentGatewayInterface $gateway,
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function vakifbank(array $config, array $options = []): self
+    {
+        return new self(new VakifbankGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function setcard(array $config, array $options = []): self
+    {
+        return new self(new SetcardGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function make(string $gateway, array $config, array $options = []): self
+    {
+        /** @var array<string, class-string<PaymentGatewayInterface>> $gateways */
+        $gateways = require __DIR__ . '/Config/gateways.php';
+
+        if (!isset($gateways[$gateway])) {
+            throw new GatewayException("Unknown gateway [{$gateway}].");
+        }
+
+        $class = $gateways[$gateway];
+
+        return new self(new $class($config, $options));
+    }
+
+    public function gateway(): PaymentGatewayInterface
+    {
+        return $this->gateway;
+    }
+
+    public function pay(PaymentRequest $request): PaymentResponse
+    {
+        return $this->gateway->pay($request);
+    }
+
+    public function refund(RefundRequest $request): RefundResponse
+    {
+        $this->assertCapability(SupportsRefund::class);
+
+        /** @var PaymentGatewayInterface&SupportsRefund $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->refund($request);
+    }
+
+    public function partialRefund(PartialRefundRequest $request): PartialRefundResponse
+    {
+        $this->assertCapability(SupportsPartialRefund::class);
+
+        /** @var PaymentGatewayInterface&SupportsPartialRefund $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->partialRefund($request);
+    }
+
+    public function cancel(CancelRequest $request): CancelResponse
+    {
+        $this->assertCapability(SupportsCancel::class);
+
+        /** @var PaymentGatewayInterface&SupportsCancel $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->cancel($request);
+    }
+
+    public function reversal(ReversalRequest $request): ReversalResponse
+    {
+        $this->assertCapability(SupportsReversal::class);
+
+        /** @var PaymentGatewayInterface&SupportsReversal $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->reversal($request);
+    }
+
+    public function query(QueryRequest $request): QueryResponse
+    {
+        $this->assertCapability(SupportsQuery::class);
+
+        /** @var PaymentGatewayInterface&SupportsQuery $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->query($request);
+    }
+
+    public function queryDetailed(QueryDetailedRequest $request): QueryDetailedResponse
+    {
+        $this->assertCapability(SupportsQueryDetailed::class);
+
+        /** @var PaymentGatewayInterface&SupportsQueryDetailed $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->queryDetailed($request);
+    }
+
+    public function settlement(SettlementRequest $request): SettlementResponse
+    {
+        $this->assertCapability(SupportsSettlementQuery::class);
+
+        /** @var PaymentGatewayInterface&SupportsSettlementQuery $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->settlement($request);
+    }
+
+    public function settlementDetail(SettlementDetailRequest $request): SettlementDetailResponse
+    {
+        $this->assertCapability(SupportsSettlementQuery::class);
+
+        /** @var PaymentGatewayInterface&SupportsSettlementQuery $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->settlementDetail($request);
+    }
+
+    public function openBatch(?OpenBatchRequest $request = null): OpenBatchResponse
+    {
+        $this->assertCapability(SupportsSettlementQuery::class);
+
+        /** @var PaymentGatewayInterface&SupportsSettlementQuery $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->openBatch($request);
+    }
+
+    public function capture(CaptureRequest $request): CaptureResponse
+    {
+        $this->assertCapability(SupportsCapture::class);
+
+        /** @var PaymentGatewayInterface&SupportsCapture $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->capture($request);
+    }
+
+    public function preAuth(PreAuthRequest $request): PreAuthResponse
+    {
+        $this->assertCapability(SupportsPreAuth::class);
+
+        /** @var PaymentGatewayInterface&SupportsPreAuth $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->preAuth($request);
+    }
+
+    public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
+    {
+        $this->assertCapability(SupportsThreeD::class);
+
+        /** @var PaymentGatewayInterface&SupportsThreeD $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->createThreeDForm($request);
+    }
+
+    public function verify(VerifyRequest $request): VerifyResponse
+    {
+        $this->assertCapability(SupportsThreeD::class);
+
+        /** @var PaymentGatewayInterface&SupportsThreeD $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->verify($request);
+    }
+
+    public function createPaymentForm(PaymentFormRequest $request): PaymentFormResponse
+    {
+        $this->assertCapability(SupportsPaymentForm::class);
+
+        /** @var PaymentGatewayInterface&SupportsPaymentForm $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->createPaymentForm($request);
+    }
+
+    public function verifyPaymentForm(PaymentFormVerifyRequest $request): PaymentResponse
+    {
+        $this->assertCapability(SupportsPaymentForm::class);
+
+        /** @var PaymentGatewayInterface&SupportsPaymentForm $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->verifyPaymentForm($request);
+    }
+
+    public function createCustomer(CreateCustomerRequest $request): CustomerResponse
+    {
+        $this->assertCapability(SupportsTokenization::class);
+
+        /** @var PaymentGatewayInterface&SupportsTokenization $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->createCustomer($request);
+    }
+
+    public function updateCustomer(CreateCustomerRequest $request): CustomerResponse
+    {
+        $this->assertCapability(SupportsTokenization::class);
+
+        /** @var PaymentGatewayInterface&SupportsTokenization $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->updateCustomer($request);
+    }
+
+    public function tokenize(TokenizeRequest $request): TokenizeResponse
+    {
+        $this->assertCapability(SupportsTokenization::class);
+
+        /** @var PaymentGatewayInterface&SupportsTokenization $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->tokenize($request);
+    }
+
+    public function updateCard(UpdateCardRequest $request): TokenizeResponse
+    {
+        $this->assertCapability(SupportsTokenization::class);
+
+        /** @var PaymentGatewayInterface&SupportsTokenization $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->updateCard($request);
+    }
+
+    public function deleteCard(DeleteCardRequest $request): DeleteCardResponse
+    {
+        $this->assertCapability(SupportsCardDeletion::class);
+
+        /** @var PaymentGatewayInterface&SupportsCardDeletion $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->deleteCard($request);
+    }
+
+    public function listCards(ListCardsRequest $request): ListCardsResponse
+    {
+        $this->assertCapability(SupportsCardList::class);
+
+        /** @var PaymentGatewayInterface&SupportsCardList $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->listCards($request);
+    }
+
+    public function queryInstallments(InstallmentQueryRequest $request): InstallmentQueryResponse
+    {
+        $this->assertCapability(SupportsInstallmentQuery::class);
+
+        /** @var PaymentGatewayInterface&SupportsInstallmentQuery $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->queryInstallments($request);
+    }
+
+    public function vftPay(PaymentRequest $request): PaymentResponse
+    {
+        $this->assertCapability(SupportsInstallmentQuery::class);
+
+        /** @var PaymentGatewayInterface&SupportsInstallmentQuery $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->vftPay($request);
+    }
+
+    public function queryPoints(PointQueryRequest $request): PointQueryResponse
+    {
+        $this->assertCapability(SupportsPoints::class);
+
+        /** @var PaymentGatewayInterface&SupportsPoints $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->queryPoints($request);
+    }
+
+    public function payWithPoints(PointSaleRequest $request): PaymentResponse
+    {
+        $this->assertCapability(SupportsPoints::class);
+
+        /** @var PaymentGatewayInterface&SupportsPoints $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->payWithPoints($request);
+    }
+
+    public function agricultureSale(AgricultureSaleRequest $request): PaymentResponse
+    {
+        $this->assertCapability(SupportsAgriculture::class);
+
+        /** @var PaymentGatewayInterface&SupportsAgriculture $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->agricultureSale($request);
+    }
+
+    public function agricultureFlexSale(AgricultureFlexSaleRequest $request): PaymentResponse
+    {
+        $this->assertCapability(SupportsAgriculture::class);
+
+        /** @var PaymentGatewayInterface&SupportsAgriculture $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->agricultureFlexSale($request);
+    }
+
+    public function agricultureLimit(AgricultureCardRequest $request): AgricultureLimitResponse
+    {
+        $this->assertCapability(SupportsAgriculture::class);
+
+        /** @var PaymentGatewayInterface&SupportsAgriculture $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->agricultureLimit($request);
+    }
+
+    public function agriculturePlan(AgricultureCardRequest $request): AgriculturePlanResponse
+    {
+        $this->assertCapability(SupportsAgriculture::class);
+
+        /** @var PaymentGatewayInterface&SupportsAgriculture $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->agriculturePlan($request);
+    }
+
+    public function agricultureFlexRefund(AgricultureFlexRefundRequest $request): RefundResponse
+    {
+        $this->assertCapability(SupportsAgriculture::class);
+
+        /** @var PaymentGatewayInterface&SupportsAgriculture $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->agricultureFlexRefund($request);
+    }
+
+    public function createRecurring(RecurringRequest $request): PaymentResponse
+    {
+        $this->assertCapability(SupportsRecurring::class);
+
+        /** @var PaymentGatewayInterface&SupportsRecurring $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->createRecurring($request);
+    }
+
+    public function queryRecurring(RecurringQueryRequest $request): RecurringQueryResponse
+    {
+        $this->assertCapability(SupportsRecurring::class);
+
+        /** @var PaymentGatewayInterface&SupportsRecurring $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->queryRecurring($request);
+    }
+
+    public function updateRecurring(RecurringUpdateRequest $request): RecurringUpdateResponse
+    {
+        $this->assertCapability(SupportsRecurring::class);
+
+        /** @var PaymentGatewayInterface&SupportsRecurring $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->updateRecurring($request);
+    }
+
+    public function verifyCard(CardVerificationRequest $request): CardVerificationResponse
+    {
+        $this->assertCapability(SupportsCardVerification::class);
+
+        /** @var PaymentGatewayInterface&SupportsCardVerification $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->verifyCard($request);
+    }
+
+    public function queryCampaigns(?CampaignQueryRequest $request = null): CampaignQueryResponse
+    {
+        $this->assertCapability(SupportsCampaignQuery::class);
+
+        /** @var PaymentGatewayInterface&SupportsCampaignQuery $gateway */
+        $gateway = $this->gateway;
+
+        return $gateway->queryCampaigns($request);
+    }
+
+    /**
+     * @param class-string $capability
+     */
+    private function assertCapability(string $capability): void
+    {
+        if (!$this->gateway instanceof $capability) {
+            throw new GatewayException(sprintf(
+                'Gateway [%s] does not support [%s].',
+                $this->gateway->name(),
+                $capability,
+            ));
+        }
+    }
+}

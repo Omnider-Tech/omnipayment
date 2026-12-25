@@ -1,0 +1,47 @@
+{
+  "name": "omnipayment/php",
+  "description": "PHP SDK for accepting domestic and international payments",
+  "version": "0.1.0",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "omnipayment",
+    "payment",
+    "payments",
+    "sdk",
+    "php",
+    "vakifbank"
+  ],
+  "authors": [
+    {
+      "name": "OmniPayment"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "ext-mbstring": "*",
+    "ext-simplexml": "*",
+    "guzzlehttp/guzzle": "^7.8",
+    "psr/http-client": "^1.0",
+    "psr/http-factory": "^1.0",
+    "psr/http-message": "^1.1 || ^2.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "OmniPayment\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "OmniPayment\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit"
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

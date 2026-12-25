@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OmniPayment\Models\Request;
+
+final class CancelRequest
+{
+    public function __construct(
+        public readonly string $referenceTransactionId,
+        public readonly ?string $clientIp = null,
+        public readonly ?string $transactionId = null,
+    ) {
+    }
+}

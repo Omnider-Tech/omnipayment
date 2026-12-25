@@ -1,0 +1,20 @@
+/vendor/
+composer.lock
+.phpunit.result.cache
+.phpunit.cache/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Local secrets — never commit
+.env
+.env.local
+.env.*.local
+*.pem
+*.p12
+credentials.json
+
+# Local agent notes and integration docs
+AGENTS.md
+docs/
