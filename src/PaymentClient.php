@@ -33,6 +33,7 @@ use OmniPayment\Gateways\EnparaPayfor\EnparaPayforGateway;
 use OmniPayment\Gateways\Garanti\GarantiGateway;
 use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
 use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
+use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
@@ -300,6 +301,15 @@ final class PaymentClient
     public static function vakifKatilim(array $config, array $options = []): self
     {
         return new self(new VakifKatilimGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function iyzico(array $config, array $options = []): self
+    {
+        return new self(new IyzicoGateway($config, $options));
     }
 
     /**

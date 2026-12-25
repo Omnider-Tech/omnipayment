@@ -6,13 +6,13 @@ Uygulama kodu bankaya özel XML, hash veya uç adresleriyle uğraşmaz. `Payment
 
 Bu paket bağımsızdır. Başka bir ürün veya SDK’ya bağlı değildir.
 
-İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard** ve **Multinet** eklendi. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır.
+İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard** ve **Multinet** eklendi. Sanal POS olarak **Akbank** (yeni JSON), **Garanti BBVA** (Garanti Virtual POS), **Kuveyt Türk** (Kuveyt POS) ve **Vakıf Katılım** ile NestPay bankaları vardır: Akbank NestPay, İş Bankası, Halkbank, Ziraat, TEB, QNB, ING, Şekerbank, Anadolubank. NestPay bankaları ortak `NestPayGateway` sınıfını kullanır. PayFor bankaları ortak `PayForGateway` sınıfını kullanır: QNB PayFor, Enpara, Ziraat Katılım. Eski QNB NestPay hesabı `qnb_nestpay` olarak kalır. Harici ödeme kuruluşu olarak **iyzico** vardır; banka tablosuna dahil değildir.
 
 Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 
 ## Ne sağlar
 
-- Tek `PaymentClient` ile banka / yemek kartı seçimi (`vakifbank`, `setcard`, `multinet`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`)
+- Tek `PaymentClient` ile banka / yemek kartı / ödeme kuruluşu seçimi (`vakifbank`, `setcard`, `multinet`, `akbank`, `garanti`, `kuveyt`, `vakif_katilim`, `akbank_nestpay`, `isbank_nestpay`, `halkbank_nestpay`, `ziraat_nestpay`, `teb_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `ingbank_nestpay`, `sekerbank_nestpay`, `anadolubank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `enpara_payfor`, `ziraat_katilim_payfor`, `iyzico`)
 - Tutarların minor unit tutulması (`1050` = 10.50)
 - 3D Secure, non-secure satış, ön provizyon, iptal, iade, sorgu
 - Bankaya özel yetenekler: taksit, kart saklama, puan, tarım kart, recurring, mutabakat
@@ -24,6 +24,7 @@ Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 - Garanti 3D Ortak Ödeme form, `orderinq` sorgu, `void` iptal, `refund` iade, `preauth` ve `postauth`
 - Kuveyt Türk 3D Model form, SOAP sorgu, iptal ve iade
 - Vakıf Katılım ortak ödeme form, sipariş sorgu, iptal, iade ve capture
+- iyzico Checkout Form, sipariş sorgu, iptal, iade, ön provizyon ve capture
 - Mock HTTP testleri; gerçek merchant şifresi, PAN ve CVV repoya girmez
 
 ## Gereksinimler
@@ -286,7 +287,66 @@ Vakıf Katılım config alanları: `merchant_id`, `customer_id`, `username`, `pa
 
 Vakıf Katılım tutarı minor unit gider: `14990`. Ortak ödeme formunda `HashPassword` gider; açık `password` konmaz. `verifyPaymentForm()` `MerchantOrderId` ve varsa `HashData` doğrular. Bankanın herkese açık test hesabı yoktur; test mağazası bankadan istenir. Kullanım: [`example/vakif_katilim.php`](example/vakif_katilim.php).
 
-Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet ve yeni Akbank yalnızca TRY kabul eder. NestPay, PayFor, Garanti ve Vakıf Katılım bu beş para birimini kabul eder. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder.
+## Harici Ödeme Kuruluşu
+
+iyzico banka sanal POS’u değildir. Aşağıdaki tabloya alınır; banka tablolarına dahil edilmez. `Evet` ilgili kuruluşun o metodu desteklediğini gösterir.
+
+| Metot | iyzico |
+|-------|--------|
+| `pay` | Evet |
+| `createThreeDForm` | — |
+| `verify` | — |
+| `createPaymentForm` | Evet |
+| `verifyPaymentForm` | Evet |
+| `preAuth` | Evet |
+| `capture` | Evet |
+| `cancel` | Evet |
+| `refund` | Evet |
+| `partialRefund` | Evet |
+| `reversal` | — |
+| `query` | Evet |
+| `queryDetailed` | — |
+| `queryInstallments` | — |
+| `vftPay` | — |
+| `createCustomer` | — |
+| `updateCustomer` | — |
+| `tokenize` | — |
+| `updateCard` | — |
+| `listCards` | — |
+| `deleteCard` | — |
+| `verifyCard` | — |
+| `queryCampaigns` | — |
+| `queryPoints` | — |
+| `payWithPoints` | — |
+| `agricultureSale` | — |
+| `agricultureFlexSale` | — |
+| `agricultureLimit` | — |
+| `agriculturePlan` | — |
+| `agricultureFlexRefund` | — |
+| `createRecurring` | — |
+| `queryRecurring` | — |
+| `updateRecurring` | — |
+| `settlement` | — |
+| `settlementDetail` | — |
+| `openBatch` | — |
+
+iyzico `pay()` ve `createPaymentForm()` kart istemez. Kart ve 3D Secure iyzico Checkout Form sayfasında alınır. `buyer` zorunludur; `createPaymentForm()` isteğinde veya config içinde verilir. Aynı `order.id` ikinci kez kullanılmamalıdır. İade, iptal, sorgu ve capture `paymentId` ister. `verifyPaymentForm()` callback `token` ile Checkout Form sonucunu alır; callback yoksa boş `payload` ile `payment/detail` sorgusuna düşer.
+
+iyzico config alanları: `api_key`, `secret_key`, `test_mode`, `timeout`, `locale` (`tr` / `en`), `client_ip`, `success_url` (`pay()` için gerekli), isteğe bağlı `error_url`, `api_base_url`, `buyer`, `billing_address`, `shipping_address`, `basket_items`, `enabled_installments`.
+
+iyzico tutarı ondalık gider: `14990` → `"149.90"`. İstekler `IYZWSv2` HMAC-SHA256 ile imzalanır; `secret_key` forma konmaz. Initialize cevabı `conversationId:token`, retrieve cevabı `paymentStatus:paymentId:currency:basketId:conversationId:paidPrice:price:token` ile doğrulanır. Kullanım: [`example/iyzico.php`](example/iyzico.php).
+
+### iyzico test ortamı
+
+`test_mode` açıkken istekler iyzico sandbox ortamına gider, para çekilmez. API anahtarları sandbox panelinden alınır; herkese açık ortak anahtar yoktur. Kart ve 3D Secure Checkout Form sayfasında girilir.
+
+| Alan | Değer |
+|------|--------|
+| API (`api_base_url`) | `https://sandbox-api.iyzipay.com` |
+| Sandbox paneli | `https://sandbox-merchant.iyzipay.com` |
+| Test kartı | `5528 7900 0000 0008`, son kullanma ileri bir tarih, CVV `123`, 3D şifresi `283126` |
+
+Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard, Multinet ve yeni Akbank yalnızca TRY kabul eder. NestPay, PayFor, Garanti ve Vakıf Katılım bu beş para birimini kabul eder. Kuveyt Türk `TRY`, `USD` ve `EUR` kabul eder. iyzico `TRY`, `USD`, `EUR` ve `GBP` kabul eder.
 
 ## Örnekler
 
@@ -313,6 +373,7 @@ Kod örnekleri yalnızca `example/` klasöründedir.
 | Garanti BBVA | [`example/garanti.php`](example/garanti.php) |
 | Kuveyt Türk | [`example/kuveyt.php`](example/kuveyt.php) |
 | Vakıf Katılım | [`example/vakif_katilim.php`](example/vakif_katilim.php) |
+| iyzico | [`example/iyzico.php`](example/iyzico.php) |
 
 ## Geliştirme
 

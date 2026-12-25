@@ -9,6 +9,7 @@ use OmniPayment\Gateways\EnparaPayfor\EnparaPayforGateway;
 use OmniPayment\Gateways\Garanti\GarantiGateway;
 use OmniPayment\Gateways\HalkbankNestpay\HalkbankNestpayGateway;
 use OmniPayment\Gateways\IngbankNestpay\IngbankNestpayGateway;
+use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\IsbankNestpay\IsbankNestpayGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
@@ -44,4 +45,5 @@ return [
     'garanti' => GarantiGateway::class,
     'kuveyt' => KuveytGateway::class,
     'vakif_katilim' => VakifKatilimGateway::class,
+    'iyzico' => IyzicoGateway::class,
 ];
