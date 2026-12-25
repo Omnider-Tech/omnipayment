@@ -6,17 +6,18 @@ Uygulama kodu bankaya özel XML, hash veya uç adresleriyle uğraşmaz. `Payment
 
 Bu paket bağımsızdır. Başka bir ürün veya SDK’ya bağlı değildir.
 
-İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard** eklendi. Diğer bankalar aynı tabloya ve aynı istemciye eklenecek.
+İlk uygulanan banka **Vakıfbank** (PayFlex / VPOS 7/24). Yemek kartı olarak **Setcard** ve **Multinet** eklendi. Diğer bankalar aynı tabloya ve aynı istemciye eklenecek.
 
 Kullanım örnekleri ve örnek cevaplar: [`example/`](example/).
 
 ## Ne sağlar
 
-- Tek `PaymentClient` ile banka / yemek kartı seçimi (`vakifbank`, `setcard`)
+- Tek `PaymentClient` ile banka / yemek kartı seçimi (`vakifbank`, `setcard`, `multinet`)
 - Tutarların minor unit tutulması (`1050` = 10.50)
 - 3D Secure, non-secure satış, ön provizyon, iptal, iade, sorgu
 - Bankaya özel yetenekler: taksit, kart saklama, puan, tarım kart, recurring, mutabakat
 - Setcard QR tahsilat, sipariş sorgu, iade, teknik iptal ve Web 1.2 form
+- Multinet 3D form tahsilat, işlem sorgu, iptal, iade ve teknik iptal
 - Mock HTTP testleri; gerçek merchant şifresi, PAN ve CVV repoya girmez
 
 ## Gereksinimler
@@ -37,44 +38,44 @@ Paket Packagist’te yayınlanana kadar yerel path ile kurulabilir.
 
 Yeni banka eklendiğinde bu tabloya bir sütun eklenir. `Evet` ilgili bankanın o metodu desteklediğini gösterir.
 
-| Metot | Vakıfbank | Setcard |
-|-------|-----------|---------|
-| `pay` | Evet | Evet |
-| `createThreeDForm` | Evet | — |
-| `verify` | Evet | — |
-| `createPaymentForm` | — | Evet |
-| `verifyPaymentForm` | — | Evet |
-| `preAuth` | Evet | — |
-| `capture` | Evet | — |
-| `cancel` | Evet | — |
-| `refund` | Evet | Evet |
-| `partialRefund` | Evet | Evet |
-| `reversal` | Evet | Evet |
-| `query` | Evet | Evet |
-| `queryDetailed` | — | Evet |
-| `queryInstallments` | Evet | — |
-| `vftPay` | Evet | — |
-| `createCustomer` | Evet | — |
-| `updateCustomer` | Evet | — |
-| `tokenize` | Evet | — |
-| `updateCard` | Evet | — |
-| `listCards` | Evet | — |
-| `deleteCard` | Evet | — |
-| `verifyCard` | Evet | — |
-| `queryCampaigns` | Evet | — |
-| `queryPoints` | Evet | — |
-| `payWithPoints` | Evet | — |
-| `agricultureSale` | Evet | — |
-| `agricultureFlexSale` | Evet | — |
-| `agricultureLimit` | Evet | — |
-| `agriculturePlan` | Evet | — |
-| `agricultureFlexRefund` | Evet | — |
-| `createRecurring` | Evet | — |
-| `queryRecurring` | Evet | — |
-| `updateRecurring` | Evet | — |
-| `settlement` | Evet | — |
-| `settlementDetail` | Evet | — |
-| `openBatch` | Evet | — |
+| Metot | Vakıfbank | Setcard | Multinet |
+|-------|-----------|---------|----------|
+| `pay` | Evet | Evet | Evet |
+| `createThreeDForm` | Evet | — | — |
+| `verify` | Evet | — | — |
+| `createPaymentForm` | — | Evet | Evet |
+| `verifyPaymentForm` | — | Evet | Evet |
+| `preAuth` | Evet | — | — |
+| `capture` | Evet | — | — |
+| `cancel` | Evet | — | — |
+| `refund` | Evet | Evet | Evet |
+| `partialRefund` | Evet | Evet | Evet |
+| `reversal` | Evet | Evet | Evet |
+| `query` | Evet | Evet | Evet |
+| `queryDetailed` | — | Evet | — |
+| `queryInstallments` | Evet | — | — |
+| `vftPay` | Evet | — | — |
+| `createCustomer` | Evet | — | — |
+| `updateCustomer` | Evet | — | — |
+| `tokenize` | Evet | — | — |
+| `updateCard` | Evet | — | — |
+| `listCards` | Evet | — | — |
+| `deleteCard` | Evet | — | — |
+| `verifyCard` | Evet | — | — |
+| `queryCampaigns` | Evet | — | — |
+| `queryPoints` | Evet | — | — |
+| `payWithPoints` | Evet | — | — |
+| `agricultureSale` | Evet | — | — |
+| `agricultureFlexSale` | Evet | — | — |
+| `agricultureLimit` | Evet | — | — |
+| `agriculturePlan` | Evet | — | — |
+| `agricultureFlexRefund` | Evet | — | — |
+| `createRecurring` | Evet | — | — |
+| `queryRecurring` | Evet | — | — |
+| `updateRecurring` | Evet | — | — |
+| `settlement` | Evet | — | — |
+| `settlementDetail` | Evet | — | — |
+| `openBatch` | Evet | — | — |
 
 Vakıfbank alt bayi işlemleri ayrı bir metot değildir; config içindeki `merchant_type` ve `sub_merchant_id` ile açılır.
 
@@ -82,7 +83,9 @@ Surcharge satış `pay()` üzerinden `surchargeAmount` ile yapılır. Half secur
 
 Setcard `pay()` kart istemez; `order.id` zorunludur. Cevap `status=pending` döner, QR `qrCode` alanındadır. Tahsilat `query()` ile kesinleşir; `orderId` ve `amount` gerekir. `PAY00001` pending sayılır. İade `refund()` / `partialRefund()` ile yapılır; `referenceTransactionId` OrderQuery `transactionid`, ayrıca `orderId` gerekir. Kısmi iade tutarı iade edilecek tutardır. Teknik iptal `reversal()` ile aynı referans ve `orderId` ister. `queryDetailed()` satış, iade ve net tutarı minor unit olarak döner; `orderId` yeterlidir. Web 1.2 için `createPaymentForm()` HTML form üretir; `verifyPaymentForm()` callback hash’ini doğrular ve `OrderQuery` ile teyit eder.
 
-Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard yalnızca TRY kabul eder.
+Multinet `pay()` ve `createPaymentForm()` kart istemez. Kart, cüzdan ve OTP Multinet 3D sayfasında alınır. `pay()` için config `success_url` / `error_url` gerekir; cevap `status=pending` döner, form `raw` içindedir. Çağıran `fields.requestId` ve `fields.transferClientRequestRefNo` saklamalıdır. `verifyPaymentForm()` `hasError`, `resultCode`, `responseSign` ve kayıtlı `requestId` doğrular; ardından `GetValidTransactionInfo` ile teyit eder. Sorgu henüz kayıt bulamazsa cevap `pending` kalır. Callback yoksa boş `payload` ile aynı sorguya düşer. Sorgu başarısı `ResultCode=0`, `State=1` ve `Process=1` ister; `amount` verilmişse tutar da eşleşmelidir. `65510` pending sayılır. İade önce sorgu yapar: parçalı `reason=9`, tam tutar ve `Cancelable` ise `reason=2`, yalnızca `IsRefundable` ise `reason=4`. `reason=2` başarısız olur ve satış hâlâ iade edilebilirse `reason=4` bir kez daha denenir. Teknik iptal `reversal()` client referansı ister (`reason=3`). Config’te `token` varsa Login atlanır; yoksa `app_token` + `email` + `password` ile UserToken alınır.
+
+Para birimleri: `TRY`, `USD`, `EUR`, `GBP`, `JPY`. Setcard ve Multinet yalnızca TRY kabul eder.
 
 ## Örnekler
 
@@ -92,6 +95,7 @@ Banka bazlı örnekler `example/` klasöründedir.
 |-------|--------|
 | Vakıfbank | [`example/vakifbank.php`](example/vakifbank.php) |
 | Setcard | [`example/setcard.php`](example/setcard.php) |
+| Multinet | [`example/multinet.php`](example/multinet.php) |
 
 ## Geliştirme
 

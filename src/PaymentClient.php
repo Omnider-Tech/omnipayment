@@ -26,6 +26,7 @@ use OmniPayment\Contracts\SupportsSettlementQuery;
 use OmniPayment\Contracts\SupportsThreeD;
 use OmniPayment\Contracts\SupportsTokenization;
 use OmniPayment\Exceptions\GatewayException;
+use OmniPayment\Gateways\Multinet\MultinetGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
 use OmniPayment\Gateways\Vakifbank\VakifbankGateway;
 use OmniPayment\Models\Request\AgricultureCardRequest;
@@ -112,6 +113,15 @@ final class PaymentClient
     public static function setcard(array $config, array $options = []): self
     {
         return new self(new SetcardGateway($config, $options));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $options
+     */
+    public static function multinet(array $config, array $options = []): self
+    {
+        return new self(new MultinetGateway($config, $options));
     }
 
     /**
