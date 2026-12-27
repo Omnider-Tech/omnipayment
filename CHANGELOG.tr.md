@@ -22,14 +22,15 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - PHP 8.2 Coverage işinden Codecov coverage yüklemesi ve README coverage rozeti.
 - `readme/en/` ve `readme/tr/` altında iki dilli İngilizce ve Türkçe dokümantasyon.
 - GitHub Private Vulnerability Reporting kullanan `SECURITY.md` ve `SECURITY.tr.md` güvenlik açığı bildirim politikası.
-- `.github/workflows/gitleaks.yml` içinde ücretsiz Gitleaks CLI secret taraması. Sabitlenen Gitleaks `8.30.1` kullanılır; Gitleaks Action veya lisans secret’ı yoktur. Workflow ayrı **Gitleaks Current** ve **Gitleaks History** işleri içerir. Bu workflow’un GitHub Actions doğrulaması pending durumundadır.
+- `.github/workflows/gitleaks.yml` içinde ücretsiz Gitleaks CLI secret taraması. Sabitlenen Gitleaks `8.30.1` kullanılır; Gitleaks Action veya lisans secret’ı yoktur. Workflow ayrı **Gitleaks Current** ve **Gitleaks History** işleri içerir. GitHub Actions doğrulamasında **Gitleaks Current** başarılı oldu. **Gitleaks History**, üç açık tarihî bulgu nedeniyle hâlâ başarısız olur.
 - iyzico hash testi UUID fixture’ı ve Akbank’ın herkese açık sandbox secret’ı için dar Gitleaks fingerprint istisnaları.
 - `store_key`, `merchant_secret`, `client_secret` ve `access_token` dahil bankacılık ve ödeme alanları için OmniPayment Gitleaks kimlik bilgisi kuralları.
 - Listelenen test dosyalarında zaten bulunan doğrulanmış dummy kimlik bilgileri için kurala özel Gitleaks AND allowlist’leri.
 - iyzico BKM başlatma ve sorgulama metotları: `initializeBkm()` ve `retrieveBkm()`.
 - iyzico blacklist metotları: `addBlacklistedCard()`, `retrieveBlacklistedCard()` ve `removeBlacklistedCard()`.
 - iyzico loyalty sorgusu: `inquireLoyalty()`.
-- `.github/workflows/scorecard.yml` içinde OpenSSF Scorecard taraması. Resmi Scorecard Action `v2.6.0` tam commit SHA ile sabitlenir. Workflow sonuçları yayımlar, SARIF üretir ve raporu GitHub Code Scanning’e yükler. Bu workflow’un GitHub Actions doğrulaması pending durumundadır. İlk başarılı yayın doğrulanmadan Scorecard rozeti eklenmez.
+- `.github/workflows/scorecard.yml` içinde OpenSSF Scorecard taraması. Resmi Scorecard Action `v2.6.0` tam commit SHA ile sabitlenir. Workflow sonuçları yayımlar, SARIF üretir ve raporu GitHub Code Scanning’e yükler.
+- İlk başarılı yayın doğrulandıktan sonra `README.md` ve `README.tr.md` üzerine OpenSSF Scorecard rozeti.
 
 ### Değiştirildi
 

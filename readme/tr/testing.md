@@ -105,7 +105,7 @@ Workflow: `.github/workflows/gitleaks.yml`
 
 Yeni testlerde mümkün olduğunca açıkça sentetik kimlik bilgisi değerleri kullanın. Fixture’lara canlı üye iş yeri secret’ı koymayın. Gitleaks aktiftir, ancak tarihî bulgular henüz tamamen çözümlenmemiştir. Gitleaks tüm gerçek secret’ları yakalama garantisi vermez.
 
-Bu workflow’un GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar **pending** durumundadır.
+GitHub Actions doğrulaması: **Gitleaks Current** başarılı oldu. **Gitleaks History**, üç açık tarihî bulgu nedeniyle hâlâ başarısız olur.
 
 Aynı CLI sürümü kurulduktan sonra yerel tarama:
 
@@ -129,7 +129,7 @@ Workflow: `.github/workflows/scorecard.yml`
 - PAT, API anahtarı veya depo secret’ı yok
 - 20 dakikalık timeout
 
-PHPStan, `src/` için statik analiz olarak kalır. Burada Scorecard SAST aracı olarak belgelenmez. Scorecard workflow’unun GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar **pending** durumundadır. İlk başarılı yayın doğrulanmadan Scorecard rozeti README dosyalarına eklenmez.
+PHPStan, `src/` için statik analiz olarak kalır. Burada Scorecard SAST aracı olarak belgelenmez. Scorecard workflow’unun GitHub Actions doğrulaması başarılı oldu; SARIF yüklemesi ve GitHub Code Scanning dahildir. İlk başarılı yayın doğrulandı ve README Scorecard rozetini gösterir.
 
 ## Sağlayıcı doğrulama durumu
 

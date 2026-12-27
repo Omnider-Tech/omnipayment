@@ -105,7 +105,7 @@ Workflow: `.github/workflows/gitleaks.yml`
 
 Prefer clearly synthetic credential values in new tests. Do not put live merchant secrets in fixtures. Gitleaks is active, but historical findings are not fully resolved. Gitleaks does not guarantee that every real secret will be found.
 
-GitHub Actions verification of this workflow is **pending** until it has run on GitHub.
+GitHub Actions verification: **Gitleaks Current** succeeded. **Gitleaks History** still fails on the three open historical findings.
 
 Local scan, after installing the same CLI version:
 
@@ -129,7 +129,7 @@ Workflow: `.github/workflows/scorecard.yml`
 - No PAT, API key, or repository secret
 - Timeout of 20 minutes
 
-PHPStan remains static analysis for `src/`. It is not documented here as a Scorecard SAST tool. GitHub Actions verification of the Scorecard workflow is **pending** until it has run on GitHub. The Scorecard badge is not added to the README until the first successful publication is verified.
+PHPStan remains static analysis for `src/`. It is not documented here as a Scorecard SAST tool. GitHub Actions verification of the Scorecard workflow succeeded, including SARIF upload and GitHub Code Scanning. The first successful publication is verified, and the README shows the Scorecard badge.
 
 ## Provider verification status
 

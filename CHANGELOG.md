@@ -22,14 +22,15 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - Codecov coverage upload from a PHP 8.2 Coverage job, with a README coverage badge.
 - Bilingual English and Turkish documentation under `readme/en/` and `readme/tr/`.
 - `SECURITY.md` and `SECURITY.tr.md` vulnerability disclosure policy, using GitHub Private Vulnerability Reporting.
-- Free Gitleaks CLI secret scanning in `.github/workflows/gitleaks.yml`, using pinned Gitleaks `8.30.1` without Gitleaks Action or a license secret. The workflow has separate **Gitleaks Current** and **Gitleaks History** jobs. GitHub Actions verification of this workflow is pending.
+- Free Gitleaks CLI secret scanning in `.github/workflows/gitleaks.yml`, using pinned Gitleaks `8.30.1` without Gitleaks Action or a license secret. The workflow has separate **Gitleaks Current** and **Gitleaks History** jobs. GitHub Actions verification found **Gitleaks Current** successful. **Gitleaks History** still fails on three open historical findings.
 - Narrow Gitleaks fingerprint exceptions for the iyzico hash-test UUID fixture and Akbank’s publicly published sandbox secret.
 - OmniPayment Gitleaks credential rules for banking and payment fields, including `store_key`, `merchant_secret`, `client_secret`, and `access_token`.
 - Rule-specific Gitleaks AND allowlists for verified dummy credentials already present in listed test files.
 - iyzico BKM initialize and retrieve methods: `initializeBkm()` and `retrieveBkm()`.
 - iyzico blacklist methods: `addBlacklistedCard()`, `retrieveBlacklistedCard()`, and `removeBlacklistedCard()`.
 - iyzico loyalty inquiry: `inquireLoyalty()`.
-- OpenSSF Scorecard scanning in `.github/workflows/scorecard.yml`, using official Scorecard Action `v2.6.0` pinned to a full commit SHA. The workflow publishes results, writes SARIF, and uploads the report to GitHub Code Scanning. GitHub Actions verification of this workflow is pending. The Scorecard badge is not added until the first successful publication is verified.
+- OpenSSF Scorecard scanning in `.github/workflows/scorecard.yml`, using official Scorecard Action `v2.6.0` pinned to a full commit SHA. The workflow publishes results, writes SARIF, and uploads the report to GitHub Code Scanning.
+- OpenSSF Scorecard badge on `README.md` and `README.tr.md` after the first successful publication was verified.
 
 ### Changed
 
