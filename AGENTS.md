@@ -411,7 +411,7 @@ Changelog rules:
 - Update both `CHANGELOG.md` and `CHANGELOG.tr.md` for every notable feature and bug fix.
 - Put unpublished changes in the Unreleased section.
 - When a version is released, move the Unreleased content into that version section.
-- Do not change the package version without user approval.
+- Do not create a new package version without user approval.
 - Follow Semantic Versioning.
 - Document breaking changes explicitly.
 - Do not fill the changelog with noisy commit messages.
@@ -435,7 +435,7 @@ A feature is Sandbox Verified or Production Verified only after a real provider 
 - Do not push without user approval.
 - Do not create a release without user approval.
 - Do not create a version tag without user approval.
-- Do not change the package version without user approval. Read the current version from `composer.json`; do not hardcode it in this file.
+- Package versions come from Git tags. `composer.json` must not contain a `version` field. Read the current published version from the latest `vX.Y.Z` Git tag; do not hardcode it in this file.
 - Do not force push.
 - Do not delete or revert the user’s existing changes.
 - Do not edit unrelated files.
@@ -443,6 +443,18 @@ A feature is Sandbox Verified or Production Verified only after a real provider 
 - Follow Semantic Versioning.
 - Report backward-incompatible changes explicitly.
 - Keep `CHANGELOG.md` and `CHANGELOG.tr.md` aligned with the Unreleased and released sections described above.
+
+Release a new package version only after explicit user approval. Use this process:
+
+1. Get user approval for the version, tag, and GitHub Release.
+2. Run test and security checks: `composer validate`, `composer validate --strict`, `composer test`, `composer analyse`, and `composer audit`.
+3. Update `CHANGELOG.md` and `CHANGELOG.tr.md`. Move the Unreleased content into the new version section. Use the annotated tag date in `YYYY-MM-DD`.
+4. Create the release commit with a Conventional Commit message.
+5. Create an annotated Git tag named `vX.Y.Z` on that commit.
+6. Create the GitHub Release for the same tag, using the changelog notes.
+7. Verify Packagist automatic update. Confirm that `https://packagist.org/packages/omnipayment/php` shows the new stable version and that `dev-main` matches the released default-branch commit. Do not publish a version by editing a `composer.json` `version` field.
+
+Do not create a release or tag without user approval.
 
 ## 12. Definition of Done
 

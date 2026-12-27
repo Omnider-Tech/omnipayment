@@ -1,7 +1,6 @@
 {
   "name": "omnipayment/php",
   "description": "PHP SDK for accepting domestic and international payments",
-  "version": "0.6.2",
   "type": "library",
   "license": "MIT",
   "keywords": [
@@ -12,9 +11,17 @@
     "php",
     "vakifbank"
   ],
+  "homepage": "https://github.com/Omnider-Tech/omnipayment",
+  "support": {
+    "issues": "https://github.com/Omnider-Tech/omnipayment/issues",
+    "source": "https://github.com/Omnider-Tech/omnipayment",
+    "docs": "https://github.com/Omnider-Tech/omnipayment#readme",
+    "security": "https://github.com/Omnider-Tech/omnipayment/security/policy"
+  },
   "authors": [
     {
-      "name": "OmniPayment"
+      "name": "Omnider Tech",
+      "homepage": "https://omnider.com"
     }
   ],
   "require": {

@@ -41,7 +41,9 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - Gateway exception context is sanitized before it is stored.
 - PayFlex XML parsing rejects empty bodies and `DOCTYPE`/`ENTITY`, and loads documents with `LIBXML_NONET`.
 - Amount checks reject additional non-positive sale and capture values.
-- `composer.json` gained the `phpstan/phpstan` development dependency and the `analyse` script. The package `version` remains `0.6.2`.
+- `composer.json` gained the `phpstan/phpstan` development dependency and the `analyse` script.
+- `composer.json` no longer contains a `version` field. Package versions now come from Git tags named `vX.Y.Z`.
+- `composer.json` now declares `homepage`, `support` (`issues`, `source`, `docs`, `security`), and authors `Omnider Tech` with homepage `https://omnider.com`.
 - iyzico Link status updates now use `PATCH`, and Link delete now uses `DELETE /v2/iyzilink/products/{token}`.
 - iyzico PayPos agent calls use `PaynetMobile: 2`. Sale, check, and reversal calls use `Session-Key`. Test mode uses `https://pts-api.paynet.com.tr`.
 - iyzico checkout retrieve and 3D callback verification now require the provider signature.

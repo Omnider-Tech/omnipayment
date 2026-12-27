@@ -41,7 +41,9 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - Gateway exception context saklanmadan önce sanitize edilir.
 - PayFlex XML işleme boş gövde ile `DOCTYPE`/`ENTITY` reddeder ve belgeleri `LIBXML_NONET` ile yükler.
 - Tutar kontrolleri ek pozitif olmayan satış ve capture değerlerini reddeder.
-- `composer.json` dosyasına `phpstan/phpstan` geliştirme bağımlılığı ve `analyse` betiği eklendi. Paket `version` değeri `0.6.2` olarak kalır.
+- `composer.json` dosyasına `phpstan/phpstan` geliştirme bağımlılığı ve `analyse` betiği eklendi.
+- `composer.json` artık `version` alanı içermez. Paket sürümleri `vX.Y.Z` adlı Git tag’lerinden gelir.
+- `composer.json` artık `homepage`, `support` (`issues`, `source`, `docs`, `security`) ve ana sayfası `https://omnider.com` olan `Omnider Tech` yazar bilgisini tanımlar.
 - iyzico Link durum güncellemesi artık `PATCH`, Link silme artık `DELETE /v2/iyzilink/products/{token}` kullanır.
 - iyzico PayPos agent çağrıları `PaynetMobile: 2` kullanır. Satış, sorgulama ve teknik iptal `Session-Key` kullanır. Test modu `https://pts-api.paynet.com.tr` adresine gider.
 - iyzico checkout retrieve ve 3D callback doğrulaması artık sağlayıcı imzasını zorunlu tutar.
