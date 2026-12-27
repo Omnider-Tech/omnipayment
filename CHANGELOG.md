@@ -34,6 +34,8 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 
 ### Changed
 
+- `guzzlehttp/guzzle` now accepts `^7.19.1 || ^8.8.1`. The SDK supports Guzzle 7 and Guzzle 8. Versions below 7.19.1 and 8.8.1 are excluded because they are affected by [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw).
+- GitHub Actions CI now tests PHP 8.2–8.5 with Guzzle 7 and 8, lowest and highest dependency versions, and runs PHPStan on both Guzzle major versions.
 - Default `HttpClient` now sets Guzzle `verify` to `true` explicitly.
 - Invalid JSON responses, including a JSON list where an object is required, are rejected.
 - Gateway exception context is sanitized before it is stored.
@@ -55,6 +57,7 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - Sensitive card and credential values are redacted or dropped from exception and HTTP error context.
 - Callback and response handling tests cover missing hashes, invalid payloads, and sanitization.
 - TLS certificate verification is explicit on the default HTTP client.
+- The Guzzle constraint now requires patched releases 7.19.1 or 8.8.1 for [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw).
 - Gitleaks is active. **Gitleaks Current** scans the working tree and new commits on push and pull request. **Gitleaks History** scans reachable Git history weekly and on manual dispatch. Both jobs redact findings and fail when a leak is reported.
 - Custom Gitleaks rules detect hardcoded payment credentials in PHP arrays, JSON, XML, and ENV assignments without excluding `tests/` or `example/`.
 - The iyzico example PayPos `session_key` sample now uses `PAYPOS_SESSION_KEY_PLACEHOLDER`. The historical finding remains unignored. A Postman Collection match does not prove that historical value is safe.

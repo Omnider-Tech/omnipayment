@@ -59,7 +59,7 @@ This repository documents the PHP SDK only. Integrations that are not implemente
 - PHP **8.2+**
 - Composer 2
 - Extensions: `mbstring`, `openssl`, `simplexml`
-- Runtime libraries declared in `composer.json`: Guzzle 7.8+ and PSR HTTP packages
+- Runtime libraries declared in `composer.json`: Guzzle 7.19.1+ or 8.8.1+, and PSR HTTP packages
 
 ## Installation
 
@@ -324,7 +324,7 @@ composer audit
 
 Details: [testing documentation](readme/en/testing.md).
 
-GitHub Actions runs Composer validate, Composer audit, PHPUnit, and PHPStan level 8 on PHP 8.2, 8.3, 8.4, and 8.5. A separate Coverage job on PHP 8.2 uploads results to Codecov. OpenSSF Scorecard runs on the default branch and on a weekly schedule.
+GitHub Actions runs Composer validate, Composer audit, and PHPUnit on PHP 8.2, 8.3, 8.4, and 8.5, for Guzzle `^7.19.1` and `^8.8.1`, with lowest and highest dependency versions. PHPStan level 8 runs on PHP 8.2 for both Guzzle major versions. A separate Coverage job on PHP 8.2 uploads results to Codecov. OpenSSF Scorecard runs on the default branch and on a weekly schedule.
 
 ## Contributing
 

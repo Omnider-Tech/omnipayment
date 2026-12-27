@@ -44,6 +44,10 @@ Başarılı hash kontrolü, sağlayıcı dokümanı istiyorsa tutar, sipariş no
 
 Varsayılan `HttpClient` Guzzle istemcisi `verify` değerini `true` yapar.
 
+### Guzzle bağımlılık sürümleri
+
+`composer.json`, `guzzlehttp/guzzle` için `^7.19.1 || ^8.8.1` ister. Bu minimumlar [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw) için yamalı sürümlerdir. Guzzle 7.0.0–7.19.0 ve 8.0.0–8.8.0, CLI üzerindeki `Proxy` istek başlığını `HTTP_PROXY` olarak kullanabilir. Composer audit bu açık sürümlere izin vermez. Varsayılan HTTP istemcisi proxy seçimini Guzzle’a bırakmaya devam eder.
+
 ### XML ve JSON yanıt doğrulama
 
 Birçok gateway’in kullandığı ortak XML parser’lar belgeleri `LIBXML_NONET` ile yükler. Geçersiz JSON yanıtları `HttpClient::postJson()` ve sağlayıcı JSON yardımcıları tarafından reddedilir.

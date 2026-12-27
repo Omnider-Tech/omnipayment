@@ -59,7 +59,7 @@ Bu depo yalnızca PHP SDK’yı belgeler. Uygulanmamış entegrasyonlar destekle
 - PHP **8.2+**
 - Composer 2
 - Eklentiler: `mbstring`, `openssl`, `simplexml`
-- `composer.json` içindeki çalışma zamanı kütüphaneleri: Guzzle 7.8+ ve PSR HTTP paketleri
+- `composer.json` içindeki çalışma zamanı kütüphaneleri: Guzzle 7.19.1+ veya 8.8.1+ ve PSR HTTP paketleri
 
 ## Kurulum
 
@@ -324,7 +324,7 @@ composer audit
 
 Ayrıntılar: [test dokümanı](readme/tr/testing.md).
 
-GitHub Actions; Composer validate, Composer audit, PHPUnit ve PHPStan level 8 komutlarını PHP 8.2, 8.3, 8.4 ve 8.5 üzerinde çalıştırır. PHP 8.2 üzerindeki ayrı Coverage işi sonuçları Codecov’a yükler. OpenSSF Scorecard varsayılan dalda ve haftalık zamanlamada çalışır.
+GitHub Actions; Composer validate, Composer audit ve PHPUnit komutlarını PHP 8.2, 8.3, 8.4 ve 8.5 üzerinde, Guzzle `^7.19.1` ve `^8.8.1` için, lowest ve highest bağımlılık sürümleriyle çalıştırır. PHPStan level 8, PHP 8.2 üzerinde her iki Guzzle major sürümü için çalışır. PHP 8.2 üzerindeki ayrı Coverage işi sonuçları Codecov’a yükler. OpenSSF Scorecard varsayılan dalda ve haftalık zamanlamada çalışır.
 
 ## Katkı
 

@@ -44,6 +44,10 @@ A successful hash check is not a substitute for amount, order ID, and query conf
 
 The default `HttpClient` Guzzle client sets `verify` to `true`.
 
+### Guzzle dependency versions
+
+`composer.json` requires `guzzlehttp/guzzle` `^7.19.1 || ^8.8.1`. Those minima are the patched releases for [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw). Guzzle 7.0.0 through 7.19.0 and 8.0.0 through 8.8.0 can treat a CLI `Proxy` request header as `HTTP_PROXY`. Composer audit rejects those vulnerable versions. The default HTTP client still leaves proxy selection to Guzzle.
+
 ### XML and JSON response validation
 
 Shared XML parsers used by several gateways load documents with `LIBXML_NONET`. Invalid JSON responses are rejected by `HttpClient::postJson()` and by provider JSON helpers.

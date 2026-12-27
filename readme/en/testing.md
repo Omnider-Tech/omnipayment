@@ -86,9 +86,14 @@ Workflow: `.github/workflows/ci.yml`
 
 - Trigger: push and pull request
 - PHP matrix: 8.2, 8.3, 8.4, 8.5
-- Steps: Composer validate, install, audit, PHPUnit
-- Separate PHPStan job on PHP 8.2
+- Guzzle matrix: `^7.19.1` and `^8.8.1`
+- Dependency-version matrix: lowest and highest
+- 16 PHPUnit combinations
+- Steps: Composer validate, install, installed Guzzle/PSR-7/Promises version check, audit, PHPUnit
+- Separate PHPStan jobs on PHP 8.2 for Guzzle 7 and Guzzle 8
 - Separate Coverage job on PHP 8.2 with PCOV that uploads Clover XML to Codecov
+
+The SDK supports Guzzle 7 and Guzzle 8. The minimum versions are 7.19.1 and 8.8.1 because earlier releases are affected by [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw).
 
 ## Gitleaks
 

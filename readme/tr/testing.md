@@ -86,9 +86,14 @@ Workflow: `.github/workflows/ci.yml`
 
 - Tetikleyici: push ve pull request
 - PHP matrisi: 8.2, 8.3, 8.4, 8.5
-- Adımlar: Composer validate, install, audit, PHPUnit
-- PHP 8.2 üzerinde ayrı PHPStan işi
+- Guzzle matrisi: `^7.19.1` ve `^8.8.1`
+- Bağımlılık sürümü matrisi: lowest ve highest
+- 16 PHPUnit kombinasyonu
+- Adımlar: Composer validate, install, kurulan Guzzle/PSR-7/Promises sürüm kontrolü, audit, PHPUnit
+- PHP 8.2 üzerinde Guzzle 7 ve Guzzle 8 için ayrı PHPStan işleri
 - PHP 8.2 ve PCOV ile Clover XML üretip Codecov’a yükleyen ayrı Coverage işi
+
+SDK, Guzzle 7 ve Guzzle 8 destekler. Minimum sürümler 7.19.1 ve 8.8.1’dir; önceki sürümler [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw) açığından etkilenir.
 
 ## Gitleaks
 

@@ -13,13 +13,21 @@ concurrency:
 
 jobs:
   test:
-    name: PHP ${{ matrix.php-version }}
+    name: PHP ${{ matrix.php-version }} / Guzzle ${{ matrix.guzzle.major }} / ${{ matrix.dependency-version }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         php-version: ['8.2', '8.3', '8.4', '8.5']
+        dependency-version: ['lowest', 'highest']
+        guzzle:
+          - major: '7'
+            constraint: '^7.19.1'
+            minimum: '7.19.1'
+          - major: '8'
+            constraint: '^8.8.1'
+            minimum: '8.8.1'
 
     steps:
       - name: Checkout
@@ -46,12 +54,88 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ runner.os }}-php-${{ matrix.php-version }}-${{ hashFiles('composer.json') }}
+          key: composer-${{ runner.os }}-php-${{ matrix.php-version }}-guzzle-${{ matrix.guzzle.major }}-${{ matrix.dependency-version }}-${{ hashFiles('composer.json') }}
           restore-keys: |
-            composer-${{ runner.os }}-php-${{ matrix.php-version }}-
+            composer-${{ runner.os }}-php-${{ matrix.php-version }}-guzzle-${{ matrix.guzzle.major }}-${{ matrix.dependency-version }}-
+            composer-${{ runner.os }}-php-${{ matrix.php-version }}-guzzle-${{ matrix.guzzle.major }}-
 
       - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --no-ansi
+        env:
+          GUZZLE_CONSTRAINT: ${{ matrix.guzzle.constraint }}
+          DEPENDENCY_VERSION: ${{ matrix.dependency-version }}
+        run: |
+          set -euo pipefail
+          composer require "guzzlehttp/guzzle:${GUZZLE_CONSTRAINT}" --no-update --no-interaction --no-progress --no-ansi
+          if [ "${DEPENDENCY_VERSION}" = "lowest" ]; then
+            composer update --prefer-lowest --prefer-stable --no-interaction --no-progress --no-ansi
+          else
+            composer update --prefer-stable --no-interaction --no-progress --no-ansi
+          fi
+
+      - name: Show and verify installed HTTP dependency versions
+        env:
+          GUZZLE_MAJOR: ${{ matrix.guzzle.major }}
+          GUZZLE_MINIMUM: ${{ matrix.guzzle.minimum }}
+          DEPENDENCY_VERSION: ${{ matrix.dependency-version }}
+        run: |
+          set -euo pipefail
+          php -r '
+            require "vendor/autoload.php";
+            foreach (["guzzlehttp/guzzle", "guzzlehttp/psr7", "guzzlehttp/promises"] as $package) {
+                echo "Installed {$package}: " . Composer\InstalledVersions::getPrettyVersion($package) . PHP_EOL;
+            }
+          '
+          php -r '
+            require "vendor/autoload.php";
+            $major = getenv("GUZZLE_MAJOR");
+            $minimum = getenv("GUZZLE_MINIMUM");
+            $mode = getenv("DEPENDENCY_VERSION");
+            $guzzle = Composer\InstalledVersions::getPrettyVersion("guzzlehttp/guzzle");
+            $psr7 = Composer\InstalledVersions::getPrettyVersion("guzzlehttp/psr7");
+            $promises = Composer\InstalledVersions::getPrettyVersion("guzzlehttp/promises");
+            $expectedPsr7Major = $major === "7" ? "2" : "3";
+            $expectedPromisesMajor = $major === "7" ? "2" : "3";
+            if (!str_starts_with((string) $guzzle, $major . ".")) {
+                fwrite(STDERR, "Installed Guzzle {$guzzle} does not match major {$major}.\n");
+                exit(1);
+            }
+            if (version_compare((string) $guzzle, (string) $minimum, "<")) {
+                fwrite(STDERR, "Installed Guzzle {$guzzle} is below patched minimum {$minimum}.\n");
+                exit(1);
+            }
+            if (!str_starts_with((string) $psr7, $expectedPsr7Major . ".")) {
+                fwrite(STDERR, "Installed PSR-7 {$psr7} does not match Guzzle {$major}.x.\n");
+                exit(1);
+            }
+            if (!str_starts_with((string) $promises, $expectedPromisesMajor . ".")) {
+                fwrite(STDERR, "Installed Promises {$promises} does not match Guzzle {$major}.x.\n");
+                exit(1);
+            }
+            if ($mode === "lowest" && $guzzle !== $minimum) {
+                fwrite(STDERR, "Lowest combination installed Guzzle {$guzzle}; expected {$minimum}.\n");
+                exit(1);
+            }
+            if ($mode === "highest") {
+                $metadata = json_decode((string) file_get_contents("https://repo.packagist.org/p2/guzzlehttp/guzzle.json"), true, 512, JSON_THROW_ON_ERROR);
+                $latest = null;
+                $current = [];
+                foreach ($metadata["packages"]["guzzlehttp/guzzle"] as $release) {
+                    $current = array_merge($current, $release);
+                    $version = $current["version"] ?? "";
+                    if (!str_starts_with($version, $major . ".") || str_contains($version, "-")) {
+                        continue;
+                    }
+                    if ($latest === null || version_compare($version, $latest, ">")) {
+                        $latest = $version;
+                    }
+                }
+                if ($latest === null || $guzzle !== $latest) {
+                    fwrite(STDERR, "Highest combination installed Guzzle {$guzzle}; expected latest {$major}.x {$latest}.\n");
+                    exit(1);
+                }
+            }
+            echo "Verified {$mode} Guzzle {$guzzle} with PSR-7 {$psr7} and Promises {$promises}.\n";
+          '
 
       - name: Audit Composer dependencies
         run: composer audit --no-interaction --ansi
@@ -60,9 +144,17 @@ jobs:
         run: composer test -- --colors=never
 
   phpstan:
-    name: PHPStan
+    name: PHPStan / Guzzle ${{ matrix.guzzle.major }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        guzzle:
+          - major: '7'
+            constraint: '^7.19.1'
+          - major: '8'
+            constraint: '^8.8.1'
 
     steps:
       - name: Checkout
@@ -86,13 +178,28 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ runner.os }}-php-8.2-phpstan-${{ hashFiles('composer.json') }}
+          key: composer-${{ runner.os }}-php-8.2-phpstan-guzzle-${{ matrix.guzzle.major }}-${{ hashFiles('composer.json') }}
           restore-keys: |
+            composer-${{ runner.os }}-php-8.2-phpstan-guzzle-${{ matrix.guzzle.major }}-
             composer-${{ runner.os }}-php-8.2-phpstan-
             composer-${{ runner.os }}-php-8.2-
 
       - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --no-ansi
+        env:
+          GUZZLE_CONSTRAINT: ${{ matrix.guzzle.constraint }}
+        run: |
+          set -euo pipefail
+          composer require "guzzlehttp/guzzle:${GUZZLE_CONSTRAINT}" --no-update --no-interaction --no-progress --no-ansi
+          composer update --prefer-stable --no-interaction --no-progress --no-ansi
+
+      - name: Show installed HTTP dependency versions
+        run: |
+          php -r '
+            require "vendor/autoload.php";
+            foreach (["guzzlehttp/guzzle", "guzzlehttp/psr7", "guzzlehttp/promises"] as $package) {
+                echo "Installed {$package}: " . Composer\InstalledVersions::getPrettyVersion($package) . PHP_EOL;
+            }
+          '
 
       - name: Run PHPStan
         run: composer analyse -- --memory-limit=1G --no-progress --error-format=github

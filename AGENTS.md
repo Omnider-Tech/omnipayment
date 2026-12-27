@@ -13,11 +13,11 @@ OmniPayment is a framework-independent PHP SDK for accepting domestic and intern
 | Namespace | `OmniPayment\` |
 | PHP | 8.2+ (`composer.json`: `^8.2`) |
 | License | MIT |
-| HTTP | Guzzle 7 / PSR-18 |
+| HTTP | Guzzle 7.19.1+ or 8.8.1+ / PSR-18 |
 
 The package is usable from Laravel, Symfony, WordPress, and plain PHP. It does not require an Omnider account, API key, or subscription. Do not add dependencies on other Omnider SDKs, REST APIs, or `omnider/*` packages. Do not import sibling Omnider projects.
 
-Required runtime extensions: `ext-mbstring`, `ext-openssl`, `ext-simplexml`. Composer also depends on `guzzlehttp/guzzle`, `psr/http-client`, `psr/http-factory`, and `psr/http-message`.
+Required runtime extensions: `ext-mbstring`, `ext-openssl`, `ext-simplexml`. Composer also depends on `guzzlehttp/guzzle` (`^7.19.1 || ^8.8.1`), `psr/http-client`, `psr/http-factory`, and `psr/http-message`. The Guzzle minimum versions are the patched releases for [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw). Do not lower the Guzzle constraint to vulnerable 7.x or 8.x releases.
 
 ## 2. Architecture
 
@@ -301,12 +301,13 @@ GitHub Actions workflow: `.github/workflows/ci.yml`.
 
 On push and pull request:
 
-- PHPUnit job matrix: PHP 8.2, 8.3, 8.4, 8.5
+- PHPUnit job matrix: PHP 8.2, 8.3, 8.4, 8.5 × Guzzle `^7.19.1` and `^8.8.1` × lowest and highest dependency versions (16 combinations)
 - Each matrix job runs Composer validation, Composer audit, and PHPUnit
-- Separate PHPStan job on PHP 8.2 runs `composer analyse`
+- Each matrix job prints the installed Guzzle, PSR-7, and Promises versions and verifies that lowest and highest installs match the targeted Guzzle versions
+- Separate PHPStan jobs on PHP 8.2 run `composer analyse` for Guzzle 7 and Guzzle 8
 - Separate Coverage job on PHP 8.2 with PCOV writes a Clover XML report for `src/` and uploads it with `codecov/codecov-action`
 
-Do not skip, disable, or weaken failing CI checks. Do not change or weaken the PHP 8.2–8.5 test matrix or the PHPStan job when editing coverage.
+Do not skip, disable, or weaken failing CI checks. Do not change or weaken the PHP 8.2–8.5 test matrix, the Guzzle 7/8 matrix, or the PHPStan jobs when editing coverage. Do not disable Composer security policies in CI.
 
 Dependabot version updates are configured in `.github/dependabot.yml`:
 

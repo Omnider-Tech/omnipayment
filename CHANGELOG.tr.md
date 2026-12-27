@@ -34,6 +34,8 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 
 ### Değiştirildi
 
+- `guzzlehttp/guzzle` artık `^7.19.1 || ^8.8.1` kabul eder. SDK, Guzzle 7 ve Guzzle 8 destekler. 7.19.1 ve 8.8.1 altındaki sürümler [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw) açığından etkilendiği için dışarıda bırakılır.
+- GitHub Actions CI artık PHP 8.2–8.5 üzerinde Guzzle 7 ve 8 ile lowest ve highest bağımlılık sürümlerini test eder ve PHPStan’i her iki Guzzle major sürümünde çalıştırır.
 - Varsayılan `HttpClient`, Guzzle `verify` değerini açıkça `true` yapar.
 - Nesne beklenen yerde JSON listesi dahil geçersiz JSON yanıtları reddedilir.
 - Gateway exception context saklanmadan önce sanitize edilir.
@@ -55,6 +57,7 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - Hassas kart ve kimlik bilgisi değerleri exception ve HTTP hata context’inden redakte edilir veya düşürülür.
 - Callback ve yanıt işleme testleri eksik hash, geçersiz payload ve sanitization senaryolarını kapsar.
 - Varsayılan HTTP istemcisinde TLS sertifika doğrulaması açıktır.
+- Guzzle kısıtı, [GHSA-jxpx-53gf-mvvw](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw) için yamalı 7.19.1 veya 8.8.1 sürümlerini zorunlu kılar.
 - Gitleaks aktiftir. **Gitleaks Current**, push ve pull request’te çalışma dizinini ve yeni commit’leri tarar. **Gitleaks History**, haftalık zamanlamada ve elle çalıştırmada erişilebilir Git geçmişini tarar. Her iki iş de bulguları redakte eder ve leak bildirilirse başarısız olur.
 - Özel Gitleaks kuralları, `tests/` veya `example/` dizinlerini hariç tutmadan PHP dizileri, JSON, XML ve ENV atamalarındaki sabit ödeme kimlik bilgilerini tespit eder.
 - iyzico örneğindeki PayPos `session_key` örneği artık `PAYPOS_SESSION_KEY_PLACEHOLDER` kullanır. Tarihî bulgu yok sayılmaz. Postman Collection eşleşmesi, tarihî değerin güvenli olduğunu kanıtlamaz.
