@@ -54,6 +54,9 @@ Related repository paths:
 - `readme/tr/` — Turkish provider and technical documentation
 - `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
 - `.github/workflows/ci.yml` — CI
+- `.github/workflows/gitleaks.yml` — Gitleaks CLI secret scan
+- `.gitleaks.toml` — Gitleaks config that extends the default rules with OmniPayment credential rules
+- `.gitleaksignore` — fingerprint-only Gitleaks exceptions
 - `.github/dependabot.yml` — Dependabot version updates for Composer and GitHub Actions
 - `codecov.yml` — Codecov project and patch status configuration
 - `phpunit.xml.dist` — PHPUnit configuration; coverage source is `src/`
@@ -250,6 +253,7 @@ Known residual risks that must not be papered over:
 - Keep existing tests passing.
 - Add regression tests for new behavior and bug fixes.
 - Use Guzzle `MockHandler` and fixtures. Default tests must not call banks.
+- Prefer clearly synthetic credential values in new tests, such as `test-store-key`, `dummy-password`, or explicit placeholders. Do not add live merchant secrets to tests.
 - Cover successful and failed payments, invalid amounts, hash/callback verification, timeouts, HTTP errors, invalid JSON/XML, sensitive-data leakage, and registry/capability checks.
 - Keep any future live integration tests separate from the default suite. The current PHPUnit suite has no live bank tests.
 - Example scripts may send live requests only when credentials and the provider `*_RUN_EXAMPLES=1` flag are set. `.env` is gitignored; `.env.example` must not contain real secrets.
@@ -327,7 +331,47 @@ Coverage rules:
 - GitHub Actions authentication uses OIDC (`use_oidc: true` and `id-token: write`). A repository secret `CODECOV_TOKEN` remains the token fallback. Do not commit tokens or secrets.
 - The Codecov GitHub App is installed on `Omnider-Tech` with access to `omnipayment`.
 
-Gitleaks and OpenSSF Scorecard are not configured in this repository. Do not document them as existing infrastructure.
+Gitleaks CLI scanning is configured in `.github/workflows/gitleaks.yml`. It uses the MIT-licensed Gitleaks CLI, not Gitleaks Action. Do not add `GITLEAKS_LICENSE`, a Gitleaks subscription, or any other Gitleaks secret. Keep the CLI version and archive SHA-256 pinned. Keep GitHub Actions pinned to commit SHAs. Use minimum `contents: read` permissions, job timeouts, `--redact=100`, and a failing exit code. Do not use `continue-on-error` or `--exit-code 0`. Do not print secret values in logs or reports. Do not exclude `tests/` or `example/` from the scan. Do not add a broad allowlist or baseline.
+
+**Gitleaks Current** runs on push, pull request, and workflow dispatch. It scans the working tree and new commits. On the first push of the default branch, scan every commit reachable from the new tip. On a new branch, scan commits that are not on the default branch. Fail when a new secret is found.
+
+**Gitleaks History** runs on the weekly schedule and on workflow dispatch. It scans all reachable Git history with `--log-opts="--all"`, reports historical findings, and fails when a secret is found. Do not hide historical findings, rewrite Git history, or add an unapproved fingerprint exception.
+
+GitHub Actions verification of this workflow stays pending until it has run on GitHub. OpenSSF Scorecard is not configured in this repository. Do not document Scorecard as existing infrastructure.
+
+Custom OmniPayment rules detect hardcoded payment credentials in PHP arrays, JSON, XML, and ENV assignments. They cover `store_key`, `merchant_secret`, `client_secret`, `access_token`, bank and meal-card passwords, provider secrets, salts, merchant keys, PayPos `session_key`, and Param `guid`. Field matching includes snake_case, camelCase, PascalCase, and ENV prefixes. PHP and JSON matches require a quoted literal. Empty values, environment references, PHP variable references, credential field names, DTO properties, getters, setters, and explicit placeholders must not create findings. Password and store-key rules have no high entropy floor so short or repetitive bank values can still be found. Do not add a generic `token` or `public_key` rule.
+
+Gitleaks exception rules:
+
+- Keep default rules in `.gitleaks.toml` with `[extend] useDefault = true`.
+- Keep the OmniPayment credential rules. Do not disable default rules to silence custom findings.
+- Put only approved, finding-specific fingerprints in `.gitleaksignore`.
+- Document every exception with the file, rule, fingerprint, and reason.
+- Do not ignore a historical finding until the value is confirmed safe.
+- Do not add a `tests/` path exception for dummy fixture credentials.
+- Manage verified dummy test credentials with rule-specific `[[rules.allowlists]]` entries. Each fixture allowlist must use `condition = "AND"`, `regexTarget = "secret"`, an exact full-value regex, and the listed test file paths that already contain that dummy. A different secret in the same test file, the same dummy in `src/` or `example/`, or an unknown secret in a new test file must still be reported.
+- Do not add repository-wide allowlists for low-entropy values such as `123456`. If a test already uses such a dummy, keep the exception limited to that rule, that exact value, and those test files.
+- When a test fixture changes, update the matching allowlist. Do not silence a new finding by excluding `tests/` or by adding a fingerprint for every line.
+- Directory scans may skip untracked `vendor/`. Git history scans must not use a general `vendor/` exception.
+- Current approved fingerprints:
+  - `tests/IyzicoHashTest.php` `generic-api-key` UUID fixture used only for webhook HMAC assertions
+  - historical `README.md` `generic-api-key` finding for Akbank’s publicly published sandbox `secret_key`
+  - historical `README.md` `omnipayment-provider-secret` finding for the same Akbank public sandbox `secret_key`
+- Current approved fixture allowlists are the 42 rule-specific AND entries in `.gitleaks.toml`. They cover verified dummy values already present in listed test files.
+- The historical PayPos `session_key` finding in `example/iyzico.php` has no exception. The current example uses `PAYPOS_SESSION_KEY_PLACEHOLDER`. The historical value matched the iyzico Postman Collection, but that match does not prove the value is safe. Treat the historical value as unconfirmed and do not print it.
+- Historical NestPay `store_key` and `password` findings in `README.md` remain open. Those values also appeared in the current English and Turkish NestPay documents. Official bank or Payten publication was not verified, so the current NestPay documents now use placeholders. Do not ignore the historical findings.
+
+Gitleaks does not guarantee that every real secret will be found. Treat a clean scan as one control, not proof that the repository contains no credentials. GitHub Actions verification of this workflow stays pending until it has run on GitHub.
+
+Local Gitleaks commands, after installing the pinned CLI:
+
+```bash
+gitleaks dir --config .gitleaks.toml --redact=100 --no-banner .
+gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="<base>..<head>" .
+gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="--all" .
+```
+
+If `vendor/` is present, exclude that untracked tree from the directory scan only.
 
 ## 10. Documentation Standards
 

@@ -1,0 +1,191 @@
+name: Gitleaks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitleaks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  current:
+    name: Gitleaks Current
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install Gitleaks CLI
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+        run: |
+          set -euo pipefail
+          arch="$(uname -m)"
+          case "$arch" in
+            x86_64)
+              asset="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+              checksum="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+              ;;
+            aarch64|arm64)
+              asset="gitleaks_${GITLEAKS_VERSION}_linux_arm64.tar.gz"
+              checksum="e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080"
+              ;;
+            *)
+              echo "Unsupported architecture: ${arch}"
+              exit 1
+              ;;
+          esac
+
+          curl -fsSL -o "${asset}" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${asset}"
+          echo "${checksum}  ${asset}" | sha256sum -c -
+          tar -xzf "${asset}" gitleaks
+          install -m 0755 gitleaks "${RUNNER_TEMP}/gitleaks"
+          "${RUNNER_TEMP}/gitleaks" version
+
+      - name: Scan new commits
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          zero='0000000000000000000000000000000000000000'
+          log_opts=''
+
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            if [ -z "${PR_BASE_SHA}" ] || [ -z "${PR_HEAD_SHA}" ]; then
+              echo "Pull request SHAs are missing."
+              exit 1
+            fi
+            git cat-file -e "${PR_BASE_SHA}^{commit}"
+            git cat-file -e "${PR_HEAD_SHA}^{commit}"
+            log_opts="${PR_BASE_SHA}..${PR_HEAD_SHA}"
+          elif [ "${EVENT_NAME}" = "push" ]; then
+            if [ -z "${AFTER_SHA}" ]; then
+              echo "Push SHA is missing."
+              exit 1
+            fi
+            if [ -z "${BEFORE_SHA}" ] || [ "${BEFORE_SHA}" = "${zero}" ]; then
+              # First push of the default branch has no previous remote tip.
+              # Every commit reachable from the new tip is new to the remote.
+              if [ "${REF_NAME}" = "${DEFAULT_BRANCH}" ]; then
+                log_opts="${AFTER_SHA}"
+              else
+                git fetch --no-tags --prune origin "${DEFAULT_BRANCH}"
+                git cat-file -e "origin/${DEFAULT_BRANCH}^{commit}"
+                log_opts="origin/${DEFAULT_BRANCH}..${AFTER_SHA}"
+              fi
+            else
+              git cat-file -e "${BEFORE_SHA}^{commit}"
+              log_opts="${BEFORE_SHA}..${AFTER_SHA}"
+            fi
+          else
+            git fetch --no-tags --prune origin "${DEFAULT_BRANCH}" || true
+            if git rev-parse --verify "origin/${DEFAULT_BRANCH}" >/dev/null 2>&1; then
+              log_opts="origin/${DEFAULT_BRANCH}..HEAD"
+            else
+              log_opts="HEAD"
+            fi
+          fi
+
+          echo "Scanning new commits with range: ${log_opts}"
+          "${RUNNER_TEMP}/gitleaks" git \
+            --config .gitleaks.toml \
+            --redact=100 \
+            --no-banner \
+            --no-color \
+            --log-opts="${log_opts}" \
+            --exit-code 1 \
+            .
+
+      - name: Scan working tree
+        run: |
+          set -euo pipefail
+          config=".gitleaks.toml"
+          if [ -d vendor ]; then
+            # vendor/ is untracked. Skip it only for directory scans.
+            config="${RUNNER_TEMP}/gitleaks-dir.toml"
+            cat .gitleaks.toml > "${config}"
+            cat >> "${config}" <<'EOF'
+
+          [[allowlists]]
+          description = "Directory scans skip the untracked Composer vendor tree. Git history scans do not use this path exception."
+          paths = ['''(^|/)vendor(/|$)''']
+          EOF
+          fi
+          "${RUNNER_TEMP}/gitleaks" dir \
+            --config "${config}" \
+            --redact=100 \
+            --no-banner \
+            --no-color \
+            --exit-code 1 \
+            .
+
+  history:
+    name: Gitleaks History
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install Gitleaks CLI
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+        run: |
+          set -euo pipefail
+          arch="$(uname -m)"
+          case "$arch" in
+            x86_64)
+              asset="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+              checksum="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+              ;;
+            aarch64|arm64)
+              asset="gitleaks_${GITLEAKS_VERSION}_linux_arm64.tar.gz"
+              checksum="e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080"
+              ;;
+            *)
+              echo "Unsupported architecture: ${arch}"
+              exit 1
+              ;;
+          esac
+
+          curl -fsSL -o "${asset}" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${asset}"
+          echo "${checksum}  ${asset}" | sha256sum -c -
+          tar -xzf "${asset}" gitleaks
+          install -m 0755 gitleaks "${RUNNER_TEMP}/gitleaks"
+          "${RUNNER_TEMP}/gitleaks" version
+
+      - name: Scan Git history
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/gitleaks" git \
+            --config .gitleaks.toml \
+            --redact=100 \
+            --no-banner \
+            --no-color \
+            --log-opts="--all" \
+            --exit-code 1 \
+            .

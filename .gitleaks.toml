@@ -1,0 +1,613 @@
+title = "OmniPayment Gitleaks configuration"
+
+# Keep the default Gitleaks rule set. Do not disable rules.
+# Do not add a baseline.
+# Do not exclude tests/, example/, or provider documentation directories.
+[extend]
+useDefault = true
+
+# Custom OmniPayment rules detect hardcoded payment credentials in PHP arrays,
+# JSON, XML, and ENV assignments. PHP and JSON matches require a quoted literal.
+# ENV matches are line-anchored so empty values cannot consume the next line.
+# XML matches ignore PHP concatenation and variable interpolation.
+# Rule allowlists drop references and explicit placeholders only.
+
+# store_key / storeKey / StoreKey. Short bank store keys can have low entropy.
+[[rules]]
+id = "omnipayment-store-key"
+description = "Detected a hardcoded OmniPayment store_key value."
+regex = '''(?i)(?:['"]\s*store[_-]?key\s*['"]\s*(?::|=>)|(?:^|[^A-Za-z0-9_'"])store[_-]?key\s*=)\s*['"]([^'"]{6,150})['"]'''
+secretGroup = 1
+keywords = ["store_key", "storekey", "store-key"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|\$_ENV|\$_SERVER|env\s*\()''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|example|sample|store[_-]?key)$''',
+  '''(?i)placeholder''',
+]
+
+
+# Verified dummy fixtures for omnipayment-store-key. AND requires the listed test path and the exact secret.
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 1 for omnipayment-store-key only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^test\-store\-key$''']
+paths = ['''(^|/)tests/AkbankNestpay/AkbankNestpayGatewayTest\.php$''', '''(^|/)tests/Garanti/GarantiGatewayTest\.php$''', '''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/NestPay/NestPayBanksTest\.php$''', '''(^|/)tests/PayFlex/PayFlexBanksTest\.php$''', '''(^|/)tests/PayFor/PayForBanksTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/QnbPayfor/QnbPayforGatewayTest\.php$''', '''(^|/)tests/Security/CallbackSecurityTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 2 for omnipayment-store-key only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^store\-secret$''']
+paths = ['''(^|/)tests/Security/SensitiveDataSanitizerTest\.php$''']
+[[rules]]
+id = "omnipayment-store-key-env"
+description = "Detected a hardcoded OmniPayment store_key value in ENV."
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*STORE[_-]?KEY[ \t]*=[ \t]*['"]?([^\s#'"]{6,150})['"]?[ \t]*$'''
+secretGroup = 1
+keywords = ["store_key", "storekey", "store-key"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|store[_-]?key)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-store-key-xml"
+description = "Detected a hardcoded OmniPayment store_key value in XML."
+regex = '''(?i)<(?:[A-Za-z0-9]+[_-])*store[_-]?key(?:\s[^>]*)?>\s*([^<\s][^<]{4,150}?)\s*</(?:[A-Za-z0-9]+[_-])*store[_-]?key\s*>'''
+secretGroup = 1
+keywords = ["store_key", "storekey", "store-key"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)(?:\$|self::|escape\s*\(|'\s*\.|\.\s*'|"\s*\.|\.\s*")''',
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|store[_-]?key)$''',
+  '''(?i)placeholder''',
+]
+
+# merchant_secret / merchantSecret / MerchantSecret
+[[rules]]
+id = "omnipayment-merchant-secret"
+description = "Detected a hardcoded OmniPayment merchant_secret value."
+regex = '''(?i)(?:['"]\s*merchant[_-]?secret\s*['"]\s*(?::|=>)|(?:^|[^A-Za-z0-9_'"])merchant[_-]?secret\s*=)\s*['"]([^'"]{8,150})['"]'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["merchant_secret", "merchantsecret", "merchant-secret"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|\$_ENV|\$_SERVER|env\s*\()''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|merchant[_-]?secret)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-merchant-secret-env"
+description = "Detected a hardcoded OmniPayment merchant_secret value in ENV."
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*MERCHANT[_-]?SECRET[ \t]*=[ \t]*['"]?([^\s#'"]{8,150})['"]?[ \t]*$'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["merchant_secret", "merchantsecret", "merchant-secret"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|merchant[_-]?secret)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-merchant-secret-xml"
+description = "Detected a hardcoded OmniPayment merchant_secret value in XML."
+regex = '''(?i)<(?:[A-Za-z0-9]+[_-])*merchant[_-]?secret(?:\s[^>]*)?>\s*([^<\s][^<]{6,150}?)\s*</(?:[A-Za-z0-9]+[_-])*merchant[_-]?secret\s*>'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["merchant_secret", "merchantsecret", "merchant-secret"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)(?:\$|self::|escape\s*\(|'\s*\.|\.\s*'|"\s*\.|\.\s*")''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|merchant[_-]?secret)$''',
+  '''(?i)placeholder''',
+]
+
+# client_secret / clientSecret / ClientSecret
+[[rules]]
+id = "omnipayment-client-secret"
+description = "Detected a hardcoded OmniPayment client_secret value."
+regex = '''(?i)(?:['"]\s*client[_-]?secret\s*['"]\s*(?::|=>)|(?:^|[^A-Za-z0-9_'"])client[_-]?secret\s*=)\s*['"]([^'"]{8,150})['"]'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["client_secret", "clientsecret", "client-secret"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|\$_ENV|\$_SERVER|env\s*\()''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|client[_-]?secret)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-client-secret-env"
+description = "Detected a hardcoded OmniPayment client_secret value in ENV."
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*CLIENT[_-]?SECRET[ \t]*=[ \t]*['"]?([^\s#'"]{8,150})['"]?[ \t]*$'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["client_secret", "clientsecret", "client-secret"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|client[_-]?secret)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-client-secret-xml"
+description = "Detected a hardcoded OmniPayment client_secret value in XML."
+regex = '''(?i)<(?:[A-Za-z0-9]+[_-])*client[_-]?secret(?:\s[^>]*)?>\s*([^<\s][^<]{6,150}?)\s*</(?:[A-Za-z0-9]+[_-])*client[_-]?secret\s*>'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["client_secret", "clientsecret", "client-secret"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)(?:\$|self::|escape\s*\(|'\s*\.|\.\s*'|"\s*\.|\.\s*")''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|client[_-]?secret)$''',
+  '''(?i)placeholder''',
+]
+
+# access_token / accessToken / AccessToken
+[[rules]]
+id = "omnipayment-access-token"
+description = "Detected a hardcoded OmniPayment access_token value."
+regex = '''(?i)(?:['"]\s*access[_-]?token\s*['"]\s*(?::|=>)|(?:^|[^A-Za-z0-9_'"])access[_-]?token\s*=)\s*['"]([^'"]{8,200})['"]'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["access_token", "accesstoken", "access-token"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|\$_ENV|\$_SERVER|env\s*\()''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|access[_-]?token)$''',
+  '''(?i)placeholder''',
+]
+
+
+# Verified dummy fixtures for omnipayment-access-token. AND requires the listed test path and the exact secret.
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 1 for omnipayment-access-token only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^access\-secret$''']
+paths = ['''(^|/)tests/Security/SensitiveDataSanitizerTest\.php$''']
+[[rules]]
+id = "omnipayment-access-token-env"
+description = "Detected a hardcoded OmniPayment access_token value in ENV."
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*ACCESS[_-]?TOKEN[ \t]*=[ \t]*['"]?([^\s#'"]{8,200})['"]?[ \t]*$'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["access_token", "accesstoken", "access-token"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|access[_-]?token)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-access-token-xml"
+description = "Detected a hardcoded OmniPayment access_token value in XML."
+regex = '''(?i)<(?:[A-Za-z0-9]+[_-])*access[_-]?token(?:\s[^>]*)?>\s*([^<\s][^<]{6,200}?)\s*</(?:[A-Za-z0-9]+[_-])*access[_-]?token\s*>'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["access_token", "accesstoken", "access-token"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)(?:\$|self::|escape\s*\(|'\s*\.|\.\s*'|"\s*\.|\.\s*")''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|access[_-]?token)$''',
+  '''(?i)placeholder''',
+]
+
+# Bank and meal-card passwords. No entropy floor: real provider passwords can be short and repetitive.
+[[rules]]
+id = "omnipayment-bank-password"
+description = "Detected a hardcoded OmniPayment bank or merchant password."
+regex = '''(?i)(?:['"]\s*(?:password|passwd|user[_-]?pass|ois[_-]?password|refund[_-]?password|prov[_-]?password|api[_-]?pass|application[_-]?pwd|merchant[_-]?pass(?:word)?)\s*['"]\s*(?::|=>)|(?:^|[^A-Za-z0-9_'"])(?:password|passwd|user[_-]?pass|ois[_-]?password|refund[_-]?password|prov[_-]?password|api[_-]?pass|application[_-]?pwd|merchant[_-]?pass(?:word)?)\s*=)\s*['"]([^'"]{4,150})['"]'''
+secretGroup = 1
+keywords = [
+  "password", "passwd", "user_pass", "userpass", "api_pass", "apipass",
+  "application_pwd", "applicationpwd", "merchant_pass", "merchantpass",
+  "merchant_password", "merchantpassword", "ois_password", "oispassword",
+  "refund_password", "refundpassword", "prov_password", "provpassword",
+]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|\$_ENV|\$_SERVER|env\s*\()''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|password|passwd)$''',
+  '''(?i)placeholder''',
+]
+
+
+# Verified dummy fixtures for omnipayment-bank-password. AND requires the listed test path and the exact secret.
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 1 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^api\-pass$''']
+paths = ['''(^|/)tests/AkbankNestpay/AkbankNestpayGatewayTest\.php$''', '''(^|/)tests/Denizbank/DenizbankGatewayTest\.php$''', '''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/QnbPayfor/QnbPayforGatewayTest\.php$''', '''(^|/)tests/Security/CallbackSecurityTest\.php$''', '''(^|/)tests/Security/SensitiveDataSanitizerTest\.php$''', '''(^|/)tests/Tosla/ToslaGatewayTest\.php$''', '''(^|/)tests/VakifKatilim/VakifKatilimGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 2 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^test\-merchant\-pass$''']
+paths = ['''(^|/)tests/Denizbank/DenizbankGatewayTest\.php$''', '''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/PayFor/PayForBanksTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/QnbPayfor/QnbPayforGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 3 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^test\-password$''']
+paths = ['''(^|/)tests/Garanti/GarantiGatewayTest\.php$''', '''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 4 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^123456$''']
+paths = ['''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/PayFlex/PayFlexBanksTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/Security/CallbackSecurityTest\.php$''', '''(^|/)tests/Security/ResponseSecurityTest\.php$''', '''(^|/)tests/Vakifbank/VakifbankGatewayTest\.php$''', '''(^|/)tests/VakifbankPayflex/VakifbankPayflexGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 5 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^secret\-pass$''']
+paths = ['''(^|/)tests/Http/HttpClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 6 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^PaycellTestPassword$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Paycell/PaycellGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 7 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^Test$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Param/ParamGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 8 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^api123$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Kuveyt/KuveytGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 9 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^dummy\-password$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 10 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^oas\-pass$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/TokenFlex/TokenFlexGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 11 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^ois\-pass$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/TokenFlex/TokenFlexGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 12 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^secret$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Moka/MokaGatewayTest\.php$''', '''(^|/)tests/Multinet/MultinetGatewayTest\.php$''', '''(^|/)tests/Paratika/ParatikaGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 13 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^demo\-pass$''']
+paths = ['''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/Pluxee/PluxeeGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 14 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^merchant\-pass$''']
+paths = ['''(^|/)tests/Security/SensitiveDataSanitizerTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 15 for omnipayment-bank-password only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^şifre$''']
+paths = ['''(^|/)tests/Ticket/TicketGatewayTest\.php$''']
+[[rules]]
+id = "omnipayment-bank-password-env"
+description = "Detected a hardcoded OmniPayment bank or merchant password in ENV."
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:PASSWORD|PASSWD|USER_PASS|OIS_PASSWORD|REFUND_PASSWORD|PROV_PASSWORD|API_PASS|APPLICATION_PWD|MERCHANT_PASS(?:WORD)?)[ \t]*=[ \t]*['"]?([^\s#'"]{4,150})['"]?[ \t]*$'''
+secretGroup = 1
+keywords = ["password", "passwd", "user_pass", "api_pass", "application_pwd", "merchant_pass", "ois_password"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|password|passwd)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-bank-password-xml"
+description = "Detected a hardcoded OmniPayment bank or merchant password in XML."
+regex = '''(?i)<(?:[A-Za-z0-9]+[_-])*(?:password|passwd|user[_-]?pass|ois[_-]?password|refund[_-]?password|prov[_-]?password|api[_-]?pass|application[_-]?pwd|merchant[_-]?pass(?:word)?)(?:\s[^>]*)?>\s*([^<\s][^<]{2,150}?)\s*</(?:[A-Za-z0-9]+[_-])*(?:password|passwd|user[_-]?pass|ois[_-]?password|refund[_-]?password|prov[_-]?password|api[_-]?pass|application[_-]?pwd|merchant[_-]?pass(?:word)?)\s*>'''
+secretGroup = 1
+keywords = ["password", "passwd", "user_pass", "merchant_pass", "merchantpassword", "applicationpwd", "ois_password"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)(?:\$|self::|escape\s*\(|'\s*\.|\.\s*'|"\s*\.|\.\s*")''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|password)$''',
+  '''(?i)placeholder''',
+]
+
+# Other payment secrets missed by the default generic-api-key rule.
+
+# Verified dummy fixtures for omnipayment-bank-password-xml. AND requires the listed test path and the exact secret.
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 1 for omnipayment-bank-password-xml only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^123456$''']
+paths = ['''(^|/)tests/Security/ResponseSecurityTest\.php$''', '''(^|/)tests/Vakifbank/VakifbankGatewayTest\.php$''', '''(^|/)tests/VakifbankPayflex/VakifbankPayflexGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 2 for omnipayment-bank-password-xml only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^api\-pass$''']
+paths = ['''(^|/)tests/Security/SensitiveDataSanitizerTest\.php$''']
+[[rules]]
+id = "omnipayment-provider-secret"
+description = "Detected a hardcoded OmniPayment provider secret, salt, or merchant key."
+regex = '''(?i)(?:['"]\s*(?:secret[_-]?key|api[_-]?key|merchant[_-]?key|merchant[_-]?salt|salt[_-]?key|hash[_-]?key|enc[_-]?key|access[_-]?key|app[_-]?secret|app[_-]?token|paypos[_-]?secret[_-]?key|hmac[_-]?key|secure[_-]?code|payment[_-]?key|session[_-]?key)\s*['"]\s*(?::|=>)|(?:^|[^A-Za-z0-9_'"])(?:secret[_-]?key|api[_-]?key|merchant[_-]?key|merchant[_-]?salt|salt[_-]?key|hash[_-]?key|enc[_-]?key|access[_-]?key|app[_-]?secret|app[_-]?token|paypos[_-]?secret[_-]?key|hmac[_-]?key|secure[_-]?code|payment[_-]?key|session[_-]?key)\s*=)\s*['"]([^'"]{6,200})['"]'''
+secretGroup = 1
+keywords = [
+  "secret_key", "secretkey", "api_key", "apikey", "merchant_key", "merchantkey",
+  "merchant_salt", "merchantsalt", "salt_key", "saltkey", "hash_key", "hashkey",
+  "enc_key", "enckey", "access_key", "accesskey", "app_secret", "appsecret",
+  "app_token", "apptoken", "paypos_secret_key", "paypossecretkey", "hmac_key",
+  "hmackey", "secure_code", "securecode", "payment_key", "paymentkey",
+  "session_key", "sessionkey",
+]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|\$_ENV|\$_SERVER|env\s*\()''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|secret[_-]?key|api[_-]?key|merchant[_-]?key|session[_-]?key)$''',
+  '''(?i)placeholder''',
+]
+
+
+# Verified dummy fixtures for omnipayment-provider-secret. AND requires the listed test path and the exact secret.
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 1 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^test\-secret$''']
+paths = ['''(^|/)tests/Akbank/AkbankGatewayTest\.php$''', '''(^|/)tests/AkbankNestpay/AkbankNestpayGatewayTest\.php$''', '''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 2 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^10,10,10,10,10,10,10,10$''']
+paths = ['''(^|/)tests/Albaraka/AlbarakaGatewayTest\.php$''', '''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/Yapikredi/YapikrediGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 3 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^sandbox\-api\-key$''']
+paths = ['''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/Iyzico/IyzicoGatewayTest\.php$''', '''(^|/)tests/Iyzico/IyzicoServicesTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/Security/CallbackSecurityTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 4 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^test\-secret\-key$''']
+paths = ['''(^|/)tests/Http/GatewayTransportErrorTest\.php$''', '''(^|/)tests/Iyzico/IyzicoGatewayTest\.php$''', '''(^|/)tests/Iyzico/IyzicoServicesTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/Security/CallbackSecurityTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 5 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^1234567890123456$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Metropol/MetropolGatewayTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 6 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^PAYCELL12345$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Paycell/PaycellGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 7 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^app\-secret$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/Security/ResponseSecurityTest\.php$''', '''(^|/)tests/Sipay/SipayGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 8 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^demo\-access\-key$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Metropol/MetropolGatewayTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 9 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^hash\-secret$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Paratika/ParatikaGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 10 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^merchant\-salt$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/PayTr/PayTrGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''', '''(^|/)tests/Security/ResponseSecurityTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 11 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^salt\-key$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Multinet/MultinetGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 12 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^sandbox\-api$''']
+paths = ['''(^|/)tests/Iyzico/IyzicoGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 13 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^paypos\-secret$''']
+paths = ['''(^|/)tests/Iyzico/IyzicoServicesTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 14 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^sess\-1$''']
+paths = ['''(^|/)tests/Iyzico/IyzicoServicesTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 15 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^short\-key$''']
+paths = ['''(^|/)tests/Metropol/MetropolGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 16 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^app\-key$''']
+paths = ['''(^|/)tests/Multinet/MultinetGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 17 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^dummy\-pluxee\-public\-key$''']
+paths = ['''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 18 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^demo\-hmac$''']
+paths = ['''(^|/)tests/Pluxee/PluxeeGatewayTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 19 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^api\-secret$''']
+paths = ['''(^|/)tests/Security/SensitiveDataSanitizerTest\.php$''']
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 20 for omnipayment-provider-secret only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^secret\-value$''']
+paths = ['''(^|/)tests/Security/SensitiveDataSanitizerTest\.php$''']
+[[rules]]
+id = "omnipayment-provider-secret-env"
+description = "Detected a hardcoded OmniPayment provider secret, salt, or merchant key in ENV."
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:SECRET_KEY|API_KEY|MERCHANT_KEY|MERCHANT_SALT|SALT_KEY|HASH_KEY|ENC_KEY|ACCESS_KEY|APP_SECRET|APP_TOKEN|PAYPOS_SECRET_KEY|HMAC_KEY|SECURE_CODE|PAYMENT_KEY|SESSION_KEY)[ \t]*=[ \t]*['"]?([^\s#'"]{6,200})['"]?[ \t]*$'''
+secretGroup = 1
+keywords = [
+  "secret_key", "api_key", "merchant_key", "merchant_salt", "salt_key", "hash_key",
+  "enc_key", "access_key", "app_secret", "app_token", "hmac_key", "secure_code",
+  "payment_key", "session_key",
+]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-provider-secret-xml"
+description = "Detected a hardcoded OmniPayment provider secret, salt, or merchant key in XML."
+regex = '''(?i)<(?:[A-Za-z0-9]+[_-])*(?:secret[_-]?key|api[_-]?key|merchant[_-]?key|merchant[_-]?salt|salt[_-]?key|hash[_-]?key|enc[_-]?key|access[_-]?key|app[_-]?secret|app[_-]?token|paypos[_-]?secret[_-]?key|hmac[_-]?key|secure[_-]?code|payment[_-]?key|session[_-]?key)(?:\s[^>]*)?>\s*([^<\s][^<]{4,200}?)\s*</(?:[A-Za-z0-9]+[_-])*(?:secret[_-]?key|api[_-]?key|merchant[_-]?key|merchant[_-]?salt|salt[_-]?key|hash[_-]?key|enc[_-]?key|access[_-]?key|app[_-]?secret|app[_-]?token|paypos[_-]?secret[_-]?key|hmac[_-]?key|secure[_-]?code|payment[_-]?key|session[_-]?key)\s*>'''
+secretGroup = 1
+keywords = [
+  "secret_key", "secretkey", "api_key", "apikey", "merchant_key", "merchantkey",
+  "merchant_salt", "merchantsalt", "salt_key", "saltkey", "hash_key", "hashkey",
+  "enc_key", "enckey", "access_key", "accesskey", "app_secret", "appsecret",
+  "app_token", "apptoken", "hmac_key", "hmackey", "secure_code", "securecode",
+  "payment_key", "paymentkey", "session_key", "sessionkey",
+]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)(?:\$|self::|escape\s*\(|'\s*\.|\.\s*'|"\s*\.|\.\s*")''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+)$''',
+  '''(?i)placeholder''',
+]
+
+# Param GUID is a merchant credential. Match the guid field itself, not KS_GUID card tokens.
+[[rules]]
+id = "omnipayment-guid"
+description = "Detected a hardcoded OmniPayment GUID credential."
+regex = '''(?i)(?:['"]\s*guid\s*['"]\s*(?::|=>)|(?:^|[^A-Za-z0-9_'"])guid\s*=)\s*['"]([^'"]{8,80})['"]'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["guid"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|getenv\s*\(|\$_ENV|\$_SERVER|env\s*\()''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|guid)$''',
+  '''(?i)placeholder''',
+]
+
+
+# Verified dummy fixtures for omnipayment-guid. AND requires the listed test path and the exact secret.
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 1 for omnipayment-guid only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^GUID\-SECRET$''']
+paths = ['''(^|/)tests/Http/InfrastructureTransportTest\.php$''', '''(^|/)tests/Param/ParamGatewayTest\.php$''', '''(^|/)tests/Payment/AmountValidationTest\.php$''', '''(^|/)tests/PaymentClientTest\.php$''']
+[[rules]]
+id = "omnipayment-guid-env"
+description = "Detected a hardcoded OmniPayment GUID credential in ENV."
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?(?:[A-Z0-9]+_)*GUID[ \t]*=[ \t]*['"]?([^\s#'"]{8,80})['"]?[ \t]*$'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["guid"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(?:\$[A-Za-z_]|placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|guid)$''',
+  '''(?i)placeholder''',
+]
+
+[[rules]]
+id = "omnipayment-guid-xml"
+description = "Detected a hardcoded OmniPayment GUID credential in XML."
+regex = '''(?i)<guid(?:\s[^>]*)?>\s*([^<\s][^<]{6,80}?)\s*</guid\s*>'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["guid"]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''(?i)(?:\$|self::|escape\s*\(|'\s*\.|\.\s*'|"\s*\.|\.\s*")''',
+  '''(?i)^(?:placeholder|changeme|change[_-]?me|replace[_-]?me|your[_-].+|guid)$''',
+  '''(?i)placeholder''',
+]
+
+# Narrow exceptions live in .gitleaksignore as finding fingerprints.
+# Each fingerprint is documented in AGENTS.md and the bilingual security docs.
+#
+# Directory scans may skip the untracked Composer vendor/ tree through a
+# scan-time config. Git history scans must not use a general vendor exception.
+
+# Verified dummy fixtures for omnipayment-guid-xml. AND requires the listed test path and the exact secret.
+[[rules.allowlists]]
+description = "Allow verified dummy fixture 1 for omnipayment-guid-xml only in listed test files."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^GUID\-SECRET$''']
+paths = ['''(^|/)tests/Param/ParamGatewayTest\.php$''']

@@ -129,9 +129,11 @@ When `test_mode` is on, requests go to Payten’s test environment and no funds 
 | Field | Value |
 |------|--------|
 | Merchant no (`client_id`) | `700655000200` |
-| Store key (`store_key`) | `TRPS0200` |
-| API user (`username` / `password`) | `ISBANKAPI` / `ISBANK07` |
+| Store key (`store_key`) | `STORE_KEY_PLACEHOLDER` |
+| API user (`username` / `password`) | `USERNAME_PLACEHOLDER` / `PASSWORD_PLACEHOLDER` |
 | Test card | `4546 7112 3456 7894`, expiry `12/26`, CVV `000` |
+
+Use the sandbox `store_key` and `password` issued by the bank or Payten. Do not commit those values.
 
 ## PHP Examples
 

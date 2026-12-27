@@ -129,9 +129,11 @@ PAN, CVV, şifre veya ham callback payload’ını loglamayın. 3D form `fields`
 | Alan | Değer |
 |------|--------|
 | Mağaza no (`client_id`) | `700655000200` |
-| Store key (`store_key`) | `TRPS0200` |
-| API kullanıcısı (`username` / `password`) | `ISBANKAPI` / `ISBANK07` |
+| Store key (`store_key`) | `STORE_KEY_PLACEHOLDER` |
+| API kullanıcısı (`username` / `password`) | `USERNAME_PLACEHOLDER` / `PASSWORD_PLACEHOLDER` |
 | Test kartı | `4546 7112 3456 7894`, son kullanma `12/26`, CVV `000` |
+
+Sandbox `store_key` ve `password` değerlerini bankadan veya Payten’den alın. Bu değerleri depoya yazmayın.
 
 ## PHP örnekleri
 

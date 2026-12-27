@@ -303,6 +303,8 @@ Desteklenen sürümler ve özel güvenlik açığı bildirimi için [güvenlik p
 
 SDK, exception ve HTTP hata bağlamındaki hassas değerleri sanitize eder, uygulandığı yerde sağlayıcı hash veya imzasını doğrular ve TLS sertifika doğrulamasını varsayılan olarak açar. PCI kapsamı, secret saklama, callback replay koruması ve idempotency entegre eden uygulamanın sorumluluğundadır.
 
+Gitleaks CLI taraması `.github/workflows/gitleaks.yml` içinde yapılandırılmıştır. **Gitleaks Current**, push ve pull request’te çalışma dizinini ve yeni commit’leri tarar. **Gitleaks History**, haftalık zamanlamada ve elle çalıştırmada erişilebilir Git geçmişini tarar. Tarihî bulgular açık kalır; bunlar arasında iyzico PayPos `session_key` ile NestPay `store_key` / `password` değerleri vardır. Gitleaks tüm secret’ların bulunacağını garanti etmez. Bu workflow’un GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar pending durumundadır.
+
 Şüphelenilen güvenlik açıklarını [GitHub Private Vulnerability Reporting](https://github.com/Omnider-Tech/omnipayment/security/advisories/new) üzerinden özel olarak bildirin. Güvenlik bildirimi için herkese açık Issue veya Pull Request açmayın.
 
 Bu proje PCI DSS sertifikasyonu iddiasında bulunmaz.

@@ -303,6 +303,8 @@ See the [security policy](SECURITY.md) for supported versions and private vulner
 
 The SDK sanitizes sensitive values in exception and HTTP error context, verifies provider hashes or signatures where implemented, and enables TLS certificate verification by default. The integrating application remains responsible for PCI scope, secret storage, callback replay protection, and idempotency.
 
+Gitleaks CLI scanning is configured in `.github/workflows/gitleaks.yml`. **Gitleaks Current** scans the working tree and new commits on push and pull request. **Gitleaks History** scans reachable Git history on a weekly schedule and on manual dispatch. Historical findings remain open, including an iyzico PayPos `session_key` and NestPay `store_key` / `password` values. Gitleaks does not guarantee that every secret will be found. GitHub Actions verification of this workflow is pending until it has run on GitHub.
+
 Report suspected vulnerabilities privately through [GitHub Private Vulnerability Reporting](https://github.com/Omnider-Tech/omnipayment/security/advisories/new). Do not open a public Issue or Pull Request for a security report.
 
 This project does not claim PCI DSS certification.

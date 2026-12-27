@@ -129,11 +129,13 @@ When `test_mode` is on, requests go to Payten’s test environment and no funds 
 | Field | Value |
 |------|--------|
 | Merchant no (`client_id`) | `700655000200` |
-| Store key (`store_key`) | `TRPS0200` |
-| API user (`username` / `password`) | `ISBANKAPI` / `ISBANK07` |
+| Store key (`store_key`) | `STORE_KEY_PLACEHOLDER` |
+| API user (`username` / `password`) | `USERNAME_PLACEHOLDER` / `PASSWORD_PLACEHOLDER` |
 | Test card | `4546 7112 3456 7894`, expiry `12/26`, CVV `000` |
 
-The bank test documentation publishes `280000100` / `TRPS2828` for the 3D store. `store_type=3d_pay` is used for 3D Pay, `store_type=3d_pay_hosting` for Hosting.
+Use the sandbox `store_key` and `password` issued by the bank or Payten. Do not commit those values.
+
+Obtain sandbox credentials from the bank test documentation. `store_type=3d_pay` is used for 3D Pay, `store_type=3d_pay_hosting` for Hosting.
 
 ## PHP Examples
 

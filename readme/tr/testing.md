@@ -90,6 +90,33 @@ Workflow: `.github/workflows/ci.yml`
 - PHP 8.2 üzerinde ayrı PHPStan işi
 - PHP 8.2 ve PCOV ile Clover XML üretip Codecov’a yükleyen ayrı Coverage işi
 
+## Gitleaks
+
+Workflow: `.github/workflows/gitleaks.yml`
+
+- **Gitleaks Current**: push, pull request ve workflow dispatch. Çalışma dizinini ve yeni commit’leri tarar. İlk push ve yeni dal durumlarını yönetir. Yeni secret bulunursa başarısız olur.
+- **Gitleaks History**: haftalık zamanlama ve workflow dispatch. Erişilebilir Git geçmişinin tamamını tarar, tarihî bulguları raporlar ve secret bulunursa başarısız olur.
+- Sabitlenen Gitleaks CLI `8.30.1` sürümünü kurar ve arşiv SHA-256 değerini doğrular
+- `.gitleaks.toml` içindeki varsayılan kurallar ve OmniPayment kimlik bilgisi kurallarını kullanır
+- `.gitleaksignore` içindeki fingerprint istisnalarını kullanır
+- Doğrulanmış dummy test kimlik bilgilerini, listelenen test dosyaları ve tam değerler için kurala özel AND allowlist’leriyle tutar
+- Secret değerlerini %100 redakte eder ve leak bulunursa başarısız olur
+- Gitleaks Action, lisans anahtarı, GitHub Secret, `continue-on-error` veya `--exit-code 0` kullanmaz
+
+Yeni testlerde mümkün olduğunca açıkça sentetik kimlik bilgisi değerleri kullanın. Fixture’lara canlı üye iş yeri secret’ı koymayın. Gitleaks aktiftir, ancak tarihî bulgular henüz tamamen çözümlenmemiştir. Gitleaks tüm gerçek secret’ları yakalama garantisi vermez.
+
+Bu workflow’un GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar **pending** durumundadır.
+
+Aynı CLI sürümü kurulduktan sonra yerel tarama:
+
+```bash
+gitleaks dir --config .gitleaks.toml --redact=100 --no-banner .
+gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="<base>..<head>" .
+gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="--all" .
+```
+
+`vendor/` varsa, bu izlenmeyen dizini yalnızca dizin taramasından hariç tutun.
+
 ## Sağlayıcı doğrulama durumu
 
 | Durum | Anlamı |

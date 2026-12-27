@@ -22,6 +22,10 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - Codecov coverage upload from a PHP 8.2 Coverage job, with a README coverage badge.
 - Bilingual English and Turkish documentation under `readme/en/` and `readme/tr/`.
 - `SECURITY.md` and `SECURITY.tr.md` vulnerability disclosure policy, using GitHub Private Vulnerability Reporting.
+- Free Gitleaks CLI secret scanning in `.github/workflows/gitleaks.yml`, using pinned Gitleaks `8.30.1` without Gitleaks Action or a license secret. The workflow has separate **Gitleaks Current** and **Gitleaks History** jobs. GitHub Actions verification of this workflow is pending.
+- Narrow Gitleaks fingerprint exceptions for the iyzico hash-test UUID fixture and Akbank’s publicly published sandbox secret.
+- OmniPayment Gitleaks credential rules for banking and payment fields, including `store_key`, `merchant_secret`, `client_secret`, and `access_token`.
+- Rule-specific Gitleaks AND allowlists for verified dummy credentials already present in listed test files.
 - iyzico BKM initialize and retrieve methods: `initializeBkm()` and `retrieveBkm()`.
 - iyzico blacklist methods: `addBlacklistedCard()`, `retrieveBlacklistedCard()`, and `removeBlacklistedCard()`.
 - iyzico loyalty inquiry: `inquireLoyalty()`.
@@ -49,6 +53,10 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - Sensitive card and credential values are redacted or dropped from exception and HTTP error context.
 - Callback and response handling tests cover missing hashes, invalid payloads, and sanitization.
 - TLS certificate verification is explicit on the default HTTP client.
+- Gitleaks is active. **Gitleaks Current** scans the working tree and new commits on push and pull request. **Gitleaks History** scans reachable Git history weekly and on manual dispatch. Both jobs redact findings and fail when a leak is reported.
+- Custom Gitleaks rules detect hardcoded payment credentials in PHP arrays, JSON, XML, and ENV assignments without excluding `tests/` or `example/`.
+- The iyzico example PayPos `session_key` sample now uses `PAYPOS_SESSION_KEY_PLACEHOLDER`. The historical finding remains unignored. A Postman Collection match does not prove that historical value is safe.
+- Historical NestPay `store_key` and `password` findings remain unignored. Those unverified sandbox values were removed from the current English and Turkish NestPay documents and replaced with placeholders. Historical findings are not fully resolved.
 
 These notes describe hardening already present on `main`. They are not a published security advisory.
 

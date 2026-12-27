@@ -90,6 +90,33 @@ Workflow: `.github/workflows/ci.yml`
 - Separate PHPStan job on PHP 8.2
 - Separate Coverage job on PHP 8.2 with PCOV that uploads Clover XML to Codecov
 
+## Gitleaks
+
+Workflow: `.github/workflows/gitleaks.yml`
+
+- **Gitleaks Current**: push, pull request, and workflow dispatch. Scans the working tree and new commits. Handles a first push and a new branch. Fails when a new secret is found.
+- **Gitleaks History**: weekly schedule and workflow dispatch. Scans all reachable Git history, reports historical findings, and fails when a secret is found.
+- Installs pinned Gitleaks CLI `8.30.1` and verifies the archive SHA-256
+- Uses default rules and OmniPayment credential rules from `.gitleaks.toml`
+- Uses fingerprint-only exceptions in `.gitleaksignore`
+- Keeps verified dummy test credentials behind rule-specific AND allowlists for the listed test files and exact values
+- Redacts secret values at 100% and fails when leaks are found
+- Does not use Gitleaks Action, a license key, a GitHub Secret, `continue-on-error`, or `--exit-code 0`
+
+Prefer clearly synthetic credential values in new tests. Do not put live merchant secrets in fixtures. Gitleaks is active, but historical findings are not fully resolved. Gitleaks does not guarantee that every real secret will be found.
+
+GitHub Actions verification of this workflow is **pending** until it has run on GitHub.
+
+Local scan, after installing the same CLI version:
+
+```bash
+gitleaks dir --config .gitleaks.toml --redact=100 --no-banner .
+gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="<base>..<head>" .
+gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="--all" .
+```
+
+If `vendor/` is present, exclude that untracked tree from the directory scan only.
+
 ## Provider verification status
 
 | Status | Meaning |

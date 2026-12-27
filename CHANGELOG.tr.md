@@ -22,6 +22,10 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - PHP 8.2 Coverage işinden Codecov coverage yüklemesi ve README coverage rozeti.
 - `readme/en/` ve `readme/tr/` altında iki dilli İngilizce ve Türkçe dokümantasyon.
 - GitHub Private Vulnerability Reporting kullanan `SECURITY.md` ve `SECURITY.tr.md` güvenlik açığı bildirim politikası.
+- `.github/workflows/gitleaks.yml` içinde ücretsiz Gitleaks CLI secret taraması. Sabitlenen Gitleaks `8.30.1` kullanılır; Gitleaks Action veya lisans secret’ı yoktur. Workflow ayrı **Gitleaks Current** ve **Gitleaks History** işleri içerir. Bu workflow’un GitHub Actions doğrulaması pending durumundadır.
+- iyzico hash testi UUID fixture’ı ve Akbank’ın herkese açık sandbox secret’ı için dar Gitleaks fingerprint istisnaları.
+- `store_key`, `merchant_secret`, `client_secret` ve `access_token` dahil bankacılık ve ödeme alanları için OmniPayment Gitleaks kimlik bilgisi kuralları.
+- Listelenen test dosyalarında zaten bulunan doğrulanmış dummy kimlik bilgileri için kurala özel Gitleaks AND allowlist’leri.
 - iyzico BKM başlatma ve sorgulama metotları: `initializeBkm()` ve `retrieveBkm()`.
 - iyzico blacklist metotları: `addBlacklistedCard()`, `retrieveBlacklistedCard()` ve `removeBlacklistedCard()`.
 - iyzico loyalty sorgusu: `inquireLoyalty()`.
@@ -49,6 +53,10 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - Hassas kart ve kimlik bilgisi değerleri exception ve HTTP hata context’inden redakte edilir veya düşürülür.
 - Callback ve yanıt işleme testleri eksik hash, geçersiz payload ve sanitization senaryolarını kapsar.
 - Varsayılan HTTP istemcisinde TLS sertifika doğrulaması açıktır.
+- Gitleaks aktiftir. **Gitleaks Current**, push ve pull request’te çalışma dizinini ve yeni commit’leri tarar. **Gitleaks History**, haftalık zamanlamada ve elle çalıştırmada erişilebilir Git geçmişini tarar. Her iki iş de bulguları redakte eder ve leak bildirilirse başarısız olur.
+- Özel Gitleaks kuralları, `tests/` veya `example/` dizinlerini hariç tutmadan PHP dizileri, JSON, XML ve ENV atamalarındaki sabit ödeme kimlik bilgilerini tespit eder.
+- iyzico örneğindeki PayPos `session_key` örneği artık `PAYPOS_SESSION_KEY_PLACEHOLDER` kullanır. Tarihî bulgu yok sayılmaz. Postman Collection eşleşmesi, tarihî değerin güvenli olduğunu kanıtlamaz.
+- Tarihî NestPay `store_key` ve `password` bulguları yok sayılmaz. Doğrulanamayan bu sandbox değerleri güncel İngilizce ve Türkçe NestPay dokümanlarından kaldırıldı ve placeholder ile değiştirildi. Tarihî bulgular henüz tamamen çözümlenmedi.
 
 Bu notlar `main` üzerinde bulunan sıkılaştırmayı anlatır. Yayınlanmış bir güvenlik advisory’si değildir.
 
