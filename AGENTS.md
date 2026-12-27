@@ -1,0 +1,362 @@
+# OmniPayment PHP SDK — Agent Guide
+
+This file is the technical development guide for code agents working on this repository. It is not a README or a marketing document. Treat the current source code as the authority when this file and the code disagree, then update this file.
+
+## 1. Project Overview
+
+OmniPayment is a framework-independent PHP SDK for accepting domestic and international card, meal-card, and payment-institution payments through one client surface.
+
+| Item | Value |
+| --- | --- |
+| GitHub | https://github.com/Omnider-Tech/omnipayment |
+| Packagist | `omnipayment/php` |
+| Namespace | `OmniPayment\` |
+| PHP | 8.2+ (`composer.json`: `^8.2`) |
+| License | MIT |
+| HTTP | Guzzle 7 / PSR-18 |
+
+The package is usable from Laravel, Symfony, WordPress, and plain PHP. It does not require an Omnider account, API key, or subscription. Do not add dependencies on other Omnider SDKs, REST APIs, or `omnider/*` packages. Do not import sibling Omnider projects.
+
+Required runtime extensions: `ext-mbstring`, `ext-openssl`, `ext-simplexml`. Composer also depends on `guzzlehttp/guzzle`, `psr/http-client`, `psr/http-factory`, and `psr/http-message`.
+
+## 2. Architecture
+
+```
+src/
+  Contracts/            PaymentGatewayInterface and Supports* capability interfaces
+  Models/               Card, Order, Customer, Campaign, StoredCard
+    Request/            Public request DTOs
+    Response/           Public response DTOs and TransactionStatus
+  Gateways/             Provider implementations and shared bank families
+  Config/gateways.php   Gateway ID registry used by PaymentClient::make()
+  Exceptions/           GatewayException and operation-specific subclasses
+  Support/
+    Http/HttpClient.php
+    Hash/               Provider hash helpers
+    Currency.php
+    Installment.php
+    ThreeDFormBuilder.php
+    SensitiveDataSanitizer.php
+  PaymentClient.php     Public facade
+```
+
+Related repository paths:
+
+- `tests/` — PHPUnit suite, MockHandler-based gateway tests
+- `example/` — usage scripts; live HTTP only when credentials and `*_RUN_EXAMPLES=1` are set
+- `README.md` — English default README
+- `README.tr.md` — Turkish README
+- `readme/en/` — English provider and technical documentation
+- `readme/tr/` — Turkish provider and technical documentation
+- `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
+- `.github/workflows/ci.yml` — CI
+- `phpstan.neon` — PHPStan Level 8 on `src/`
+- `phpunit.xml.dist` — PHPUnit configuration
+
+### Layer responsibilities
+
+**Contracts.** `PaymentGatewayInterface` requires `name()` and `pay()`. Optional operations live on capability interfaces such as `SupportsThreeD`, `SupportsPaymentForm`, `SupportsRefund`, `SupportsCapture`, `SupportsWebhookVerification`, and provider service interfaces (`SupportsIyzicoServices`, `SupportsPayTrServices`, `SupportsParamServices`, `SupportsTokenFlexServices`, `SupportsMetropolServices`). Implement a capability only when the provider actually supports it.
+
+**Models.** Public API input and output are DTOs. Amounts on public DTOs are minor-unit integers. Gateway responses keep the provider payload in `raw`. Do not replace DTOs with unstructured arrays on the shared payment surface.
+
+**Gateways.** Each provider owns its request mapping, hash/signature rules, endpoint selection, and response mapping. Shared families live under `Gateways/NestPay`, `Gateways/PayFlex`, `Gateways/PayFor`, `Gateways/PosNet`, and `Gateways/PosNetV1`. Bank-specific folders are thin wrappers that pass bank key and gateway ID into the shared class.
+
+**Requests and Responses.** Provider folders contain protocol mappers (`Requests/`, `Responses/`, `Support/`, `Config/endpoints.php`). These are not the public DTO layer.
+
+**Config.** `src/Config/gateways.php` maps gateway IDs and aliases to gateway classes. `PaymentClient::make()` loads this registry. Named factory methods on `PaymentClient` construct the same classes.
+
+**Exceptions.** `GatewayException` is the base type and sanitizes constructor context through `SensitiveDataSanitizer`. Operation failures use subclasses such as `PaymentException`, `VerificationException`, `RefundException`, and `CaptureException`.
+
+**Support.** Shared HTTP, hash, currency, installment, 3D form HTML, and sanitizer helpers. Provider hash classes implement the official protocol for that provider.
+
+**HTTP Client.** `HttpClient` defaults to timeout 30 seconds, `http_errors = false`, and `verify = true`. Tests inject a Guzzle client through the `guzzle` option. Non-2xx responses and invalid JSON objects become `GatewayException`.
+
+**Hash helpers.** `src/Support/Hash/` contains provider-specific generators and verifiers. Comparison uses `hash_equals` where the helper implements verification.
+
+**Currency.** Public amounts stay integers. `Currency::toDecimal()` and `Currency::toMinor()` currently convert with two decimal places (`1050` = `10.50`). Provider currency enums map ISO codes to the bank’s expected code.
+
+**SensitiveDataSanitizer.** Redacts or drops PAN, CVV, passwords, tokens, and related secrets from exception and HTTP error context. It must not be applied to outbound payment payloads, hash input, or callback verification input.
+
+**PaymentClient.** Resolves a gateway, checks capabilities, and forwards calls. Do not put provider-specific payment rules, hash logic, or endpoint behavior in `PaymentClient`. Existing provider service methods on `PaymentClient` only dispatch to capability interfaces; keep new provider behavior inside the gateway.
+
+**Registry and aliases.** Current IDs include bank, meal-card, and payment-institution keys such as `vakifbank`, `ziraat_payflex`, `isbank_payflex`, `akbank_nestpay`, `qnb_nestpay`, `finansbank_nestpay`, `qnb_payfor`, `finansbank_payfor`, `iyzico`, and `paytr`. Aliases that share a class today: `finansbank_nestpay` → `qnb_nestpay`, `finansbank_payfor` → `qnb_payfor`. `PaymentClient::finansbankNestpay()` and `finansbankPayfor()` follow the same aliases.
+
+## 3. Gateway Development Rules
+
+When adding a bank, payment institution, or meal-card provider:
+
+1. Read the official API documentation first. Unofficial sources are secondary only.
+2. Do not invent endpoints, hash algorithms, field names, success codes, or amount formats.
+3. Reuse an existing shared family when the provider uses that protocol.
+4. Keep provider-specific business rules inside the gateway.
+5. Implement `PaymentGatewayInterface` and only the `Supports*` interfaces the provider supports.
+6. Do not advertise unsupported operations as implemented.
+7. Check gateway ID and alias collisions before registering.
+8. Register the gateway in `src/Config/gateways.php` and add a `PaymentClient` factory when the public client exposes one.
+9. Keep public request/response DTOs unchanged unless a public API change is approved.
+10. Add MockHandler tests for success, failure, invalid payloads, and callback/hash verification.
+11. Add both `readme/en/<provider>.md` and `readme/tr/<provider>.md`, plus `example/<provider>.php`. Do not add a provider with only one language document.
+12. Keep a redirect stub at `readme/<provider>.md` that links to the English and Turkish documents.
+13. Update `README.md`, `README.tr.md`, `readme/en/compatibility.md`, and `readme/tr/compatibility.md` together when the public surface or supported operations change.
+
+### Shared families in current code
+
+**NestPay.** `NestPayGateway` implements the shared CC5/NestPay XML protocol, hash, 3D/hosting store types, query, cancel, refund, pre-auth, capture, and recurring. Thin wrappers: Akbank NestPay, İş Bankası, Halkbank, Ziraat NestPay, TEB, QNB NestPay, ING, Şekerbank, Anadolubank, Alternatif Bank, Türkiye Finans. Wrapper constructor arguments are bank catalog key and gateway ID, for example `akbank` / `akbank_nestpay`.
+
+**PayFlex.** `PayFlexBase` parses VPOS/search XML, rejects empty bodies and `DOCTYPE`/`ENTITY`, and strips PAN, CVV, and password fields from parsed responses. `PayFlexGateway` implements the shared PayFlex payment surface. Wrappers: `VakifbankPayflexGateway` (`vakifbank`), `ZiraatPayflexGateway` (`ziraat_payflex`), `IsbankPayflexGateway` (`isbank_payflex`). VakıfBank additionally implements tokenization, settlement, points, agriculture, card verification, and campaign query.
+
+**PayFor.** `PayForGateway` is the shared PayFor protocol. Wrappers: QNB PayFor, Enpara PayFor, Ziraat Katılım PayFor. `finansbank_payfor` is an alias of QNB PayFor.
+
+**PosNet.** `PosNetGateway` is the shared PosNet XML protocol. `YapikrediGateway` is the Yapı Kredi wrapper.
+
+**PosNet V1.** `PosNetV1Gateway` is the shared PosNet JSON protocol. `AlbarakaGateway` is the Albaraka Türk wrapper.
+
+**Independent gateways.** Akbank JSON, Garanti, DenizBank InterPos, Kuveyt Türk, Vakıf Katılım, iyzico, PayTR, Param, Tosla, Sipay, Moka, Paratika, Paycell, Setcard, Multinet, TokenFlex, Metropol, Pluxee, and Ticket each have their own gateway implementation.
+
+Do not create an empty gateway folder. Add `Requests/`, `Responses/`, `Support/`, and `Config/` only when the provider needs them.
+
+## 4. Payment Standards
+
+Public request amounts are minor-unit integers. Do not use floats for stored or compared payment amounts. Convert to the provider’s decimal, kuruş, or hashed amount format only at the gateway boundary.
+
+ISO 4217 codes are used on the public API. Shared `Currency` currently maps `TRY`, `USD`, `EUR`, `GBP`, and `JPY`. Some providers accept a different set, including `RUB`, `CHF`, or `NOK`. Meal-card gateways are TRY-only unless the provider code says otherwise. `TL` is treated as `TRY` by several gateways.
+
+**JPY limitation.** ISO 4217 JPY has a minor unit of 0. This SDK’s shared converter still uses two decimal places for every currency, including JPY. `CurrencyTest` documents that `1050` formats as `10.50` even when the currency code is JPY. Do not hide this limitation. Do not change JPY conversion without explicit approval.
+
+Positive-amount checks exist on payment, form, refund, and many capture paths. Reject zero and negative amounts on operations where a positive amount is required. Some capture flows treat `amount = 0` as a full-capture sentinel because `CaptureRequest::$amount` is a required `int`:
+
+- iyzico looks up the sale amount
+- NestPay omits `Total` and lets the bank capture the authorized amount
+- Garanti, PosNet, PosNet V1, DenizBank, and PayFor look up the sale amount
+
+Negative capture amounts are rejected on those paths. PayFlex capture requires a positive amount. Do not send `0` or a negative amount to a bank as a charge amount.
+
+Feature availability is provider-specific. Use a capability only when the selected gateway implements the matching `Supports*` interface. `PaymentClient` throws `GatewayException` when the capability is missing.
+
+Current capability areas, each implemented only by supporting providers:
+
+- Sale, 3D Secure form and verify
+- Hosted payment form and verify
+- Pre-auth and capture
+- Cancel, refund, partial refund, reversal
+- Query and detailed query
+- Installment and BIN query
+- Recurring payments
+- Tokenization, card list, card delete, card verification
+- Settlement, points, agriculture, campaigns
+- OTP for meal-card flows
+- Webhook verification or acknowledgement
+
+**3D Secure.** Create a form, let the merchant post it, then verify the callback. Do not treat callback fields as trusted until the provider’s hash/signature, amount, order ID, and status checks pass.
+
+**Callbacks and webhooks.** Callback verification is implemented per provider. There is no SDK-wide callback store.
+
+**Idempotency.** The SDK does not implement idempotency keys, request deduplication, or persistent payment-state storage. Callers must not assume retrying `pay()`, `refund()`, or `capture()` is safe.
+
+**Hosted payment, recurring, tokenization, BIN, installments.** These exist only on gateways that implement the corresponding interfaces. Check `README.md`, `README.tr.md`, the compatibility matrices, and the provider documents under `readme/en/` and `readme/tr/` before documenting support.
+
+## 5. Security Rules
+
+These rules are mandatory.
+
+- Do not commit or log PAN, CVV, CVC, CV2, API keys, passwords, access tokens, store keys, or other secrets.
+- Do not store sensitive values in exception context. `GatewayException` sanitizes context; still avoid putting secrets in messages.
+- Use `SensitiveDataSanitizer` for exception and HTTP error context.
+- Do not persist CVV.
+- Do not log raw HTTP requests or responses without sanitizing secrets.
+- Sanitization must not mutate the original payment payload, hash input, or callback verification input.
+- Verify hashes and signatures with the provider’s official protocol. Use `hash_equals` for comparisons.
+- Do not disable TLS certificate verification. Default `HttpClient` sets `verify = true`.
+- Prevent XXE: reject `DOCTYPE`/`ENTITY` and parse with `LIBXML_NONET` where the current XML helpers do so. Apply the same protections to new XML parsers.
+- Validate JSON and XML response types. A JSON list is not a successful object response.
+- Do not treat an invalid, empty, nested, or incomplete provider response as a successful payment.
+- Do not retry failed payment requests automatically.
+- Reject zero and negative amounts on operations where they are invalid.
+- Do not trust callback or webhook payloads before verification.
+- Do not call real bank APIs without user approval.
+- Do not test with real cards or merchant credentials.
+- Do not hide security defects by weakening or deleting tests.
+
+### Current security posture
+
+Re-checked against the current source. Do not treat this list as complete if the code later changes.
+
+Implemented now:
+
+- Exception context sanitization through `SensitiveDataSanitizer` in `GatewayException`
+- HTTP error and invalid-JSON context sanitization in `HttpClient`
+- Explicit TLS verification on the default HTTP client (`verify = true`)
+- PayFlex XML hardening (`DOCTYPE`/`ENTITY` rejection, `LIBXML_NONET`) and parsed-response stripping of PAN/CVV/password
+- Provider-level raw/callback sanitizers on several families, including NestPay, PayFor, PosNet, PosNet V1, Garanti, DenizBank, Paycell, and TokenFlex
+- Provider hash/signature checks on supported callback paths
+- Positive-amount validation on many payment paths
+- Mock tests for sanitizer, callback security, amount validation, and HTTP failures
+
+Not implemented as SDK-wide features:
+
+- Idempotency keys or retry protection
+- Persistent callback replay protection
+- A uniform webhook verifier for every provider
+- Sanitization of exception messages
+- Sanitization of Guzzle `previous` exception objects
+
+Webhook behavior today:
+
+- iyzico implements `SupportsWebhookVerification` and checks the provider signature
+- PayTR and Moka implement `SupportsWebhookAcknowledgement` and return `OK`
+- Other gateways do not expose a shared webhook verification API
+
+Do not document missing controls as complete. Do not claim PCI DSS compliance or certification.
+
+Known residual risks that must not be papered over:
+
+- 3D form `fields` and HTML must contain PAN/CVV when the provider requires the merchant to POST them
+- Outbound bank requests contain card and merchant credentials by protocol
+- `HttpClient` still attaches the original Guzzle exception as `previous`; that object can expose the request
+- Successful provider `raw` payloads are not uniformly sanitized. PayFlex parsed VPOS XML is stripped, but gateways such as iyzico, Akbank, and Kuveyt still return the provider array as `raw`
+- NestPay and PayFor sanitize successful payment `raw`, but refund, cancel, capture, and partial-refund mapping currently keep the unsanitized parsed `$raw`
+- Garanti sanitizes successful payment `raw`, but refund, cancel, capture, and partial-refund mapping currently keep the unsanitized parsed `$raw`
+- NestPay query responses currently keep the unsanitized parsed `$raw`
+- Exception messages are passed through unchanged; only constructor context is sanitized
+- PayFlex invalid-XML errors put the raw body into exception context and rely on `GatewayException` sanitization
+
+## 6. Coding Standards
+
+- Keep PHP 8.2 compatibility.
+- Follow PSR-4: `OmniPayment\` → `src/`, `OmniPayment\Tests\` → `tests/`.
+- Keep existing namespaces and coding style. Use `declare(strict_types=1);`.
+- Write type-safe code that remains PHPStan Level 8 clean.
+- Preserve public API signatures unless the user approves a break.
+- Do not add unused abstractions or Composer dependencies.
+- Do not make Laravel or any other framework a requirement.
+- Do not require Redis, MongoDB, MySQL, or any other storage.
+- Do not rename gateway IDs or aliases without approval.
+- Do not change payment behavior without approval.
+- Ask before making a backward-incompatible change.
+
+`PaymentClient` factory methods and `make()` IDs are public. Keep wrapper constructors passing the existing bank key and gateway name.
+
+## 7. Testing Standards
+
+- Use PHPUnit. Configuration is `phpunit.xml.dist`; bootstrap is `tests/bootstrap.php`.
+- Keep existing tests passing.
+- Add regression tests for new behavior and bug fixes.
+- Use Guzzle `MockHandler` and fixtures. Default tests must not call banks.
+- Cover successful and failed payments, invalid amounts, hash/callback verification, timeouts, HTTP errors, invalid JSON/XML, sensitive-data leakage, and registry/capability checks.
+- Keep any future live integration tests separate from the default suite. The current PHPUnit suite has no live bank tests.
+- Example scripts may send live requests only when credentials and the provider `*_RUN_EXAMPLES=1` flag are set. `.env` is gitignored; `.env.example` must not contain real secrets.
+
+Do not record a fixed test count in this file. Read the current count from PHPUnit output.
+
+Useful commands:
+
+```bash
+composer test
+vendor/bin/phpunit --colors=never
+```
+
+## 8. Static Analysis
+
+- Keep PHPStan at Level 8 or higher. Current config: `phpstan.neon`, level 8, `phpVersion: 80200`, path `src/`.
+- Do not hide PHPStan errors.
+- Do not add `ignoreErrors`, a baseline, or `@phpstan-ignore` unless the user explicitly approves a justified exception.
+- Do not change payment behavior to reach Level 9 or 10.
+- Do not lower the PHPStan level.
+
+`composer.json` defines scripts `test` and `analyse`. `composer validate` and `composer audit` are Composer commands, not package scripts. CI runs all four.
+
+```bash
+composer validate
+composer test
+composer analyse
+composer audit
+```
+
+Local equivalents used by CI:
+
+```bash
+composer validate --no-check-publish --ansi
+composer test -- --colors=never
+composer analyse -- --memory-limit=1G --no-progress --error-format=github
+composer audit --no-interaction --ansi
+```
+
+## 9. CI/CD
+
+GitHub Actions workflow: `.github/workflows/ci.yml`.
+
+On push and pull request:
+
+- PHPUnit job matrix: PHP 8.2, 8.3, 8.4, 8.5
+- Each matrix job runs Composer validation, Composer audit, and PHPUnit
+- Separate PHPStan job on PHP 8.2 runs `composer analyse`
+
+Do not skip, disable, or weaken failing CI checks.
+
+Dependabot, Codecov, Gitleaks, and OpenSSF Scorecard are not configured in this repository. Do not document them as existing infrastructure.
+
+## 10. Documentation Standards
+
+English is the default documentation language. Turkish documents must stay technically equivalent.
+
+When adding a gateway:
+
+- Create `readme/en/<provider>.md` and `readme/tr/<provider>.md` together. A new provider is incomplete if either language file is missing.
+- Keep a redirect stub at `readme/<provider>.md` that points to both language files.
+- Add `example/<provider>.php`.
+- Update `README.md` and `README.tr.md` provider tables together.
+- Update `readme/en/compatibility.md` and `readme/tr/compatibility.md` together.
+
+When changing public behavior, update the same bilingual set:
+
+- `README.md` and `README.tr.md`
+- `readme/en/compatibility.md` and `readme/tr/compatibility.md`
+- the affected provider documents in both `readme/en/` and `readme/tr/`
+- `example/<provider>.php` when the public usage example changes
+- supported operations and configuration parameters
+- test notes
+- known limitations
+
+Do not update only one language, only one README, or only one compatibility matrix.
+
+There is currently no `CHANGELOG` file. Add or update one only when the user asks for release documentation.
+
+Include official provider documentation links only when the URL is verified. Do not present MockHandler success as sandbox or production verification.
+
+Keep these states distinct:
+
+- Implemented
+- Mock Tested
+- Sandbox Verified
+- Production Verified
+
+A feature is Sandbox Verified or Production Verified only after a real provider environment check. Default unit tests are Mock Tested.
+
+## 11. Git and Release Rules
+
+- Do not commit without user approval.
+- Do not push without user approval.
+- Do not create a release without user approval.
+- Do not create a version tag without user approval.
+- Do not change the package version without user approval. Read the current version from `composer.json`; do not hardcode it in this file.
+- Do not force push.
+- Do not delete or revert the user’s existing changes.
+- Do not edit unrelated files.
+- Use Conventional Commits.
+- Follow Semantic Versioning.
+- Report backward-incompatible changes explicitly.
+
+## 12. Definition of Done
+
+Work is complete only when:
+
+- The requested change is implemented.
+- Existing tests pass.
+- Required new tests are added.
+- PHPStan Level 8 passes.
+- `composer validate` passes.
+- No new security risk is introduced.
+- Public API compatibility is preserved, or an approved break is documented.
+- Required documentation is updated in both English and Turkish, including `README.md`, `README.tr.md`, and both compatibility matrices when the public surface changes.
+- The git diff has been reviewed.
+- Remaining risks and limitations are reported to the user.
