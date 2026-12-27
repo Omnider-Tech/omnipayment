@@ -50,6 +50,7 @@ Related repository paths:
 - `readme/tr/` — Turkish provider and technical documentation
 - `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
 - `.github/workflows/ci.yml` — CI
+- `.github/dependabot.yml` — Dependabot version updates for Composer and GitHub Actions
 - `phpstan.neon` — PHPStan Level 8 on `src/`
 - `phpunit.xml.dist` — PHPUnit configuration
 
@@ -293,7 +294,21 @@ On push and pull request:
 
 Do not skip, disable, or weaken failing CI checks.
 
-Dependabot, Codecov, Gitleaks, and OpenSSF Scorecard are not configured in this repository. Do not document them as existing infrastructure.
+Dependabot version updates are configured in `.github/dependabot.yml`:
+
+- Composer and GitHub Actions ecosystems
+- Weekly schedule on Monday
+- At most 5 open version-update pull requests per ecosystem
+- Composer commit prefix `chore(deps)`; GitHub Actions commit prefix `chore(ci)`
+- Composer minor and patch updates grouped separately for production and development dependencies
+- Composer major updates remain individual pull requests
+- Keep PHP 8.2 as the minimum supported version
+- Keep GitHub Actions pinned to commit SHAs
+- Do not add auto-merge. Dependabot pull requests must pass the existing CI checks and be merged only after manual review
+
+Dependabot version-update configuration takes effect after `.github/dependabot.yml` is on the default branch. `composer.lock` is currently gitignored, so Composer lockfile updates may be incomplete until the lock file is tracked.
+
+Codecov, Gitleaks, and OpenSSF Scorecard are not configured in this repository. Do not document them as existing infrastructure.
 
 ## 10. Documentation Standards
 

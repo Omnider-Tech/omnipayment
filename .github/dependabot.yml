@@ -1,0 +1,36 @@
+# Dependabot version updates for OmniPayment.
+# Pull requests must pass the existing CI workflow and be merged manually.
+# Do not add auto-merge. Keep PHP 8.2 as the minimum supported version.
+# Keep GitHub Actions pinned to commit SHAs; Dependabot should update the SHA
+# and the version comment together.
+
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      composer-production-minor-patch:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      composer-development-minor-patch:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(ci)
