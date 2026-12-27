@@ -111,7 +111,7 @@ final class ToslaGateway implements
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Tosla pay().');
         }
@@ -172,7 +172,7 @@ final class ToslaGateway implements
 
     public function preAuth(PreAuthRequest $request): PreAuthResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Tosla preAuth().');
         }
@@ -303,7 +303,7 @@ final class ToslaGateway implements
 
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Tosla 3D form.');
         }
@@ -597,9 +597,11 @@ final class ToslaGateway implements
     }
 
     /**
-     * @param class-string<RefundResponse|PartialRefundResponse> $class
+     * @template T of RefundResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private function refundAmount(string $orderId, int $amount, string $class): RefundResponse|PartialRefundResponse
+    private function refundAmount(string $orderId, int $amount, string $class): RefundResponse
     {
         $raw = $this->post('refund', [
             'orderId' => $orderId,

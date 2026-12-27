@@ -39,7 +39,7 @@ final class PaymentRequest
             self::assertNonSecureCard($request->card);
         }
 
-        $fields = self::financial('Sale', $request->amount, $request->currency, $request->card, $request->order?->id, $request->order?->description, $request->clientIp ?? $request->customer?->ip, $request->installment, $request->transactionId, $request->eci, $request->cavv, $request->mpiTransactionId, $merchantId, $password, $terminalNo, $request->card?->holderName ?? $request->customer?->name);
+        $fields = self::financial('Sale', $request->amount, $request->currency, $request->card, $request->order?->id, $request->order?->description, $request->clientIp ?? $request->customer?->ip, $request->installment, $request->transactionId, $request->eci, $request->cavv, $request->mpiTransactionId, $merchantId, $password, $terminalNo, ($request->card !== null ? $request->card->holderName : null) ?? $request->customer?->name);
 
         return self::withSurcharge($fields, $request->surchargeAmount);
     }
@@ -65,7 +65,7 @@ final class PaymentRequest
             self::assertNonSecureCard($request->card);
         }
 
-        return self::financial('Auth', $request->amount, $request->currency, $request->card, $request->order?->id, $request->order?->description, $request->clientIp ?? $request->customer?->ip, $request->installment, $request->transactionId, $request->eci, $request->cavv, $request->mpiTransactionId, $merchantId, $password, $terminalNo, $request->card?->holderName ?? $request->customer?->name);
+        return self::financial('Auth', $request->amount, $request->currency, $request->card, $request->order?->id, $request->order?->description, $request->clientIp ?? $request->customer?->ip, $request->installment, $request->transactionId, $request->eci, $request->cavv, $request->mpiTransactionId, $merchantId, $password, $terminalNo, ($request->card !== null ? $request->card->holderName : null) ?? $request->customer?->name);
     }
 
     /**

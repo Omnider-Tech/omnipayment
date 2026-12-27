@@ -123,6 +123,9 @@ final class ParamXml
         return $text === '' ? null : $text;
     }
 
+    /**
+     * @param array<string, mixed> $result
+     */
     public static function sonuc(array $result): int
     {
         return (int) ($result['Sonuc'] ?? $result['TURKPOS_RETVAL_Sonuc'] ?? 0);

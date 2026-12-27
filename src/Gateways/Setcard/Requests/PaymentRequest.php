@@ -30,7 +30,7 @@ final class PaymentRequest
             throw new PaymentException('Setcard amount must be greater than 0.');
         }
 
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Setcard CreateQRCode.');
         }

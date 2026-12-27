@@ -783,7 +783,7 @@ class PayFlexGateway extends PayFlexBase implements
 
     private function merchantType(): ?int
     {
-        if (!isset($this->config['merchant_type']) || $this->config['merchant_type'] === '' || $this->config['merchant_type'] === null) {
+        if (!isset($this->config['merchant_type']) || $this->config['merchant_type'] === '') {
             return null;
         }
 

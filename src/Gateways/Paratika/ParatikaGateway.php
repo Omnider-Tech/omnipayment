@@ -694,9 +694,11 @@ final class ParatikaGateway implements
     }
 
     /**
-     * @param class-string<RefundResponse|PartialRefundResponse> $class
+     * @template T of RefundResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private function doRefund(string $orderId, ?string $transactionId, int $amount, string $currency, string $class): RefundResponse|PartialRefundResponse
+    private function doRefund(string $orderId, ?string $transactionId, int $amount, string $currency, string $class): RefundResponse
     {
         if ($amount <= 0) {
             throw new RefundException('Paratika refund amount must be greater than 0.');

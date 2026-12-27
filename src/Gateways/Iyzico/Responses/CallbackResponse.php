@@ -40,6 +40,9 @@ final class CallbackResponse
         }
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     public static function fromRetrieve(
         CallbackRequest $callback,
         array $raw,

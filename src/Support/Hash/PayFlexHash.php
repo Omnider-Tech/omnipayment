@@ -33,9 +33,6 @@ final class PayFlexHash implements HashGeneratorInterface
         ]);
 
         $bytes = mb_convert_encoding($value, 'ISO-8859-9', 'UTF-8');
-        if (!is_string($bytes)) {
-            $bytes = $value;
-        }
 
         return base64_encode(hash('sha256', $bytes, true));
     }

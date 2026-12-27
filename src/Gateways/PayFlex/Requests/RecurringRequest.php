@@ -88,7 +88,7 @@ final class RecurringRequest
             $fields['Cvv'] = $request->card->cvv;
         }
 
-        if ($request->order?->id) {
+        if ($request->order->id) {
             $fields['OrderId'] = $request->order->id;
         }
 

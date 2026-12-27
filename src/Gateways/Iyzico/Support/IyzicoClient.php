@@ -22,6 +22,7 @@ final class IyzicoClient
     /**
      * @param array<string, mixed>|null $payload
      * @param class-string<GatewayException> $exception
+     * @param array<string, string> $extraHeaders
      * @return array<string, mixed>
      */
     public function call(

@@ -54,7 +54,9 @@ final class ApiResponse
 
     /**
      * @param array<string, mixed> $raw
-     * @param class-string<CancelResponse|RefundResponse|PartialRefundResponse> $class
+     * @template T of CancelResponse|RefundResponse|PartialRefundResponse
+     * @param class-string<T> $class
+     * @return T
      */
     private static function mapSoap(
         array $raw,

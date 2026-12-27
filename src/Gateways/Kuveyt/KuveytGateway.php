@@ -101,7 +101,7 @@ final class KuveytGateway implements PaymentGatewayInterface, SupportsThreeD, Su
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Kuveyt pay().');
         }
@@ -181,7 +181,7 @@ final class KuveytGateway implements PaymentGatewayInterface, SupportsThreeD, Su
             ],
         );
 
-        $verifyId = $request->verifyEnrollmentRequestId ?: trim((string) ($request->order?->id ?? ''));
+        $verifyId = $request->verifyEnrollmentRequestId ?: trim((string) ($request->order !== null ? $request->order->id : ''));
         $looksHtml = stripos($html, '<html') !== false || stripos($html, '<form') !== false;
 
         return new ThreeDFormResponse(
@@ -326,7 +326,7 @@ final class KuveytGateway implements PaymentGatewayInterface, SupportsThreeD, Su
             $this->hash,
         ));
         $response = KuveytApiResponse::refund($raw, $orderId, false);
-        if (!$response instanceof RefundResponse || !$response->success) {
+        if (!$response->success) {
             throw new RefundException($response->resultDetail ?: 'Kuveyt refund failed.', $raw);
         }
 

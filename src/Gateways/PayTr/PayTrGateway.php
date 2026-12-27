@@ -106,7 +106,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for PayTR pay().');
         }
@@ -299,7 +299,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
 
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for PayTR 3D form.');
         }
@@ -615,8 +615,8 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
             success: true,
             customerNumber: $utoken,
             panCode: $ctoken,
-            resultCode: PayTrJson::stringOrNull($raw['status'] ?? null) ?? 'success',
-            resultDetail: PayTrJson::stringOrNull($raw['err_msg'] ?? $raw['status'] ?? null) ?? 'success',
+            resultCode: PayTrJson::stringOrNull($raw['status']) ?? 'success',
+            resultDetail: PayTrJson::stringOrNull($raw['err_msg'] ?? $raw['status']) ?? 'success',
             raw: $raw,
         );
     }
@@ -638,7 +638,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
             installment: $request->installment,
             amount: $request->amount,
             vftAmount: $vftAmount,
-            currency: PayTrCurrency::tryFromRequest($request->currency)?->value ?? $request->currency,
+            currency: ($paytrCurrency = PayTrCurrency::tryFromRequest($request->currency)) !== null ? $paytrCurrency->value : $request->currency,
             transactionId: PayTrJson::stringOrNull($rates['request_id'] ?? null),
             resultCode: 'success',
             resultDetail: 'success',
@@ -924,7 +924,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
             $fields = $this->directFields(
                 new ThreeDFormRequest(
                     amount: $request->amount,
-                    card: $request->card ?? new Card('0000000000000000', '12', '2030', $request->card?->cvv, 'Card Holder'),
+                    card: $request->card ?? new Card('0000000000000000', '12', '2030', null, 'Card Holder'),
                     successUrl: (string) ($this->config['success_url'] ?? 'https://merchant.example/ok'),
                     failureUrl: (string) ($this->config['error_url'] ?? 'https://merchant.example/fail'),
                     currency: $request->currency,
@@ -1046,9 +1046,11 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
     }
 
     /**
-     * @param class-string<RefundResponse|PartialRefundResponse> $class
+     * @template T of RefundResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private function refundAmount(string $orderId, int $amount, string $class): RefundResponse|PartialRefundResponse
+    private function refundAmount(string $orderId, int $amount, string $class): RefundResponse
     {
         $returnAmount = Currency::toDecimal($amount);
         $raw = PayTrJson::decode($this->http->postForm($this->endpoint('api') . '/odeme/iade', [
@@ -1334,7 +1336,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
     }
 
     /**
-     * @param array<string, mixed> $raw
+     * @param array<mixed> $raw
      * @return list<array<string, mixed>>
      */
     private function cardRows(array $raw): array

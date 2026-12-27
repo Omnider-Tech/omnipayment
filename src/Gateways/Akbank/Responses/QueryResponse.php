@@ -105,7 +105,7 @@ final class QueryResponse
             resultDetail: AkbankJson::resultDetail($raw),
             transactions: $transactions,
             raw: $raw,
-            pending: $pending && !$paid,
+            pending: $pending,
             status: $status,
         );
     }

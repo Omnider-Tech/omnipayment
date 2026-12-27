@@ -623,9 +623,11 @@ final class PaycellGateway implements
     }
 
     /**
-     * @param class-string<RefundResponse|PartialRefundResponse> $class
+     * @template T of RefundResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private function doRefund(string $orderId, int $amount, string $class): RefundResponse|PartialRefundResponse
+    private function doRefund(string $orderId, int $amount, string $class): RefundResponse
     {
         if ($amount <= 0) {
             throw new RefundException('Paycell refund amount must be greater than 0.');

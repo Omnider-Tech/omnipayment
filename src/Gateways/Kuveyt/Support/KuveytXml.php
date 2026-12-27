@@ -194,6 +194,9 @@ final class KuveytXml
             }
 
             $name = $node->localName;
+            if ($name === null || $name === '') {
+                continue;
+            }
             $value = self::hasElementChildren($node) ? self::toArray($child) : trim((string) $child);
             if (array_key_exists($name, $result)) {
                 if (!is_array($result[$name]) || !array_is_list($result[$name])) {

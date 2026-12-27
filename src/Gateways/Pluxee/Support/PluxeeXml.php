@@ -68,8 +68,9 @@ final class PluxeeXml
         $faults = $xpath->query('//*[local-name()="Fault"]');
         if ($faults !== false && $faults->length > 0) {
             $faultText = $xpath->query('//*[local-name()="faultstring"]');
-            $message = ($faultText !== false && $faultText->length > 0)
-                ? trim((string) $faultText->item(0)?->textContent)
+            $faultNode = ($faultText !== false && $faultText->length > 0) ? $faultText->item(0) : null;
+            $message = $faultNode instanceof \DOMNode
+                ? trim($faultNode->textContent)
                 : 'Pluxee SOAP fault.';
             throw new GatewayException($message !== '' ? $message : 'Pluxee SOAP fault.', ['_body' => $xml]);
         }

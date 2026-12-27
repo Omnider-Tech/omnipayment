@@ -220,7 +220,7 @@ final class AgricultureRequest
     }
 
     /**
-     * @param list<AgricultureInstallment> $installments
+     * @param array<mixed> $installments
      */
     private static function assertInstallments(array $installments, int $amount): void
     {

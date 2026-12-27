@@ -49,6 +49,9 @@ final class SipayJson
         return is_array($data) ? $data : $raw;
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     public static function statusCode(array $raw): int
     {
         $data = self::data($raw);
@@ -56,6 +59,9 @@ final class SipayJson
         return (int) ($raw['status_code'] ?? $data['status_code'] ?? 0);
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     public static function message(array $raw): ?string
     {
         $data = self::data($raw);
@@ -74,6 +80,9 @@ final class SipayJson
         return $text === '' ? null : $text;
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     public static function paid(array $raw): bool
     {
         $data = self::data($raw);

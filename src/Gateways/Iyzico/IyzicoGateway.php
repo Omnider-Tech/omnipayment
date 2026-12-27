@@ -651,7 +651,7 @@ final class IyzicoGateway implements
         $bin = $this->binNumber($request->card);
         $raw = $this->post(self::PATH_INSTALLMENT, IyzicoApiRequest::installment(
             $this->locale,
-            trim((string) ($request->order?->id ?? $request->transactionId ?? 'installment')),
+            trim((string) ($request->order !== null ? $request->order->id : ($request->transactionId ?? 'installment'))),
             $request->amount,
             $bin,
         ), QueryException::class);
@@ -839,7 +839,7 @@ final class IyzicoGateway implements
     public function createRecurring(RecurringRequest $request): PaymentResponse
     {
         $this->assertNonSecure();
-        $plan = trim((string) ($this->config['pricing_plan_reference_code'] ?? $this->config['pricingPlanReferenceCode'] ?? $request->order?->id ?? ''));
+        $plan = trim((string) ($this->config['pricing_plan_reference_code'] ?? $this->config['pricingPlanReferenceCode'] ?? ($request->order !== null ? $request->order->id : '')));
         if ($plan === '') {
             throw new RecurringException('iyzico pricingPlanReferenceCode is required for subscription.');
         }
@@ -1241,6 +1241,9 @@ final class IyzicoGateway implements
         return $this->client->payPos($base . $paths[$operation], $payload, $secret, PaymentException::class, $mobile);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function healthCheck(): array
     {
         return $this->client->call('GET', '/payment/test', null, QueryException::class, false);
@@ -1248,7 +1251,7 @@ final class IyzicoGateway implements
 
     private function initializeThreeD(ThreeDFormRequest $request, string $path): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? $request->verifyEnrollmentRequestId ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ($request->verifyEnrollmentRequestId ?? '')));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for iyzico 3D.');
         }
@@ -1321,7 +1324,7 @@ final class IyzicoGateway implements
      */
     private function directPayment(PaymentRequest $request, string $path, string $exception): PaymentResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new $exception('order.id is required for iyzico pay().');
         }
@@ -1365,7 +1368,7 @@ final class IyzicoGateway implements
     private function completeThreeD(PaymentRequest $request, string $txnType): PaymentResponse
     {
         $paymentId = trim((string) $request->mpiTransactionId);
-        $orderId = trim((string) ($request->order?->id ?? $request->transactionId ?? $paymentId));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ($request->transactionId ?? $paymentId)));
         $conversationData = is_string($request->cavv) ? $request->cavv : null;
         IyzicoPaymentFormRequest::assertCurrency($request->currency);
         $legacy = !empty($this->config['threeds_legacy_auth']);
@@ -1496,9 +1499,12 @@ final class IyzicoGateway implements
     private function subscriptionCustomerPayload(CreateCustomerRequest $request): array
     {
         $name = trim($request->name);
-        $parts = preg_split('/\s+/', $name) ?: [$name];
+        $parts = preg_split('/\s+/', $name);
+        if ($parts === false || $parts === []) {
+            $parts = [$name];
+        }
         $surname = count($parts) > 1 ? (string) array_pop($parts) : $name;
-        $first = implode(' ', $parts) ?: $name;
+        $first = implode(' ', $parts);
         $address = [
             'address' => $request->address ?: 'Address',
             'contactName' => $name !== '' ? $name : 'Customer',

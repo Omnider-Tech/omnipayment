@@ -56,8 +56,6 @@ final class PluxeeGateway implements PaymentGatewayInterface, SupportsRefund, Su
 
     private string $hmacKey;
 
-    private ?string $wsToken = null;
-
     /** @var array{externalRrn: string, amount: string, gsm: string, txnCode: string}|null */
     private ?array $lastSale = null;
 
@@ -155,7 +153,7 @@ final class PluxeeGateway implements PaymentGatewayInterface, SupportsRefund, Su
             success: $success,
             status: $success ? TransactionStatus::Paid : TransactionStatus::Failed,
             transactionId: $rrn,
-            orderId: $request->order?->id ?? $externalRrn,
+            orderId: $request->order !== null ? $request->order->id : $externalRrn,
             authCode: null,
             rrn: $rrn,
             resultCode: (string) $code,
@@ -402,7 +400,6 @@ final class PluxeeGateway implements PaymentGatewayInterface, SupportsRefund, Su
         $login = $this->login();
         $code = PluxeeXml::code($login);
         if (in_array($code, self::LOGIN_RETRY_CODES, true)) {
-            $this->wsToken = null;
             $login = $this->login();
             $code = PluxeeXml::code($login);
         }
@@ -413,12 +410,10 @@ final class PluxeeGateway implements PaymentGatewayInterface, SupportsRefund, Su
         if ($wsToken === null) {
             throw new PaymentException('Pluxee login token is missing.');
         }
-        $this->wsToken = $wsToken;
 
         $action = $this->createActionToken($wsToken);
         $code = PluxeeXml::code($action);
         if (in_array($code, self::LOGIN_RETRY_CODES, true)) {
-            $this->wsToken = null;
             $login = $this->login();
             if (PluxeeXml::code($login) !== 0) {
                 throw new PaymentException(PluxeeXml::message($login) ?: 'Pluxee login failed.', PluxeeXml::sanitize($login));
@@ -427,7 +422,6 @@ final class PluxeeGateway implements PaymentGatewayInterface, SupportsRefund, Su
             if ($wsToken === null) {
                 throw new PaymentException('Pluxee login token is missing.');
             }
-            $this->wsToken = $wsToken;
             $action = $this->createActionToken($wsToken);
             $code = PluxeeXml::code($action);
         }

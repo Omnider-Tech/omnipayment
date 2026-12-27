@@ -29,7 +29,7 @@ final class QueryResponse
             in_array($paymentStatus, ['INIT_THREEDS', 'CALLBACK_THREEDS', 'BKM_POS_SELECTED', 'CALLBACK_PECCO', 'INIT_APM', 'INIT_CONTACTLESS'], true) => 'pending',
             $fraudStatus === 0 => 'pending',
             $phase === 'PRE_AUTH' && $paymentStatus === 'SUCCESS' => 'authorized',
-            $paymentStatus === 'SUCCESS' || ($apiStatus === 'success' && $paymentId !== null && $paymentStatus === '') => 'paid',
+            $paymentStatus === 'SUCCESS' || ($paymentId !== null && $paymentStatus === '') => 'paid',
             default => 'pending',
         };
 

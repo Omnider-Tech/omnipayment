@@ -108,7 +108,7 @@ final class AkbankGateway implements PaymentGatewayInterface, SupportsQuery, Sup
             throw new PaymentException('Akbank pay() requires config success_url and error_url; otherwise use createPaymentForm().');
         }
 
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Akbank pay().');
         }

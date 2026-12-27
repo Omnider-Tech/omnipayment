@@ -130,7 +130,7 @@ final class VakifKatilimGateway implements PaymentGatewayInterface, SupportsThre
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Vakıf Katılım pay().');
         }
@@ -323,7 +323,7 @@ final class VakifKatilimGateway implements PaymentGatewayInterface, SupportsThre
             ],
         );
 
-        $verifyId = $request->verifyEnrollmentRequestId ?: trim((string) ($request->order?->id ?? ''));
+        $verifyId = $request->verifyEnrollmentRequestId ?: trim((string) ($request->order !== null ? $request->order->id : ''));
         $looksHtml = stripos($html, '<html') !== false || stripos($html, '<form') !== false;
 
         return new ThreeDFormResponse(
@@ -383,7 +383,7 @@ final class VakifKatilimGateway implements PaymentGatewayInterface, SupportsThre
             throw new PaymentException('Vakıf Katılım preAuth requires card.');
         }
 
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Vakıf Katılım preAuth().');
         }

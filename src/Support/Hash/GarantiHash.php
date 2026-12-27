@@ -95,9 +95,7 @@ final class GarantiHash
 
     private function bytes(string $plain): string
     {
-        $converted = @mb_convert_encoding($plain, 'ISO-8859-9', 'UTF-8');
-
-        return is_string($converted) ? $converted : $plain;
+        return mb_convert_encoding($plain, 'ISO-8859-9', 'UTF-8');
     }
 
     /**

@@ -89,9 +89,11 @@ final class ApiResponse
 
     /**
      * @param array<string, mixed> $raw
-     * @param class-string<CancelResponse|RefundResponse|PartialRefundResponse|CaptureResponse> $class
+     * @template T of CancelResponse|RefundResponse|PartialRefundResponse|CaptureResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private static function map(array $raw, string $orderId, TransactionStatus $successStatus, string $class): CancelResponse|RefundResponse|PartialRefundResponse|CaptureResponse
+    private static function map(array $raw, string $orderId, TransactionStatus $successStatus, string $class): \OmniPayment\Models\Response\PaymentResponse
     {
         $success = VakifKatilimXml::responseCode($raw) === '00';
         $vpos = is_array($raw['VPosMessage'] ?? null) ? $raw['VPosMessage'] : [];

@@ -883,9 +883,7 @@ final class SipayGateway implements
      */
     private function payloadString(array $payload, string $key): string
     {
-        $value = $payload[$key] ?? '';
-
-        return $value === null ? '' : (string) $value;
+        return (string) ($payload[$key] ?? '');
     }
 
     private function required(string ...$keys): string

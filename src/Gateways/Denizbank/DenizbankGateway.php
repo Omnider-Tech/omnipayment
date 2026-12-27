@@ -189,7 +189,7 @@ final class DenizbankGateway implements PaymentGatewayInterface, SupportsQuery, 
 
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? $request->verifyEnrollmentRequestId ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ($request->verifyEnrollmentRequestId ?? '')));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for DenizBank 3D form.');
         }

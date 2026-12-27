@@ -195,36 +195,38 @@ final class PaymentFormRequest
                 $sum += Currency::toMinor((string) $itemPrice);
             }
 
-            $normalized[] = [
+            $itemType = strtoupper((string) ($item['itemType'] ?? $item['item_type'] ?? 'PHYSICAL'));
+            $row = [
                 'id' => self::required($item['id'] ?? null, "basketItems[{$index}].id"),
                 'price' => $decimal,
                 'name' => self::required($item['name'] ?? null, "basketItems[{$index}].name"),
                 'category1' => self::required($item['category1'] ?? $item['category'] ?? 'PRODUCT', "basketItems[{$index}].category1"),
-                'itemType' => strtoupper((string) ($item['itemType'] ?? $item['item_type'] ?? 'PHYSICAL')),
+                'itemType' => $itemType,
             ];
             $category2 = self::optional($item['category2'] ?? null);
             if ($category2 !== null) {
-                $normalized[$index]['category2'] = $category2;
+                $row['category2'] = $category2;
             }
-            if (!in_array($normalized[$index]['itemType'], ['PHYSICAL', 'VIRTUAL'], true)) {
+            if (!in_array($itemType, ['PHYSICAL', 'VIRTUAL'], true)) {
                 throw new PaymentException("iyzico basketItems[{$index}].itemType must be PHYSICAL or VIRTUAL.");
             }
             $subMerchantKey = self::optional($item['subMerchantKey'] ?? $item['sub_merchant_key'] ?? null);
             if ($subMerchantKey !== null) {
-                $normalized[$index]['subMerchantKey'] = $subMerchantKey;
+                $row['subMerchantKey'] = $subMerchantKey;
             }
             $subMerchantPrice = $item['subMerchantPrice'] ?? $item['sub_merchant_price'] ?? null;
             if ($subMerchantPrice !== null && $subMerchantPrice !== '') {
-                $normalized[$index]['subMerchantPrice'] = is_int($subMerchantPrice)
+                $row['subMerchantPrice'] = is_int($subMerchantPrice)
                     ? Currency::toDecimal($subMerchantPrice)
                     : IyzicoJson::formatPrice($subMerchantPrice);
             }
             $withholding = $item['withholdingTax'] ?? $item['withholding_tax'] ?? null;
             if ($withholding !== null && $withholding !== '') {
-                $normalized[$index]['withholdingTax'] = is_int($withholding)
+                $row['withholdingTax'] = is_int($withholding)
                     ? Currency::toDecimal($withholding)
                     : IyzicoJson::formatPrice($withholding);
             }
+            $normalized[] = $row;
         }
 
         $expected = Currency::toMinor($price);

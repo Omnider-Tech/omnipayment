@@ -555,6 +555,9 @@ final class TokenFlexGateway implements PaymentGatewayInterface, SupportsQuery, 
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function healthCheck(): array
     {
         $oasUrl = rtrim($this->endpoints['oas'], '/') . '/api/home/info';
@@ -734,6 +737,7 @@ final class TokenFlexGateway implements PaymentGatewayInterface, SupportsQuery, 
     }
 
     /**
+     * @param class-string<GatewayException> $exception
      * @return array{status: int, amount: int, raw: array<string, mixed>}
      */
     private function requireSaleStatus(int $referenceId, string $exception): array

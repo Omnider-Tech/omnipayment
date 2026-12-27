@@ -59,6 +59,9 @@ final class MultinetJson
         return self::stringOrNull(self::get($raw, 'ResultMessage'));
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     public static function succeeded(array $raw): bool
     {
         return self::resultCode($raw) === '0';

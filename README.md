@@ -1,6 +1,7 @@
 # omnipayment/php
 
 [![CI](https://github.com/Omnider-Tech/omnipayment/actions/workflows/ci.yml/badge.svg)](https://github.com/Omnider-Tech/omnipayment/actions/workflows/ci.yml)
+[![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen.svg)](https://phpstan.org/)
 
 **omnipayment**, PHP uygulamalarının yerli ve yabancı kart ödemelerini tek bir istemci üzerinden alması için yazılmış public bir SDK’dır.
 
@@ -499,6 +500,7 @@ Config, tahsilat akışı, uçlar ve test ortamı her kuruluşun kendi dosyasın
 ```bash
 composer install
 composer test
+composer analyse
 ```
 
 Yerel kimlik bilgileri için `.env.example` dosyasını `.env` olarak kopyalayın. Secret commit etmeyin.

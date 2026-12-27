@@ -73,9 +73,11 @@ final class ApiResponse
 
     /**
      * @param array<string, mixed> $raw
-     * @param class-string<RefundResponse|CancelResponse|CaptureResponse|PartialRefundResponse> $class
+     * @template T of RefundResponse|CancelResponse|CaptureResponse|PartialRefundResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private static function map(array $raw, string $orderId, TransactionStatus $successStatus, string $class): RefundResponse|CancelResponse|CaptureResponse|PartialRefundResponse
+    private static function map(array $raw, string $orderId, TransactionStatus $successStatus, string $class): \OmniPayment\Models\Response\PaymentResponse
     {
         $success = GarantiXml::isSuccessful($raw);
         $transaction = is_array($raw['Transaction'] ?? null) ? $raw['Transaction'] : [];

@@ -247,7 +247,7 @@ final class GarantiGateway implements PaymentGatewayInterface, SupportsQuery, Su
 
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? $request->verifyEnrollmentRequestId ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ($request->verifyEnrollmentRequestId ?? '')));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Garanti 3D form.');
         }
@@ -580,7 +580,7 @@ final class GarantiGateway implements PaymentGatewayInterface, SupportsQuery, Su
             throw new PaymentException('Garanti non-secure recurring is disabled. Set allow_non_secure.');
         }
 
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new RecurringException('order.id is required for Garanti recurring.');
         }

@@ -54,9 +54,8 @@ final class MultinetTokens
         if ($this->refreshToken !== null && !$this->expired($this->refreshExpiresAt)) {
             try {
                 $this->refresh();
-                if ($this->userToken !== null) {
-                    return $this->userToken;
-                }
+
+                return (string) $this->userToken;
             } catch (GatewayException) {
                 $this->clearSession();
             }
@@ -133,7 +132,7 @@ final class MultinetTokens
 
     /**
      * @param array<string, mixed> $payload
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     private function post(string $endpoint, array $payload): array
     {

@@ -145,7 +145,7 @@ class PosNetV1Gateway implements PaymentGatewayInterface, SupportsQuery, Support
 
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? $request->verifyEnrollmentRequestId ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ($request->verifyEnrollmentRequestId ?? '')));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for PosNet V1 3D form.');
         }
@@ -557,9 +557,11 @@ class PosNetV1Gateway implements PaymentGatewayInterface, SupportsQuery, Support
     }
 
     /**
-     * @param class-string<RefundResponse|PartialRefundResponse> $class
+     * @template T of RefundResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private function doRefund(string $orderId, ?string $transactionId, int $amount, string $currency, string $class): RefundResponse|PartialRefundResponse
+    private function doRefund(string $orderId, ?string $transactionId, int $amount, string $currency, string $class): RefundResponse
     {
         if ($amount <= 0) {
             throw new RefundException('PosNet V1 refund amount must be greater than 0.');

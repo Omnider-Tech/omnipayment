@@ -67,7 +67,7 @@ final class HttpClient
 
     /**
      * @param array<string, mixed> $payload
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     public function postJson(string $url, array $payload): array
     {

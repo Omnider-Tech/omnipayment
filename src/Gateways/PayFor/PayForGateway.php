@@ -198,7 +198,7 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsQ
 
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? $request->verifyEnrollmentRequestId ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ($request->verifyEnrollmentRequestId ?? '')));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for PayFor 3D form.');
         }

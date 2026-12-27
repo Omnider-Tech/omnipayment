@@ -129,7 +129,7 @@ final class MultinetGateway implements PaymentGatewayInterface, SupportsQuery, S
             throw new PaymentException('Multinet pay() requires config success_url and error_url; otherwise use createPaymentForm().');
         }
 
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             $orderId = MultinetIds::uuid();
         }
@@ -404,7 +404,7 @@ final class MultinetGateway implements PaymentGatewayInterface, SupportsQuery, S
 
     /**
      * @param array<string, mixed> $payload
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     private function postJson(string $endpoint, array $payload): array
     {

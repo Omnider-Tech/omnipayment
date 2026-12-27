@@ -9,9 +9,6 @@ final class TicketHash
     public function generate(string $value): string
     {
         $bytes = mb_convert_encoding($value, 'ISO-8859-9', 'UTF-8');
-        if (!is_string($bytes)) {
-            $bytes = $value;
-        }
 
         return hash('sha256', $bytes);
     }

@@ -240,7 +240,7 @@ final class SetcardGateway implements PaymentGatewayInterface, SupportsQuery, Su
 
     /**
      * @param array<string, mixed> $payload
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     private function postJson(string $endpoint, array $payload): array
     {

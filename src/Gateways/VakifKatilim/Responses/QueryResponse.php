@@ -163,7 +163,7 @@ final class QueryResponse
             netTransactionAmount: $saleAmount !== null ? $saleAmount - $refundTotal : null,
             refunds: $refunds,
             raw: $raw,
-            pending: $status === 'pending',
+            pending: false,
         );
     }
 

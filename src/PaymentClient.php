@@ -1398,6 +1398,9 @@ final class PaymentClient
         return $this->metropolServices()->usableWallets($cardNo);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function healthCheck(): array
     {
         if ($this->gateway instanceof SupportsIyzicoServices) {

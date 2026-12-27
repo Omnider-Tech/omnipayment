@@ -143,7 +143,7 @@ final class ParamGateway implements
 
     public function pay(PaymentRequest $request): PaymentResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Param pay().');
         }
@@ -214,7 +214,7 @@ final class ParamGateway implements
 
     public function preAuth(PreAuthRequest $request): PreAuthResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Param preAuth().');
         }
@@ -353,7 +353,7 @@ final class ParamGateway implements
 
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Param 3D form.');
         }
@@ -658,8 +658,9 @@ final class ParamGateway implements
     {
         $rates = $this->installmentRates();
         $success = ParamXml::sonuc($rates) > 0 || isset($rates['DT_Bilgi']);
-        if (!$success && ParamXml::sonuc($rates) <= 0 && ($rates['Sonuc_Str'] ?? '') !== '') {
-            throw new QueryException(ParamXml::stringOrNull($rates['Sonuc_Str'] ?? null) ?: 'Param installment query failed.', $rates);
+        $sonucStr = $rates['Sonuc_Str'] ?? '';
+        if (!$success && $sonucStr !== '') {
+            throw new QueryException(ParamXml::stringOrNull($sonucStr) ?: 'Param installment query failed.', $rates);
         }
         $vftAmount = $this->installmentTotal($request->amount, $request->installment, $rates);
 
@@ -668,7 +669,7 @@ final class ParamGateway implements
             installment: $request->installment,
             amount: $request->amount,
             vftAmount: $vftAmount,
-            currency: ParamCurrency::tryFromRequest($request->currency)?->value ?? $request->currency,
+            currency: ($paramCurrency = ParamCurrency::tryFromRequest($request->currency)) !== null ? $paramCurrency->value : $request->currency,
             transactionId: $request->transactionId,
             resultCode: (string) ParamXml::sonuc($rates) ?: '1',
             resultDetail: ParamXml::stringOrNull($rates['Sonuc_Str'] ?? null) ?? 'success',
@@ -706,6 +707,10 @@ final class ParamGateway implements
         return ParamXml::result($body, 'TP_Ozel_Oran_Liste') + ['_raw' => $body];
     }
 
+    /**
+     * @param array<int|string, mixed> $rates
+     * @return array<string, mixed>
+     */
     public function updateSpecialRates(string $rateId, array $rates): array
     {
         $fields = $this->account() + ['Ozel_Oran_SK_ID' => $rateId];
@@ -911,7 +916,7 @@ final class ParamGateway implements
         $successUrl = (string) ($this->config['success_url'] ?? 'https://merchant.example/ok');
         $body = $this->soapKs('KS_Tahsilat', $this->account() + [
             'KS_GUID' => (string) $request->panCode,
-            'CVV' => (string) ($request->card?->cvv ?? ''),
+            'CVV' => (string) (($request->card !== null ? $request->card->cvv : null) ?? ''),
             'KK_Sahibi_GSM' => (string) ($this->config['gsm'] ?? ''),
             'Hata_URL' => $failUrl,
             'Basarili_URL' => $successUrl,
@@ -954,7 +959,7 @@ final class ParamGateway implements
 
     private function saleWithOperation(PaymentRequest $request, string $operation): PaymentResponse
     {
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Param sale.');
         }
@@ -1116,9 +1121,11 @@ final class ParamGateway implements
     }
 
     /**
-     * @param class-string<RefundResponse|PartialRefundResponse|CancelResponse> $class
+     * @template T of RefundResponse|CancelResponse
+     * @param class-string<T> $class
+     * @return T
      */
-    private function cancelOrRefund(string $orderId, int $amount, string $status, string $class): RefundResponse|PartialRefundResponse|CancelResponse
+    private function cancelOrRefund(string $orderId, int $amount, string $status, string $class): RefundResponse|CancelResponse
     {
         $body = $this->soap('TP_Islem_Iptal_Iade_Kismi2', $this->account() + [
             'Durum' => $status,
@@ -1295,7 +1302,10 @@ final class ParamGateway implements
         $row = $rows[0] ?? $rates;
         $key = 'MO_' . $installment;
         $padded = 'MO_' . str_pad((string) $installment, 2, '0', STR_PAD_LEFT);
-        $rate = $row[$key] ?? $row[$padded] ?? $row[(string) $installment] ?? null;
+        $rate = $row[$key] ?? $row[$padded] ?? null;
+        if ($rate === null && array_key_exists($installment, $row)) {
+            $rate = $row[$installment];
+        }
         if ($rate === null || is_array($rate)) {
             return null;
         }

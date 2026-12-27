@@ -26,7 +26,7 @@ final class InterPosResponse
         }
 
         $parts = preg_split('/;;;|;;/', $trimmed);
-        if ($parts === false || $parts === []) {
+        if ($parts === false) {
             return null;
         }
 
@@ -47,7 +47,7 @@ final class InterPosResponse
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      * @return array<string, string>
      */
     public static function stringify(array $data): array
@@ -66,7 +66,7 @@ final class InterPosResponse
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @param array<mixed> $payload
      */
     public static function pick(array $payload, string $key): ?string
     {

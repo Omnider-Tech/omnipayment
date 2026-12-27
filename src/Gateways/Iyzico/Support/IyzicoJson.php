@@ -71,6 +71,9 @@ final class IyzicoJson
         return $string;
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     public static function isApiSuccess(array $raw): bool
     {
         return strtolower((string) ($raw['status'] ?? '')) === 'success';

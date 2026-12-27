@@ -29,7 +29,7 @@ final class ThreeDFormRequest
             throw new PaymentException('Kuveyt amount must be greater than 0.');
         }
 
-        $orderId = trim((string) ($request->order?->id ?? ''));
+        $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Kuveyt 3D form.');
         }
