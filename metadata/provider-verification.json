@@ -1,0 +1,2543 @@
+{
+  "schemaVersion": "1.0.0",
+  "package": "omnipayment/php",
+  "repository": "https://github.com/Omnider-Tech/omnipayment",
+  "generatedFrom": {
+    "registry": "src/Config/gateways.php",
+    "compatibility": [
+      "readme/en/compatibility.md",
+      "readme/tr/compatibility.md"
+    ]
+  },
+  "aliases": {
+    "finansbank_nestpay": "qnb_nestpay",
+    "finansbank_payfor": "qnb_payfor"
+  },
+  "statusValues": {
+    "verification": [
+      "Verified",
+      "Partially Verified",
+      "Not Verified",
+      "Not Available",
+      "Not Applicable"
+    ],
+    "operations": [
+      "Implemented and Tested",
+      "Implemented, Not Tested",
+      "Partially Implemented",
+      "Not Supported",
+      "Not Verified"
+    ]
+  },
+  "capabilities": [
+    "payment",
+    "threeDSecure",
+    "preAuthorization",
+    "capture",
+    "refund",
+    "partialRefund",
+    "cancel",
+    "transactionQuery",
+    "installmentQuery",
+    "binQuery",
+    "recurringPayment",
+    "cardTokenization",
+    "storedCardPayment",
+    "paymentLink",
+    "webhookCallbackVerification",
+    "loyaltyPoints"
+  ],
+  "counts": {
+    "uniqueProviders": 38,
+    "aliases": 2,
+    "bank": 24,
+    "paymentInstitution": 8,
+    "mealCard": 6
+  },
+  "providers": [
+    {
+      "id": "vakifbank",
+      "name": "VakıfBank",
+      "nameTr": "VakıfBank",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\VakifbankPayflex\\VakifbankPayflexGateway",
+      "infrastructure": "PayFlex",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\VakifbankPayflex\\VakifbankPayflexGateway",
+        "tests": [
+          "tests/VakifbankPayflex/VakifbankPayflexGatewayTest.php",
+          "tests/PayFlex/PayFlexBanksTest.php"
+        ],
+        "docs": [
+          "readme/en/vakifbank-payflex.md",
+          "readme/tr/vakifbank-payflex.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented and Tested",
+        "cardTokenization": "Implemented and Tested",
+        "storedCardPayment": "Implemented and Tested",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Implemented and Tested"
+      },
+      "webhookNotes": "3D callback verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "PayFlex capture requires a positive amount.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "ziraat_payflex",
+      "name": "Ziraat Bank PayFlex",
+      "nameTr": "Ziraat Bankası PayFlex",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\ZiraatPayflex\\ZiraatPayflexGateway",
+      "infrastructure": "PayFlex",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\ZiraatPayflex\\ZiraatPayflexGateway",
+        "tests": [
+          "tests/PayFlex/PayFlexBanksTest.php"
+        ],
+        "docs": [
+          "readme/en/ziraat-payflex.md",
+          "readme/tr/ziraat-payflex.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Partially Implemented",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D callback verification is implemented on the shared PayFlex gateway. Ziraat-specific verify() mock coverage was not found.",
+      "limitations": [
+        "queryRecurring() and updateRecurring() throw; only createRecurring() is available.",
+        "Bank-specific mock tests currently cover sale, 3D form creation, and unsupported VakıfBank-only operations. Ziraat-specific verify() mock coverage was not found.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "isbank_payflex",
+      "name": "İş Bank PayFlex",
+      "nameTr": "İş Bankası PayFlex",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\IsbankPayflex\\IsbankPayflexGateway",
+      "infrastructure": "PayFlex",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\IsbankPayflex\\IsbankPayflexGateway",
+        "tests": [
+          "tests/PayFlex/PayFlexBanksTest.php"
+        ],
+        "docs": [
+          "readme/en/isbank-payflex.md",
+          "readme/tr/isbank-payflex.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Partially Implemented",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D callback verification is implemented on the shared PayFlex gateway. İş Bank-specific verify() mock coverage was not found.",
+      "limitations": [
+        "queryRecurring() and updateRecurring() throw; only createRecurring() is available.",
+        "Bank-specific mock tests currently cover sale, query, and unsupported installment query.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "akbank",
+      "name": "Akbank JSON",
+      "nameTr": "Akbank JSON",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\Akbank\\AkbankGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Akbank\\AkbankGateway",
+        "tests": [
+          "tests/Akbank/AkbankGatewayTest.php",
+          "tests/AkbankHashTest.php"
+        ],
+        "docs": [
+          "readme/en/akbank.md",
+          "readme/tr/akbank.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Not Supported",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "Hosted payment callback verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Card collection and 3D Secure run on the Akbank hosted payment page. createThreeDForm() is not supported.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "akbank_nestpay",
+      "name": "Akbank NestPay",
+      "nameTr": "Akbank NestPay",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\AkbankNestpay\\AkbankNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\AkbankNestpay\\AkbankNestpayGateway",
+        "tests": [
+          "tests/AkbankNestpay/AkbankNestpayGatewayTest.php",
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/akbank-nestpay.md",
+          "readme/tr/akbank-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented and Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "Refund, void, query, capture, Non3D, and recurring payment require an XML API user.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "isbank_nestpay",
+      "name": "İş Bank NestPay",
+      "nameTr": "İş Bankası NestPay",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\IsbankNestpay\\IsbankNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\IsbankNestpay\\IsbankNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/isbank-nestpay.md",
+          "readme/tr/isbank-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "halkbank_nestpay",
+      "name": "Halkbank",
+      "nameTr": "Halkbank",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\HalkbankNestpay\\HalkbankNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\HalkbankNestpay\\HalkbankNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/halkbank-nestpay.md",
+          "readme/tr/halkbank-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "ziraat_nestpay",
+      "name": "Ziraat Bank NestPay",
+      "nameTr": "Ziraat NestPay",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\ZiraatNestpay\\ZiraatNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\ZiraatNestpay\\ZiraatNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/ziraat-nestpay.md",
+          "readme/tr/ziraat-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "teb_nestpay",
+      "name": "TEB",
+      "nameTr": "TEB",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\TebNestpay\\TebNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\TebNestpay\\TebNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/teb-nestpay.md",
+          "readme/tr/teb-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "qnb_nestpay",
+      "name": "QNB NestPay",
+      "nameTr": "QNB NestPay",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\QnbNestpay\\QnbNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [
+        "finansbank_nestpay"
+      ],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\QnbNestpay\\QnbNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/qnb-nestpay.md",
+          "readme/tr/qnb-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "ingbank_nestpay",
+      "name": "ING",
+      "nameTr": "ING",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\IngbankNestpay\\IngbankNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\IngbankNestpay\\IngbankNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/ingbank-nestpay.md",
+          "readme/tr/ingbank-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "sekerbank_nestpay",
+      "name": "Şekerbank",
+      "nameTr": "Şekerbank",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\SekerbankNestpay\\SekerbankNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\SekerbankNestpay\\SekerbankNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/sekerbank-nestpay.md",
+          "readme/tr/sekerbank-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "anadolubank_nestpay",
+      "name": "Anadolubank",
+      "nameTr": "Anadolubank",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\AnadolubankNestpay\\AnadolubankNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\AnadolubankNestpay\\AnadolubankNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/anadolubank-nestpay.md",
+          "readme/tr/anadolubank-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "alternatifbank_nestpay",
+      "name": "Alternatif Bank",
+      "nameTr": "Alternatif Bank",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\AlternatifbankNestpay\\AlternatifbankNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\AlternatifbankNestpay\\AlternatifbankNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/alternatifbank-nestpay.md",
+          "readme/tr/alternatifbank-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "turkiyefinans_nestpay",
+      "name": "Türkiye Finans",
+      "nameTr": "Türkiye Finans",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\TurkiyefinansNestpay\\TurkiyefinansNestpayGateway",
+      "infrastructure": "NestPay",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\TurkiyefinansNestpay\\TurkiyefinansNestpayGateway",
+        "tests": [
+          "tests/NestPay/NestPayBanksTest.php",
+          "tests/NestPayHashTest.php"
+        ],
+        "docs": [
+          "readme/en/turkiyefinans-nestpay.md",
+          "readme/tr/turkiyefinans-nestpay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Implemented, Not Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for Akbank NestPay. Other NestPay wrappers currently have hosted-form tests, not full callback verification tests.",
+      "limitations": [
+        "This wrapper uses the shared NestPay protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared NestPay operation tests currently run against Akbank NestPay.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "qnb_payfor",
+      "name": "QNB PayFor",
+      "nameTr": "QNB PayFor",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\QnbPayfor\\QnbPayforGateway",
+      "infrastructure": "PayFor",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [
+        "finansbank_payfor"
+      ],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\QnbPayfor\\QnbPayforGateway",
+        "tests": [
+          "tests/QnbPayfor/QnbPayforGatewayTest.php",
+          "tests/PayFor/PayForBanksTest.php",
+          "tests/PayForHashTest.php"
+        ],
+        "docs": [
+          "readme/en/qnb-payfor.md",
+          "readme/tr/qnb-payfor.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for QNB PayFor.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "enpara_payfor",
+      "name": "Enpara",
+      "nameTr": "Enpara",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\EnparaPayfor\\EnparaPayforGateway",
+      "infrastructure": "PayFor",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\EnparaPayfor\\EnparaPayforGateway",
+        "tests": [
+          "tests/PayFor/PayForBanksTest.php",
+          "tests/PayForHashTest.php"
+        ],
+        "docs": [
+          "readme/en/enpara-payfor.md",
+          "readme/tr/enpara-payfor.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for QNB PayFor.",
+      "limitations": [
+        "This wrapper uses the shared PayFor protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared PayFor operation tests currently run against QNB PayFor.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "ziraat_katilim_payfor",
+      "name": "Ziraat Katılım",
+      "nameTr": "Ziraat Katılım",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\ZiraatKatilimPayfor\\ZiraatKatilimPayforGateway",
+      "infrastructure": "PayFor",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Partially Verified",
+        "mockHttp": "Partially Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\ZiraatKatilimPayfor\\ZiraatKatilimPayforGateway",
+        "tests": [
+          "tests/PayFor/PayForBanksTest.php",
+          "tests/PayForHashTest.php"
+        ],
+        "docs": [
+          "readme/en/ziraat-katilim-payfor.md",
+          "readme/tr/ziraat-katilim-payfor.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented, Not Tested",
+        "threeDSecure": "Implemented, Not Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented, Not Tested",
+        "refund": "Implemented, Not Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented, Not Tested",
+        "transactionQuery": "Implemented, Not Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented, Not Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented. Dedicated mock coverage exists for QNB PayFor.",
+      "limitations": [
+        "This wrapper uses the shared PayFor protocol. Dedicated mock tests currently cover registration, endpoints, and hosted payment form creation.",
+        "Shared PayFor operation tests currently run against QNB PayFor.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "garanti",
+      "name": "Garanti BBVA",
+      "nameTr": "Garanti BBVA",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\Garanti\\GarantiGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Garanti\\GarantiGateway",
+        "tests": [
+          "tests/Garanti/GarantiGatewayTest.php",
+          "tests/GarantiHashTest.php"
+        ],
+        "docs": [
+          "readme/en/garanti.md",
+          "readme/tr/garanti.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Implemented and Tested",
+        "recurringPayment": "Implemented and Tested",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "denizbank",
+      "name": "DenizBank",
+      "nameTr": "DenizBank",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\Denizbank\\DenizbankGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "Form",
+        "XML"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Denizbank\\DenizbankGateway",
+        "tests": [
+          "tests/Denizbank/DenizbankGatewayTest.php",
+          "tests/InterPosHashTest.php"
+        ],
+        "docs": [
+          "readme/en/denizbank.md",
+          "readme/tr/denizbank.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "yapikredi",
+      "name": "Yapı Kredi",
+      "nameTr": "Yapı Kredi",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\Yapikredi\\YapikrediGateway",
+      "infrastructure": "PosNet",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Yapikredi\\YapikrediGateway",
+        "tests": [
+          "tests/Yapikredi/YapikrediGatewayTest.php",
+          "tests/PosNetHashTest.php"
+        ],
+        "docs": [
+          "readme/en/yapikredi.md",
+          "readme/tr/yapikredi.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "albaraka",
+      "name": "Albaraka Türk",
+      "nameTr": "Albaraka Türk",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\Albaraka\\AlbarakaGateway",
+      "infrastructure": "PosNet V1",
+      "protocol": [
+        "JSON",
+        "REST",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Albaraka\\AlbarakaGateway",
+        "tests": [
+          "tests/Albaraka/AlbarakaGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/albaraka.md",
+          "readme/tr/albaraka.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "kuveyt",
+      "name": "Kuveyt Türk",
+      "nameTr": "Kuveyt Türk",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\Kuveyt\\KuveytGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Kuveyt\\KuveytGateway",
+        "tests": [
+          "tests/Kuveyt/KuveytGatewayTest.php",
+          "tests/KuveytHashTest.php"
+        ],
+        "docs": [
+          "readme/en/kuveyt.md",
+          "readme/tr/kuveyt.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D callback verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "partialRefund() is implemented. A dedicated Kuveyt partial-refund mock test was not found.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "vakif_katilim",
+      "name": "Vakıf Katılım",
+      "nameTr": "Vakıf Katılım",
+      "category": "bank",
+      "gatewayClass": "OmniPayment\\Gateways\\VakifKatilim\\VakifKatilimGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "XML",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\VakifKatilim\\VakifKatilimGateway",
+        "tests": [
+          "tests/VakifKatilim/VakifKatilimGatewayTest.php",
+          "tests/VakifKatilimHashTest.php"
+        ],
+        "docs": [
+          "readme/en/vakif-katilim.md",
+          "readme/tr/vakif-katilim.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Implemented and Tested",
+        "storedCardPayment": "Implemented and Tested",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "createCustomer(), updateCustomer(), and updateCard() throw.",
+        "partialRefund() is implemented. A dedicated Vakıf Katılım partial-refund mock test was not found.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "iyzico",
+      "name": "iyzico",
+      "nameTr": "iyzico",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\Iyzico\\IyzicoGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Verified"
+      },
+      "officialDocumentationUrl": "https://docs.iyzico.com",
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Iyzico\\IyzicoGateway",
+        "tests": [
+          "tests/Iyzico/IyzicoGatewayTest.php",
+          "tests/Iyzico/IyzicoServicesTest.php",
+          "tests/IyzicoHashTest.php"
+        ],
+        "docs": [
+          "readme/en/iyzico.md",
+          "readme/tr/iyzico.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Implemented and Tested",
+        "recurringPayment": "Implemented and Tested",
+        "cardTokenization": "Implemented and Tested",
+        "storedCardPayment": "Implemented and Tested",
+        "paymentLink": "Implemented and Tested",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Implemented and Tested"
+      },
+      "webhookNotes": "verifyWebhook() validates X-IYZ-SIGNATURE-V3 and is mock-tested. 3D and Checkout Form callback signatures are also verified. webhookAcknowledgement() is not supported.",
+      "limitations": [
+        "updateCard() throws.",
+        "Official English Link documentation uses PATCH and DELETE. Official Turkish Link pages still show older POST variants. This SDK follows the English documentation and the official PHP SDK.",
+        "reversal() maps to POST /payment/cancel. PayPos technical reversal uses payPos('init_reversal_transaction').",
+        "Refund to Balance, UCS, Cross Booking, and Basic BKM remain unimplemented.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "paytr",
+      "name": "PayTR",
+      "nameTr": "PayTR",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\PayTr\\PayTrGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "Form",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\PayTr\\PayTrGateway",
+        "tests": [
+          "tests/PayTr/PayTrGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/paytr.md",
+          "readme/tr/paytr.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Not Supported",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Implemented and Tested",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Implemented and Tested",
+        "paymentLink": "Implemented and Tested",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. webhookAcknowledgement() returns OK. PayTR does not implement verifyWebhook() signature verification.",
+      "limitations": [
+        "webhookAcknowledgement() returns OK and is not webhook signature verification.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "param",
+      "name": "Param",
+      "nameTr": "Param",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\Param\\ParamGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "SOAP",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Param\\ParamGateway",
+        "tests": [
+          "tests/Param/ParamGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/param.md",
+          "readme/tr/param.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Implemented and Tested",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Implemented and Tested",
+        "storedCardPayment": "Implemented and Tested",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "updateCard() throws.",
+        "createCustomer() and updateCustomer() return local success.",
+        "queryBin() is implemented on ParamGateway through SupportsParamServices, not SupportsBinQuery.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "tosla",
+      "name": "Tosla",
+      "nameTr": "Tosla",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\Tosla\\ToslaGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Tosla\\ToslaGateway",
+        "tests": [
+          "tests/Tosla/ToslaGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/tosla.md",
+          "readme/tr/tosla.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D and hosted callback verification are implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "preAuth() is implemented. A dedicated Tosla pre-authorization mock test was not found.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "sipay",
+      "name": "Sipay",
+      "nameTr": "Sipay",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\Sipay\\SipayGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Sipay\\SipayGateway",
+        "tests": [
+          "tests/Sipay/SipayGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/sipay.md",
+          "readme/tr/sipay.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D callback and sale webhook hash verification are implemented through verify() and mock-tested. verifyWebhook() is not supported.",
+      "limitations": [
+        "preAuth() and partialRefund() are implemented. Dedicated Sipay mock tests for those two operations were not found.",
+        "verify() mock tests also cover a sale webhook hash. This is callback hash verification, not a separate verifyWebhook() API.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "moka",
+      "name": "Moka",
+      "nameTr": "Moka",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\Moka\\MokaGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Moka\\MokaGateway",
+        "tests": [
+          "tests/Moka/MokaGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/moka.md",
+          "readme/tr/moka.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented, Not Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Implemented and Tested",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D callback verification is implemented and mock-tested. webhookAcknowledgement() returns OK. Moka does not implement verifyWebhook() signature verification.",
+      "limitations": [
+        "preAuth() and partialRefund() are implemented. Dedicated Moka mock tests for those two operations were not found.",
+        "verifyPaymentForm() is implemented. A dedicated hosted-form verification mock test was not found.",
+        "webhookAcknowledgement() returns OK and is not webhook signature verification.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "paratika",
+      "name": "Paratika",
+      "nameTr": "Paratika",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\Paratika\\ParatikaGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Paratika\\ParatikaGateway",
+        "tests": [
+          "tests/Paratika/ParatikaGatewayTest.php",
+          "tests/ParatikaHashTest.php"
+        ],
+        "docs": [
+          "readme/en/paratika.md",
+          "readme/tr/paratika.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Implemented and Tested",
+        "binQuery": "Implemented and Tested",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D callback verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "partialRefund() is implemented. A dedicated Paratika partial-refund mock test was not found.",
+        "verifyPaymentForm() is implemented. A dedicated hosted-form verification mock test was not found.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "paycell",
+      "name": "Paycell",
+      "nameTr": "Paycell",
+      "category": "payment_institution",
+      "gatewayClass": "OmniPayment\\Gateways\\Paycell\\PaycellGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Paycell\\PaycellGateway",
+        "tests": [
+          "tests/Paycell/PaycellGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/paycell.md",
+          "readme/tr/paycell.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Implemented and Tested",
+        "preAuthorization": "Implemented and Tested",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented, Not Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Implemented and Tested",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "3D callback verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "createCustomer() and updateCustomer() return local success because Paycell identifies the customer by msisdn.",
+        "partialRefund() is implemented. A dedicated Paycell partial-refund mock test was not found.",
+        "tokenize() is implemented. pay() still requires a card PAN; stored-card payment with a previously issued cardToken is not supported.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "setcard",
+      "name": "Setcard",
+      "nameTr": "Setcard",
+      "category": "meal_card",
+      "gatewayClass": "OmniPayment\\Gateways\\Setcard\\SetcardGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "REST",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Setcard\\SetcardGateway",
+        "tests": [
+          "tests/Setcard/SetcardGatewayTest.php",
+          "tests/SetcardHashTest.php"
+        ],
+        "docs": [
+          "readme/en/setcard.md",
+          "readme/tr/setcard.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Not Supported",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Not Supported",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "Hosted payment callback hash verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "multinet",
+      "name": "Multinet",
+      "nameTr": "Multinet",
+      "category": "meal_card",
+      "gatewayClass": "OmniPayment\\Gateways\\Multinet\\MultinetGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "REST",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Multinet\\MultinetGateway",
+        "tests": [
+          "tests/Multinet/MultinetGatewayTest.php",
+          "tests/MultinetHashTest.php"
+        ],
+        "docs": [
+          "readme/en/multinet.md",
+          "readme/tr/multinet.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Not Supported",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Not Supported",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "Hosted payment callback verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "tokenflex",
+      "name": "TokenFlex",
+      "nameTr": "TokenFlex",
+      "category": "meal_card",
+      "gatewayClass": "OmniPayment\\Gateways\\TokenFlex\\TokenFlexGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\TokenFlex\\TokenFlexGateway",
+        "tests": [
+          "tests/TokenFlex/TokenFlexGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/tokenflex.md",
+          "readme/tr/tokenflex.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Not Supported",
+        "preAuthorization": "Not Supported",
+        "capture": "Implemented and Tested",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Not Supported",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "Webhook or callback signature verification is not supported.",
+      "limitations": [
+        "cancel() performs Rollback before Confirm.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "metropol",
+      "name": "Metropol",
+      "nameTr": "Metropol",
+      "category": "meal_card",
+      "gatewayClass": "OmniPayment\\Gateways\\Metropol\\MetropolGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Metropol\\MetropolGateway",
+        "tests": [
+          "tests/Metropol/MetropolGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/metropol.md",
+          "readme/tr/metropol.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Not Supported",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Implemented and Tested",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Not Supported",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "Webhook or callback signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "pluxee",
+      "name": "Pluxee",
+      "nameTr": "Pluxee",
+      "category": "meal_card",
+      "gatewayClass": "OmniPayment\\Gateways\\Pluxee\\PluxeeGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "SOAP"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Pluxee\\PluxeeGateway",
+        "tests": [
+          "tests/Pluxee/PluxeeGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/pluxee.md",
+          "readme/tr/pluxee.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Not Supported",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Implemented and Tested",
+        "partialRefund": "Implemented and Tested",
+        "cancel": "Not Supported",
+        "transactionQuery": "Not Supported",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Not Supported",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "Webhook or callback signature verification is not supported.",
+      "limitations": [
+        "The customer pays with the GSM registered in the Pluxee mobile app and a mobile payment code.",
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    },
+    {
+      "id": "ticket",
+      "name": "Ticket (Edenred)",
+      "nameTr": "Ticket (Edenred)",
+      "category": "meal_card",
+      "gatewayClass": "OmniPayment\\Gateways\\Ticket\\TicketGateway",
+      "infrastructure": "Independent",
+      "protocol": [
+        "JSON",
+        "REST",
+        "Form"
+      ],
+      "aliases": [],
+      "implementation": "Verified",
+      "verification": {
+        "unitTest": "Verified",
+        "mockHttp": "Verified",
+        "sandbox": "Not Verified",
+        "production": "Not Verified",
+        "officialDocumentation": "Not Verified"
+      },
+      "officialDocumentationUrl": null,
+      "verifiedAt": null,
+      "evidence": {
+        "registry": "src/Config/gateways.php",
+        "gatewayClass": "OmniPayment\\Gateways\\Ticket\\TicketGateway",
+        "tests": [
+          "tests/Ticket/TicketGatewayTest.php"
+        ],
+        "docs": [
+          "readme/en/ticket.md",
+          "readme/tr/ticket.md"
+        ],
+        "compatibility": [
+          "readme/en/compatibility.md",
+          "readme/tr/compatibility.md"
+        ]
+      },
+      "capabilities": {
+        "payment": "Implemented and Tested",
+        "threeDSecure": "Not Supported",
+        "preAuthorization": "Not Supported",
+        "capture": "Not Supported",
+        "refund": "Not Supported",
+        "partialRefund": "Not Supported",
+        "cancel": "Not Supported",
+        "transactionQuery": "Implemented and Tested",
+        "installmentQuery": "Not Supported",
+        "binQuery": "Not Supported",
+        "recurringPayment": "Not Supported",
+        "cardTokenization": "Not Supported",
+        "storedCardPayment": "Not Supported",
+        "paymentLink": "Not Supported",
+        "webhookCallbackVerification": "Implemented and Tested",
+        "loyaltyPoints": "Not Supported"
+      },
+      "webhookNotes": "Hosted payment callback verification is implemented and mock-tested. Webhook signature verification is not supported.",
+      "limitations": [
+        "Shared amount conversion uses two decimal places for every currency, including JPY.",
+        "The SDK does not provide idempotency keys or persistent callback replay protection.",
+        "Sandbox and production verification status is Not Verified.",
+        "Mock HTTP tests are not sandbox or production verification."
+      ]
+    }
+  ]
+}

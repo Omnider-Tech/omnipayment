@@ -29,6 +29,7 @@ Paket Omnider hesabı, aboneliği veya Omnider API anahtarı **gerektirmez**. Ü
 - [Hızlı başlangıç](#hızlı-başlangıç)
 - [Desteklenen sağlayıcılar](#desteklenen-sağlayıcılar)
 - [Desteklenen ödeme işlemleri](#desteklenen-ödeme-işlemleri)
+- [Sağlayıcı doğrulama](#sağlayıcı-doğrulama)
 - [Dokümantasyon](#dokümantasyon)
 - [Kullanım örnekleri](#kullanım-örnekleri)
 - [Güvenlik](#güvenlik)
@@ -278,11 +279,19 @@ Destek sağlayıcıya göre değişir. Tam matrisler:
 
 Webhook imza doğrulama (`verifyWebhook`) ile webhook acknowledgement (`webhookAcknowledgement`) ayrı işlemlerdir. iyzico imza doğrulamayı uygular. PayTR ve Moka acknowledgement (`OK`) uygular.
 
+## Sağlayıcı doğrulama
+
+SDK kaydı ve mock HTTP testleri, sandbox veya production doğrulamasını kanıtlamaz. Her benzersiz sağlayıcının güncel sandbox ve production durumu **Doğrulanmadı**'dır. Alias ID'ler ayrı sağlayıcı sayılmaz.
+
+- [Sağlayıcı doğrulama matrisi](readme/tr/provider-verification.md)
+- Makine tarafından okunabilir kayıt: [metadata/provider-verification.json](metadata/provider-verification.json)
+
 ## Dokümantasyon
 
 | Doküman | English | Türkçe |
 | --- | --- | --- |
 | Uyumluluk matrisi | [readme/en/compatibility.md](readme/en/compatibility.md) | [readme/tr/compatibility.md](readme/tr/compatibility.md) |
+| Sağlayıcı doğrulama | [readme/en/provider-verification.md](readme/en/provider-verification.md) | [readme/tr/provider-verification.md](readme/tr/provider-verification.md) |
 | Para birimleri | [readme/en/currencies.md](readme/en/currencies.md) | [readme/tr/currencies.md](readme/tr/currencies.md) |
 | Güvenlik politikası | [SECURITY.md](SECURITY.md) | [SECURITY.tr.md](SECURITY.tr.md) |
 | Güvenlik | [readme/en/security.md](readme/en/security.md) | [readme/tr/security.md](readme/tr/security.md) |

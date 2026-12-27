@@ -8,6 +8,8 @@ Aliases `finansbank_nestpay` and `finansbank_payfor` are the same gateways as `q
 
 Webhook signature verification and webhook acknowledgement are listed as separate rows.
 
+This matrix records operation support. Verification status, including mock, sandbox, and production evidence, is recorded in the [provider verification matrix](provider-verification.md).
+
 Ziraat PayFlex and İş Bank PayFlex implement `SupportsRecurring`, but `queryRecurring()` and `updateRecurring()` are VakıfBank-only and throw on those banks.
 
 Vakıf Katılım `createCustomer()`, `updateCustomer()`, and `updateCard()` throw. iyzico and Param `updateCard()` throw.

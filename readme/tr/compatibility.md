@@ -8,6 +8,8 @@ Bu matris mevcut gateway sınıfları, yetenek interface’leri ve metot düzeyi
 
 Webhook imza doğrulama ile webhook acknowledgement ayrı satırlardır.
 
+Bu matris işlem desteğini kaydeder. Mock, sandbox ve production kanıtı dahil doğrulama durumu [sağlayıcı doğrulama matrisi](provider-verification.md) belgesindedir.
+
 Ziraat PayFlex ve İş Bankası PayFlex `SupportsRecurring` uygular; ancak `queryRecurring()` ve `updateRecurring()` yalnızca VakıfBank içindir ve bu bankalarda exception fırlatır.
 
 Vakıf Katılım `createCustomer()`, `updateCustomer()` ve `updateCard()` exception fırlatır. iyzico ve Param `updateCard()` exception fırlatır.

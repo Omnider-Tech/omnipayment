@@ -31,6 +31,8 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - iyzico loyalty sorgusu: `inquireLoyalty()`.
 - `.github/workflows/scorecard.yml` içinde OpenSSF Scorecard taraması. Resmi Scorecard Action `v2.6.0` tam commit SHA ile sabitlenir. Workflow sonuçları yayımlar, SARIF üretir ve raporu GitHub Code Scanning’e yükler.
 - İlk başarılı yayın doğrulandıktan sonra `README.md` ve `README.tr.md` üzerine OpenSSF Scorecard rozeti.
+- `readme/en/provider-verification.md` ve `readme/tr/provider-verification.md` içinde iki dilli sağlayıcı doğrulama matrisi ve `metadata/provider-verification.json` içinde makine tarafından okunabilir kayıt. Kanıt kaydı yoksa sandbox ve production durumu Doğrulanmadı kalır.
+- `omnipayment/php` için resmi GitHub repository webhook ile Packagist otomatik güncellemesi. `main` üzerine push sonrası Packagist `dev-main`, GitHub `main` commit’ini izler. Kararlı sürümler onaylı `vX.Y.Z` tag’lerinden gelmeye devam eder.
 
 ### Değiştirildi
 

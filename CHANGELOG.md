@@ -31,6 +31,8 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - iyzico loyalty inquiry: `inquireLoyalty()`.
 - OpenSSF Scorecard scanning in `.github/workflows/scorecard.yml`, using official Scorecard Action `v2.6.0` pinned to a full commit SHA. The workflow publishes results, writes SARIF, and uploads the report to GitHub Code Scanning.
 - OpenSSF Scorecard badge on `README.md` and `README.tr.md` after the first successful publication was verified.
+- Bilingual provider verification matrix in `readme/en/provider-verification.md` and `readme/tr/provider-verification.md`, with a machine-readable record in `metadata/provider-verification.json`. Sandbox and production status remain Not Verified unless evidence is recorded.
+- Packagist automatic updates for `omnipayment/php` through the official GitHub repository webhook. After a push to `main`, Packagist `dev-main` follows the GitHub `main` commit. Stable versions still come from approved `vX.Y.Z` tags.
 
 ### Changed
 

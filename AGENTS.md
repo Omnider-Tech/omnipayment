@@ -52,6 +52,8 @@ Related repository paths:
 - `CHANGELOG.tr.md` — Turkish changelog
 - `readme/en/` — English provider and technical documentation
 - `readme/tr/` — Turkish provider and technical documentation
+- `readme/en/provider-verification.md` and `readme/tr/provider-verification.md` — bilingual provider verification matrix
+- `metadata/provider-verification.json` — machine-readable provider verification record
 - `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
 - `.github/workflows/ci.yml` — CI
 - `.github/workflows/gitleaks.yml` — Gitleaks CLI secret scan
@@ -108,6 +110,7 @@ When adding a bank, payment institution, or meal-card provider:
 11. Add both `readme/en/<provider>.md` and `readme/tr/<provider>.md`, plus `example/<provider>.php`. Do not add a provider with only one language document.
 12. Keep a redirect stub at `readme/<provider>.md` that links to the English and Turkish documents.
 13. Update `README.md`, `README.tr.md`, `readme/en/compatibility.md`, and `readme/tr/compatibility.md` together when the public surface or supported operations change.
+14. When adding a provider or changing an existing provider, also update `readme/en/provider-verification.md`, `readme/tr/provider-verification.md`, and `metadata/provider-verification.json`. Do not mark sandbox or production verification without recorded evidence. Do not invent verification dates or official documentation URLs.
 
 ### Shared families in current code
 
@@ -403,11 +406,13 @@ When adding a gateway:
 - Add `example/<provider>.php`.
 - Update `README.md` and `README.tr.md` provider tables together.
 - Update `readme/en/compatibility.md` and `readme/tr/compatibility.md` together.
+- Update `readme/en/provider-verification.md`, `readme/tr/provider-verification.md`, and `metadata/provider-verification.json` together.
 
 When changing public behavior, update the same bilingual set:
 
 - `README.md` and `README.tr.md`
 - `readme/en/compatibility.md` and `readme/tr/compatibility.md`
+- `readme/en/provider-verification.md`, `readme/tr/provider-verification.md`, and `metadata/provider-verification.json` when a provider, capability, test, or verification status changes
 - the affected provider documents in both `readme/en/` and `readme/tr/`
 - `example/<provider>.php` when the public usage example changes
 - supported operations and configuration parameters
@@ -416,7 +421,7 @@ When changing public behavior, update the same bilingual set:
 - `SECURITY.md` and `SECURITY.tr.md` when the disclosure policy, supported versions, or documented security limitations change
 - `CHANGELOG.md` and `CHANGELOG.tr.md` for every notable feature and bug fix
 
-Do not update only one language, only one README, or only one compatibility matrix.
+Do not update only one language, only one README, only one compatibility matrix, or only one provider verification document.
 
 Changelog rules:
 
@@ -479,6 +484,6 @@ Work is complete only when:
 - `composer validate` passes.
 - No new security risk is introduced.
 - Public API compatibility is preserved, or an approved break is documented.
-- Required documentation is updated in both English and Turkish, including `README.md`, `README.tr.md`, and both compatibility matrices when the public surface changes.
+- Required documentation is updated in both English and Turkish, including `README.md`, `README.tr.md`, both compatibility matrices, and the provider verification matrix when the public surface or a provider changes.
 - The git diff has been reviewed.
 - Remaining risks and limitations are reported to the user.

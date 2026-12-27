@@ -29,6 +29,7 @@ The package does **not** require an Omnider account, subscription, or Omnider AP
 - [Quick Start](#quick-start)
 - [Supported Providers](#supported-providers)
 - [Supported Payment Operations](#supported-payment-operations)
+- [Provider Verification](#provider-verification)
 - [Documentation](#documentation)
 - [Usage Examples](#usage-examples)
 - [Security](#security)
@@ -278,11 +279,19 @@ Support depends on the provider. The full matrices live in:
 
 Webhook signature verification (`verifyWebhook`) and webhook acknowledgement (`webhookAcknowledgement`) are separate operations. iyzico implements signature verification. PayTR and Moka implement acknowledgement (`OK`).
 
+## Provider Verification
+
+SDK registration and mock HTTP tests do not prove sandbox or production verification. Current sandbox and production status for every unique provider is **Not Verified**. Alias IDs are not counted as separate providers.
+
+- [Provider verification matrix](readme/en/provider-verification.md)
+- Machine-readable record: [metadata/provider-verification.json](metadata/provider-verification.json)
+
 ## Documentation
 
 | Document | English | Türkçe |
 | --- | --- | --- |
 | Compatibility matrix | [readme/en/compatibility.md](readme/en/compatibility.md) | [readme/tr/compatibility.md](readme/tr/compatibility.md) |
+| Provider verification | [readme/en/provider-verification.md](readme/en/provider-verification.md) | [readme/tr/provider-verification.md](readme/tr/provider-verification.md) |
 | Currencies | [readme/en/currencies.md](readme/en/currencies.md) | [readme/tr/currencies.md](readme/tr/currencies.md) |
 | Security policy | [SECURITY.md](SECURITY.md) | [SECURITY.tr.md](SECURITY.tr.md) |
 | Security | [readme/en/security.md](readme/en/security.md) | [readme/tr/security.md](readme/tr/security.md) |
