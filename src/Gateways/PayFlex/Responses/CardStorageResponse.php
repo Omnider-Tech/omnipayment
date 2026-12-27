@@ -211,6 +211,10 @@ final class CardStorageResponse
             return $value;
         }
 
+        if (!is_scalar($value)) {
+            return false;
+        }
+
         $normalized = strtolower(trim((string) $value));
 
         return in_array($normalized, ['1', 'true', 'yes'], true);

@@ -118,6 +118,9 @@ final class ParatikaGateway implements
     public function pay(PaymentRequest $request): PaymentResponse
     {
         $orderId = $this->orderId($request->order?->id, $request->transactionId, PaymentException::class);
+        if ($request->amount <= 0) {
+            throw new PaymentException('Paratika amount must be greater than 0.');
+        }
         if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
             return $this->confirmProvisioned($orderId, $request->amount, $request->installment);
         }
@@ -169,6 +172,9 @@ final class ParatikaGateway implements
     public function preAuth(PreAuthRequest $request): PreAuthResponse
     {
         $orderId = $this->orderId($request->order?->id, $request->transactionId, PaymentException::class);
+        if ($request->amount <= 0) {
+            throw new PaymentException('Paratika amount must be greater than 0.');
+        }
         if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
             return $this->asPreAuth($this->confirmProvisioned($orderId, $request->amount, $request->installment));
         }
@@ -415,6 +421,9 @@ final class ParatikaGateway implements
     public function capture(CaptureRequest $request): CaptureResponse
     {
         $orderId = $this->orderId(null, $request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CaptureException::class);
+        if ($request->amount <= 0) {
+            throw new CaptureException('Paratika capture amount must be greater than 0.');
+        }
         $fields = [
             'ACTION' => 'POSTAUTH',
             'MERCHANTPAYMENTID' => $orderId,
@@ -604,6 +613,9 @@ final class ParatikaGateway implements
 
     private function apiSale(string $action, int $amount, string $currency, string $orderId, Card $card, int $installment, ?string $clientIp): PaymentResponse
     {
+        if ($amount <= 0) {
+            throw new PaymentException('Paratika amount must be greater than 0.');
+        }
         $pan = preg_replace('/\D+/', '', $card->number) ?? '';
         $cvv = trim((string) ($card->cvv ?? ''));
         if ($pan === '' || $cvv === '') {

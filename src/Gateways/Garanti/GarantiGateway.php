@@ -553,6 +553,9 @@ final class GarantiGateway implements PaymentGatewayInterface, SupportsQuery, Su
         GarantiPaymentFormRequest::assertCurrency($request->currency);
         $orderId = $this->orderId(null, $request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CaptureException::class);
         $sale = $this->lookupSale($orderId, CaptureException::class);
+        if ($request->amount < 0) {
+            throw new CaptureException('Garanti capture amount must be greater than 0.');
+        }
         $amount = $request->amount > 0 ? $request->amount : $sale['amount'];
         $raw = $this->postApi(
             GarantiApiRequest::capture($amount, $request->currency, $sale['retref']),

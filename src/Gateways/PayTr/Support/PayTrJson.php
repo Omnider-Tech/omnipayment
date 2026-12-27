@@ -55,6 +55,24 @@ final class PayTrJson
         return is_array($decoded) ? $decoded : [];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    public static function decodeObject(string $raw): array
+    {
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            throw new GatewayException('PayTR returned invalid JSON.', ['body' => $raw]);
+        }
+
+        $trimmed = trim($raw);
+        if (array_is_list($decoded) && !($decoded === [] && str_starts_with($trimmed, '{'))) {
+            throw new GatewayException('PayTR returned invalid JSON.', ['body' => $raw]);
+        }
+
+        return $decoded;
+    }
+
     public static function stringOrNull(mixed $value): ?string
     {
         if ($value === null || is_array($value)) {

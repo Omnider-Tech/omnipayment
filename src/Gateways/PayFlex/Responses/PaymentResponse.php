@@ -20,7 +20,8 @@ final class PaymentResponse
      */
     public static function fromVpos(array $raw, TransactionStatus $successStatus = TransactionStatus::Paid): PaymentResponseModel
     {
-        $success = (($raw['ResultCode'] ?? '') === '0000');
+        $resultCode = self::stringOrNull($raw['ResultCode'] ?? null);
+        $success = $resultCode === '0000';
 
         return new PaymentResponseModel(
             success: $success,
@@ -29,7 +30,7 @@ final class PaymentResponse
             orderId: self::stringOrNull($raw['OrderId'] ?? null),
             authCode: self::stringOrNull($raw['AuthCode'] ?? null),
             rrn: self::stringOrNull($raw['Rrn'] ?? null),
-            resultCode: self::stringOrNull($raw['ResultCode'] ?? null),
+            resultCode: $resultCode,
             resultDetail: self::stringOrNull($raw['ResultDetail'] ?? null),
             raw: $raw,
             installment: Installment::fromBank($raw['NumberOfInstallments'] ?? null),
@@ -141,7 +142,7 @@ final class PaymentResponse
 
     private static function stringOrNull(mixed $value): ?string
     {
-        if ($value === null || $value === '') {
+        if ($value === null || $value === '' || !is_scalar($value)) {
             return null;
         }
 

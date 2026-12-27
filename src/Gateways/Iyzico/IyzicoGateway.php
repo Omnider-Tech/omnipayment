@@ -623,7 +623,10 @@ final class IyzicoGateway implements
         IyzicoPaymentFormRequest::assertCurrency($request->currency);
         $paymentId = $this->paymentId($request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CaptureException::class);
         $amount = $request->amount;
-        if ($amount <= 0) {
+        if ($amount < 0) {
+            throw new CaptureException('iyzico capture amount must be greater than 0.');
+        }
+        if ($amount === 0) {
             $sale = $this->lookupSale($paymentId, CaptureException::class);
             $amount = $sale['amount'];
         }

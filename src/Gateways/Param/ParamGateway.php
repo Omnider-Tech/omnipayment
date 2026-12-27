@@ -147,6 +147,9 @@ final class ParamGateway implements
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Param pay().');
         }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Param amount must be greater than 0.');
+        }
 
         if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
             if ($request->cavv !== null && $request->cavv !== '') {
@@ -218,6 +221,9 @@ final class ParamGateway implements
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Param preAuth().');
         }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Param amount must be greater than 0.');
+        }
         if ($request->card === null) {
             throw new PaymentException('Param preAuth() requires card.');
         }
@@ -249,6 +255,9 @@ final class ParamGateway implements
     public function capture(CaptureRequest $request): CaptureResponse
     {
         $orderId = trim($request->referenceTransactionId);
+        if ($request->amount <= 0) {
+            throw new CaptureException('Param capture amount must be greater than 0.');
+        }
         $body = $this->soap('TP_Islem_Odeme_OnProv_Kapa', $this->account() + [
             'Prov_ID' => '',
             'Prov_Tutar' => ParamXml::paymentAmount($request->amount),
@@ -278,6 +287,9 @@ final class ParamGateway implements
     {
         if ($this->terminalId === '') {
             throw new PaymentException('Param 3D Host requires config terminal_id.');
+        }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Param amount must be greater than 0.');
         }
         $orderId = trim($request->order->id);
         if ($orderId === '') {
@@ -356,6 +368,9 @@ final class ParamGateway implements
         $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Param 3D form.');
+        }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Param amount must be greater than 0.');
         }
         $this->assertHttpsUrl($request->successUrl, 'successUrl');
         $this->assertHttpsUrl($request->failureUrl, 'failureUrl');

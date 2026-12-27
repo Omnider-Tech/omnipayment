@@ -28,7 +28,7 @@ final class HttpClientTest extends TestCase
         $guzzle = $this->guzzleOf($client);
 
         $verify = $guzzle->getConfig('verify');
-        $this->assertTrue($verify === null || $verify === true);
+        $this->assertTrue($verify);
         $this->assertFalse((bool) $guzzle->getConfig('http_errors'));
         $this->assertSame(30.0, (float) $guzzle->getConfig('timeout'));
     }
@@ -146,14 +146,33 @@ final class HttpClientTest extends TestCase
         }
     }
 
-    public function testPostJsonCurrentlyAcceptsJsonList(): void
+    public function testPostJsonRejectsJsonList(): void
     {
         $client = $this->client([
             new Response(200, [], '[1,2]'),
         ]);
 
-        $decoded = $client->postJson('https://mock.omnipayment.test/pay', ['a' => 1]);
-        $this->assertSame([1, 2], $decoded);
+        $this->expectException(GatewayException::class);
+        $this->expectExceptionMessage('Gateway returned invalid JSON.');
+        $client->postJson('https://mock.omnipayment.test/pay', ['a' => 1]);
+    }
+
+    public function testHttpErrorContextRedactsSensitiveBodyFields(): void
+    {
+        $client = $this->client([
+            new Response(500, [], '{"pan":"5521010140829928","cvv":"000","password":"secret-pass","status":"error"}'),
+        ]);
+
+        try {
+            $client->post('https://mock.omnipayment.test/pay', 'payload');
+            $this->fail('HTTP 500 must fail.');
+        } catch (GatewayException $e) {
+            $encoded = json_encode($e->context(), JSON_THROW_ON_ERROR);
+            $this->assertStringNotContainsString('5521010140829928', $encoded);
+            $this->assertStringNotContainsString('secret-pass', $encoded);
+            $this->assertStringNotContainsString('"cvv"', $encoded);
+            $this->assertStringContainsString('error', $encoded);
+        }
     }
 
     public function testPostJsonRejectsEmptyBody(): void

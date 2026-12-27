@@ -22,9 +22,14 @@ use OmniPayment\Gateways\Iyzico\IyzicoGateway;
 use OmniPayment\Gateways\Kuveyt\KuveytGateway;
 use OmniPayment\Gateways\Moka\MokaGateway;
 use OmniPayment\Gateways\Multinet\MultinetGateway;
+use OmniPayment\Gateways\Param\ParamGateway;
+use OmniPayment\Gateways\Paratika\ParatikaGateway;
+use OmniPayment\Gateways\Paycell\PaycellGateway;
+use OmniPayment\Gateways\PayTr\PayTrGateway;
 use OmniPayment\Gateways\Pluxee\PluxeeGateway;
 use OmniPayment\Gateways\QnbPayfor\QnbPayforGateway;
 use OmniPayment\Gateways\Setcard\SetcardGateway;
+use OmniPayment\Gateways\Sipay\SipayGateway;
 use OmniPayment\Gateways\Ticket\TicketGateway;
 use OmniPayment\Gateways\TokenFlex\TokenFlexGateway;
 use OmniPayment\Gateways\VakifbankPayflex\VakifbankPayflexGateway;
@@ -54,6 +59,17 @@ final class AmountValidationTest extends TestCase
     {
         return [
             [0],
+            [-1],
+            [-14990],
+        ];
+    }
+
+    /**
+     * @return list<array{0: int}>
+     */
+    public static function negativeAmountProvider(): array
+    {
+        return [
             [-1],
             [-14990],
         ];
@@ -335,48 +351,141 @@ final class AmountValidationTest extends TestCase
         }
     }
 
-    public function testPayFlexSaleCurrentlySendsZeroAndNegativeAmounts(): void
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testPayFlexSaleRejectsNonPositiveAmount(int $amount): void
     {
-        $gateway = $this->payflexGateway([
-            new Response(200, [], $this->payflexSuccessXml()),
-            new Response(200, [], $this->payflexSuccessXml()),
-        ]);
+        $gateway = $this->payflexGateway([]);
 
-        $zero = $gateway->pay(new PaymentRequest(
-            amount: 0,
-            card: $this->card(),
-            order: new Order('order-zero'),
-            clientIp: '1.1.1.1',
-        ));
-        $negative = $gateway->pay(new PaymentRequest(
-            amount: -100,
-            card: $this->card(),
-            order: new Order('order-neg'),
-            clientIp: '1.1.1.1',
-        ));
+        try {
+            $gateway->pay(new PaymentRequest(
+                amount: $amount,
+                card: $this->card(),
+                order: new Order('order-zero'),
+                clientIp: '1.1.1.1',
+            ));
+            $this->fail('PayFlex sale must reject a non-positive amount.');
+        } catch (PaymentException $e) {
+            $this->assertSame('PayFlex amount must be greater than 0.', $e->getMessage());
+        }
 
-        $this->assertTrue($zero->success);
-        $this->assertTrue($negative->success);
-        $this->assertStringContainsString('<CurrencyAmount>0.00</CurrencyAmount>', (string) $this->history[0]['request']->getBody());
-        $this->assertStringContainsString('<CurrencyAmount>-1.00</CurrencyAmount>', (string) $this->history[1]['request']->getBody());
+        $this->assertSame([], $this->history);
     }
 
-    public function testNestPayNonSecureSaleCurrentlySendsZeroAmount(): void
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testPayFlexPreAuthRejectsNonPositiveAmount(int $amount): void
+    {
+        $gateway = $this->payflexGateway([]);
+
+        $this->expectException(PaymentException::class);
+        $this->expectExceptionMessage('PayFlex amount must be greater than 0.');
+        $gateway->preAuth(new \OmniPayment\Models\Request\PreAuthRequest(
+            amount: $amount,
+            card: $this->card(),
+            order: new Order('order-pre'),
+            clientIp: '1.1.1.1',
+        ));
+    }
+
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testNestPayNonSecureSaleRejectsNonPositiveAmount(int $amount): void
     {
         $gateway = new AkbankNestpayGateway($this->nestpayApiConfig() + ['allow_non_secure' => true], [
+            'guzzle' => $this->guzzle([]),
+        ]);
+
+        try {
+            $gateway->pay(new PaymentRequest(
+                amount: $amount,
+                card: $this->card(),
+                order: new Order('SIP-ZERO'),
+            ));
+            $this->fail('NestPay non-secure sale must reject a non-positive amount.');
+        } catch (PaymentException $e) {
+            $this->assertSame('NestPay amount must be greater than 0.', $e->getMessage());
+        }
+
+        $this->assertSame([], $this->history);
+    }
+
+    #[DataProvider('negativeAmountProvider')]
+    public function testNestPayCaptureRejectsNegativeAmount(int $amount): void
+    {
+        $gateway = new AkbankNestpayGateway($this->nestpayApiConfig(), [
+            'guzzle' => $this->guzzle([]),
+        ]);
+
+        try {
+            $gateway->capture(new CaptureRequest(referenceTransactionId: 'SIP-10045', amount: $amount));
+            $this->fail('NestPay capture must reject a negative amount.');
+        } catch (CaptureException $e) {
+            $this->assertSame('NestPay capture amount must be greater than 0.', $e->getMessage());
+        }
+
+        $this->assertSame([], $this->history);
+    }
+
+    public function testNestPayCaptureWithZeroAmountOmitsTotalForFullCapture(): void
+    {
+        $gateway = new AkbankNestpayGateway($this->nestpayApiConfig(), [
             'guzzle' => $this->guzzle([
-                new Response(200, [], '<CC5Response><Response>Approved</Response><ProcReturnCode>00</ProcReturnCode><OrderId>SIP-ZERO</OrderId><TransId>TX-0</TransId><AuthCode>P1</AuthCode></CC5Response>'),
+                new Response(200, [], '<CC5Response><Response>Approved</Response><ProcReturnCode>00</ProcReturnCode><OrderId>SIP-10045</OrderId><TransId>TX-CAP</TransId></CC5Response>'),
             ]),
         ]);
 
-        $response = $gateway->pay(new PaymentRequest(
-            amount: 0,
-            card: $this->card(),
-            order: new Order('SIP-ZERO'),
-        ));
+        $capture = $gateway->capture(new CaptureRequest(referenceTransactionId: 'SIP-10045', amount: 0));
 
-        $this->assertTrue($response->success);
-        $this->assertStringContainsString('<Total>0.00</Total>', (string) $this->history[0]['request']->getBody());
+        $this->assertTrue($capture->success);
+        $body = (string) $this->history[0]['request']->getBody();
+        $this->assertStringContainsString('<Type>PostAuth</Type>', $body);
+        $this->assertStringNotContainsString('<Total>', $body);
+    }
+
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testPayTrPaymentFormRejectsNonPositiveAmount(int $amount): void
+    {
+        $this->expectException(PaymentException::class);
+        $this->expectExceptionMessage('PayTR amount must be greater than 0.');
+        (new PayTrGateway($this->paytrConfig()))->createPaymentForm($this->form($amount));
+    }
+
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testParamPaymentFormRejectsNonPositiveAmount(int $amount): void
+    {
+        $this->expectException(PaymentException::class);
+        $this->expectExceptionMessage('Param amount must be greater than 0.');
+        (new ParamGateway($this->paramConfig()))->createPaymentForm($this->form($amount));
+    }
+
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testSipayPaymentFormRejectsNonPositiveAmount(int $amount): void
+    {
+        $this->expectException(PaymentException::class);
+        $this->expectExceptionMessage('Sipay amount must be greater than 0.');
+        (new SipayGateway($this->sipayConfig()))->createPaymentForm($this->form($amount));
+    }
+
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testPaycellPayRejectsNonPositiveAmount(int $amount): void
+    {
+        $this->expectException(PaymentException::class);
+        $this->expectExceptionMessage('Paycell amount must be greater than 0.');
+        (new PaycellGateway($this->paycellConfig()))->pay(new PaymentRequest(
+            amount: $amount,
+            card: $this->card(),
+            order: new Order('SIP10045'),
+        ));
+    }
+
+    #[DataProvider('nonPositiveAmountProvider')]
+    public function testParatikaPayRejectsNonPositiveAmount(int $amount): void
+    {
+        $this->expectException(PaymentException::class);
+        $this->expectExceptionMessage('Paratika amount must be greater than 0.');
+        (new ParatikaGateway($this->paratikaConfig() + ['allow_non_secure' => true]))->pay(new PaymentRequest(
+            amount: $amount,
+            card: $this->card(),
+            order: new Order('SIP10045'),
+        ));
     }
 
     private function form(int $amount): PaymentFormRequest
@@ -640,6 +749,83 @@ final class AmountValidationTest extends TestCase
             'terminal_no' => 'VP000579',
             'test_mode' => true,
             'allow_non_secure' => true,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paytrConfig(): array
+    {
+        return [
+            'merchant_id' => '100',
+            'merchant_key' => 'merchant-key',
+            'merchant_salt' => 'merchant-salt',
+            'test_mode' => true,
+            'success_url' => 'https://www.store.com/success',
+            'error_url' => 'https://www.store.com/fail',
+            'email' => 'buyer@example.com',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paramConfig(): array
+    {
+        return [
+            'merchant_id' => '10738',
+            'username' => 'Test',
+            'password' => 'Test',
+            'guid' => 'GUID-SECRET',
+            'terminal_id' => '10738',
+            'test_mode' => true,
+            'success_url' => 'https://www.store.com/success',
+            'error_url' => 'https://www.store.com/fail',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function sipayConfig(): array
+    {
+        return [
+            'app_id' => 'app-id',
+            'app_secret' => 'app-secret',
+            'merchant_key' => 'merchant-key',
+            'success_url' => 'https://merchant.example/ok',
+            'error_url' => 'https://merchant.example/fail',
+            'test_mode' => true,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paycellConfig(): array
+    {
+        return [
+            'application_name' => 'PAYCELLTEST',
+            'application_pwd' => 'PaycellTestPassword',
+            'secure_code' => 'PAYCELL12345',
+            'merchant_code' => '9998',
+            'msisdn' => '5551112233',
+            'test_mode' => true,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paratikaConfig(): array
+    {
+        return [
+            'merchant' => '10000000',
+            'merchant_user' => 'api@merchant.test',
+            'merchant_password' => 'secret',
+            'secret_key' => 'hash-secret',
+            'test_mode' => true,
         ];
     }
 

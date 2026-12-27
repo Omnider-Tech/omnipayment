@@ -425,6 +425,9 @@ class PayForGateway implements PaymentGatewayInterface, SupportsQuery, SupportsQ
     {
         PayForPaymentFormRequest::assertCurrency($request->currency);
         $orderId = $this->orderId(null, $request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CaptureException::class);
+        if ($request->amount < 0) {
+            throw new CaptureException('PayFor capture amount must be greater than 0.');
+        }
         $amount = $request->amount > 0 ? $request->amount : $this->queryAmount($orderId);
         $raw = $this->postApi(PayForApiRequest::capture($amount, $request->currency), $orderId);
 

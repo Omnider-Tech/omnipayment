@@ -105,6 +105,9 @@ final class KuveytGateway implements PaymentGatewayInterface, SupportsThreeD, Su
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Kuveyt pay().');
         }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Kuveyt amount must be greater than 0.');
+        }
 
         if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
             $raw = $this->postXml('ThreeDModelProvisionGate', KuveytApiRequest::provision(

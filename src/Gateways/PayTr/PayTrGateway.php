@@ -110,6 +110,9 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
         if ($orderId === '') {
             throw new PaymentException('order.id is required for PayTR pay().');
         }
+        if ($request->amount <= 0) {
+            throw new PaymentException('PayTR amount must be greater than 0.');
+        }
 
         if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
             $query = $this->query(new QueryRequest(orderId: $orderId, amount: $request->amount));
@@ -181,6 +184,9 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
         $orderId = trim($request->order->id);
         if ($orderId === '') {
             throw new PaymentException('order.id is required for PayTR payment form.');
+        }
+        if ($request->amount <= 0) {
+            throw new PaymentException('PayTR amount must be greater than 0.');
         }
 
         $fields = $this->iframeFields(
@@ -302,6 +308,9 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
         $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for PayTR 3D form.');
+        }
+        if ($request->amount <= 0) {
+            throw new PaymentException('PayTR amount must be greater than 0.');
         }
 
         $this->assertHttpsUrl($request->successUrl, 'successUrl');
@@ -1008,7 +1017,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
      */
     private function postDirect(array $fields, string $orderId, int $installment): PaymentResponse
     {
-        $raw = PayTrJson::decode($this->http->postForm($this->endpoint('direct'), $fields));
+        $raw = PayTrJson::decodeObject($this->http->postForm($this->endpoint('direct'), $fields));
         $status = (string) ($raw['status'] ?? '');
         if ($status === 'wait_callback') {
             return new PaymentResponse(
@@ -1053,7 +1062,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
     private function refundAmount(string $orderId, int $amount, string $class): RefundResponse
     {
         $returnAmount = Currency::toDecimal($amount);
-        $raw = PayTrJson::decode($this->http->postForm($this->endpoint('api') . '/odeme/iade', [
+        $raw = PayTrJson::decodeObject($this->http->postForm($this->endpoint('api') . '/odeme/iade', [
             'merchant_id' => $this->merchantId,
             'merchant_oid' => $orderId,
             'return_amount' => $returnAmount,
@@ -1088,12 +1097,13 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
             throw new QueryException('orderId is required for PayTR query.');
         }
 
-        $raw = PayTrJson::decode($this->http->postForm($this->endpoint('api') . '/odeme/durum-sorgu', [
+        $body = $this->http->postForm($this->endpoint('api') . '/odeme/durum-sorgu', [
             'merchant_id' => $this->merchantId,
             'merchant_oid' => $orderId,
             'paytr_token' => $this->hash->statusToken($this->merchantId, $orderId, $this->merchantSalt, $this->merchantKey),
-        ]));
-        if ($raw === []) {
+        ]);
+        $raw = PayTrJson::decode($body);
+        if ($raw === [] || str_starts_with(ltrim($body), '[')) {
             throw new QueryException('PayTR query response is unreadable; the result is uncertain.', ['_body' => true]);
         }
 
@@ -1266,7 +1276,7 @@ final class PayTrGateway implements PaymentGatewayInterface, SupportsThreeD, Sup
      */
     private function requestToken(array $fields): array
     {
-        $raw = PayTrJson::decode($this->http->postForm($this->endpoint('api') . '/odeme/api/get-token', $fields));
+        $raw = PayTrJson::decodeObject($this->http->postForm($this->endpoint('api') . '/odeme/api/get-token', $fields));
         if (($raw['status'] ?? '') !== 'success' || trim((string) ($raw['token'] ?? '')) === '') {
             throw new PaymentException((string) ($raw['reason'] ?? 'PayTR iFrame token request failed.'), $raw);
         }

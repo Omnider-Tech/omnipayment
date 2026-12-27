@@ -10,6 +10,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use OmniPayment\Exceptions\CancelException;
+use OmniPayment\Exceptions\CaptureException;
 use OmniPayment\Exceptions\GatewayException;
 use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Exceptions\QueryException;
@@ -465,6 +466,41 @@ final class IyzicoGatewayTest extends TestCase
         $this->assertSame('https://sandbox-api.iyzipay.com/v2/payment/refund', (string) $this->history[2]['request']->getUri());
         $this->assertSame('https://sandbox-api.iyzipay.com/v2/payment/refund', (string) $this->history[3]['request']->getUri());
         $this->assertSame('https://sandbox-api.iyzipay.com/payment/postauth', (string) $this->history[4]['request']->getUri());
+    }
+
+    public function testCaptureWithZeroAmountUsesQueriedSaleAmount(): void
+    {
+        $gateway = new IyzicoGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json($this->detailResponse() + ['phase' => 'PRE_AUTH', 'paymentStatus' => 'SUCCESS']),
+                $this->json(['status' => 'success', 'paymentId' => '24478123', 'conversationId' => 'SIP-10045', 'price' => 149.90]),
+            ]),
+        ]);
+
+        $capture = $gateway->capture(new CaptureRequest(
+            referenceTransactionId: '24478123',
+            amount: 0,
+        ));
+
+        $this->assertTrue($capture->success);
+        $this->assertSame(TransactionStatus::Captured, $capture->status);
+        $this->assertSame('https://sandbox-api.iyzipay.com/payment/detail', (string) $this->history[0]['request']->getUri());
+        $this->assertSame('https://sandbox-api.iyzipay.com/payment/postauth', (string) $this->history[1]['request']->getUri());
+        $this->assertStringContainsString('"paidPrice":"149.90"', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testCaptureRejectsNegativeAmount(): void
+    {
+        $gateway = new IyzicoGateway($this->config(), [
+            'guzzle' => $this->guzzle([]),
+        ]);
+
+        $this->expectException(CaptureException::class);
+        $this->expectExceptionMessage('iyzico capture amount must be greater than 0.');
+        $gateway->capture(new CaptureRequest(
+            referenceTransactionId: '24478123',
+            amount: -1,
+        ));
     }
 
     public function testCancelFailureThrows(): void

@@ -392,6 +392,9 @@ final class DenizbankGateway implements PaymentGatewayInterface, SupportsQuery, 
     {
         DenizbankPaymentFormRequest::assertCurrency($request->currency);
         $orderId = $this->orderId(null, $request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CaptureException::class);
+        if ($request->amount < 0) {
+            throw new CaptureException('DenizBank capture amount must be greater than 0.');
+        }
         $amount = $request->amount > 0 ? $request->amount : $this->queryAmount($orderId);
         $raw = $this->postApi(DenizbankApiRequest::capture($orderId, $amount, $request->currency, $this->lang));
 

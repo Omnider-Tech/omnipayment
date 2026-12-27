@@ -7,6 +7,7 @@ namespace OmniPayment\Support\Http;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
 use OmniPayment\Exceptions\GatewayException;
+use OmniPayment\Support\SensitiveDataSanitizer;
 
 final class HttpClient
 {
@@ -20,6 +21,7 @@ final class HttpClient
         $this->guzzle = $options['guzzle'] ?? new GuzzleClient([
             'timeout' => $options['timeout'] ?? 30.0,
             'http_errors' => false,
+            'verify' => true,
         ]);
     }
 
@@ -56,10 +58,7 @@ final class HttpClient
         $raw = (string) $response->getBody();
 
         if ($status < 200 || $status >= 300) {
-            throw new GatewayException("Gateway HTTP request failed with status {$status}.", [
-                'status' => $status,
-                'body' => $raw,
-            ]);
+            throw new GatewayException("Gateway HTTP request failed with status {$status}.", self::errorContext($status, $raw));
         }
 
         return $raw;
@@ -77,11 +76,43 @@ final class HttpClient
         ]);
 
         $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
-            throw new GatewayException('Gateway returned invalid JSON.', ['body' => $raw]);
+        if (!is_array($decoded) || self::isJsonList($raw, $decoded)) {
+            throw new GatewayException('Gateway returned invalid JSON.', self::bodyContext($raw));
         }
 
         return $decoded;
+    }
+
+    /**
+     * @param array<mixed> $decoded
+     */
+    private static function isJsonList(string $raw, array $decoded): bool
+    {
+        return array_is_list($decoded) && !($decoded === [] && str_starts_with(trim($raw), '{'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function errorContext(int $status, string $raw): array
+    {
+        $context = ['status' => $status];
+        $safeBody = SensitiveDataSanitizer::text($raw);
+        if ($safeBody !== null) {
+            $context['body'] = $safeBody;
+        }
+
+        return $context;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function bodyContext(string $raw): array
+    {
+        $safeBody = SensitiveDataSanitizer::text($raw);
+
+        return $safeBody === null ? [] : ['body' => $safeBody];
     }
 
     public function postXml(string $url, string $xml): string

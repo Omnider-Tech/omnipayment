@@ -79,6 +79,10 @@ final class InstallmentRequest
             throw new PaymentException($e->getMessage());
         }
 
+        if ($request->amount <= 0) {
+            throw new PaymentException('PayFlex amount must be greater than 0.');
+        }
+
         if ($request->isTokenPayment() || (($request->panCode ?? '') !== '') || (($request->customerNumber ?? '') !== '')) {
             throw new PaymentException('PayFlex VFTSale requires card details.');
         }

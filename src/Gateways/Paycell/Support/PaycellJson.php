@@ -36,7 +36,8 @@ final class PaycellJson
     public static function responseCode(array $raw): ?string
     {
         $header = self::header($raw);
-        $code = trim((string) ($header['responseCode'] ?? $raw['responseCode'] ?? ''));
+        $codeValue = $header['responseCode'] ?? $raw['responseCode'] ?? '';
+        $code = is_scalar($codeValue) ? trim((string) $codeValue) : '';
 
         return $code === '' ? null : $code;
     }
@@ -47,7 +48,8 @@ final class PaycellJson
     public static function responseText(array $raw): ?string
     {
         $header = self::header($raw);
-        $text = trim((string) ($header['responseDescription'] ?? $raw['responseDescription'] ?? ''));
+        $textValue = $header['responseDescription'] ?? $raw['responseDescription'] ?? '';
+        $text = is_scalar($textValue) ? trim((string) $textValue) : '';
 
         return $text === '' ? null : $text;
     }

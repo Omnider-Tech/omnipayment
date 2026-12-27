@@ -116,6 +116,9 @@ final class SipayGateway implements
     public function pay(PaymentRequest $request): PaymentResponse
     {
         $invoiceId = $this->invoiceId($request->order?->id, $request->transactionId, PaymentException::class);
+        if ($request->amount <= 0) {
+            throw new PaymentException('Sipay amount must be greater than 0.');
+        }
         if ($request->card !== null && !empty($this->config['allow_non_secure'])) {
             return $this->nonSecure($request, $invoiceId, false);
         }
@@ -184,6 +187,9 @@ final class SipayGateway implements
     public function createThreeDForm(ThreeDFormRequest $request): ThreeDFormResponse
     {
         $invoiceId = $this->invoiceId($request->order?->id, $request->verifyEnrollmentRequestId, PaymentException::class);
+        if ($request->amount <= 0) {
+            throw new PaymentException('Sipay amount must be greater than 0.');
+        }
         $raw = $this->startThreeD($request->card, $invoiceId, $request->amount, $request->currency, $request->installment, $request->successUrl, $request->failureUrl, $request->clientIp, $request->order?->description, false);
         if (is_string($raw)) {
             return new ThreeDFormResponse(
@@ -253,6 +259,9 @@ final class SipayGateway implements
     public function createPaymentForm(PaymentFormRequest $request): PaymentFormResponse
     {
         $invoiceId = $this->invoiceId($request->order->id, null, PaymentException::class);
+        if ($request->amount <= 0) {
+            throw new PaymentException('Sipay amount must be greater than 0.');
+        }
         $this->assertHttpsUrl($request->successUrl, 'successUrl');
         $this->assertHttpsUrl($request->errorUrl, 'errorUrl');
         $total = SipayJson::amount($request->amount);
@@ -404,6 +413,9 @@ final class SipayGateway implements
     public function preAuth(PreAuthRequest $request): PreAuthResponse
     {
         $invoiceId = $this->invoiceId($request->order?->id, $request->transactionId, PaymentException::class);
+        if ($request->amount <= 0) {
+            throw new PaymentException('Sipay amount must be greater than 0.');
+        }
         if ($request->card === null) {
             throw new PaymentException('Sipay preAuth() requires card.');
         }
@@ -454,6 +466,9 @@ final class SipayGateway implements
     public function capture(CaptureRequest $request): CaptureResponse
     {
         $invoiceId = $this->invoiceId($request->referenceTransactionId, $request->transactionId, CaptureException::class);
+        if ($request->amount <= 0) {
+            throw new CaptureException('Sipay capture amount must be greater than 0.');
+        }
         SipayJson::currency($request->currency);
         $raw = $this->confirmPayment($invoiceId, 1, $request->amount);
         $success = SipayJson::statusCode($raw) === 100;
@@ -642,6 +657,9 @@ final class SipayGateway implements
     {
         SipayJson::currency($currency);
         $invoiceId = $this->invoiceId($invoiceId, null, RefundException::class);
+        if ($amount !== null && $amount <= 0) {
+            throw new RefundException('Sipay refund amount must be greater than 0.');
+        }
         $amountText = $amount === null ? '0' : SipayJson::amount($amount);
         $raw = $this->refundRequest($invoiceId, $amountText);
         $success = SipayJson::statusCode($raw) === 100;

@@ -134,6 +134,9 @@ final class VakifKatilimGateway implements PaymentGatewayInterface, SupportsThre
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Vakıf Katılım pay().');
         }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Vakıf Katılım amount must be greater than 0.');
+        }
 
         if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
             return $this->provision($request, $orderId);

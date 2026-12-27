@@ -316,6 +316,9 @@ class PosNetGateway implements PaymentGatewayInterface, SupportsQuery, SupportsR
         $this->assertCurrency($request->currency);
         $orderId = $this->orderId(null, $request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CaptureException::class);
         $hostLogKey = $this->hostLogKey($request->transactionId, $orderId, CaptureException::class);
+        if ($request->amount < 0) {
+            throw new CaptureException('PosNet capture amount must be greater than 0.');
+        }
         $amount = $request->amount > 0 ? $request->amount : $this->queryAmount($orderId);
         $raw = $this->postXml([
             'mid' => $this->merchantId,

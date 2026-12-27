@@ -31,7 +31,7 @@ final class SipayJson
     public static function decode(string $raw): array
     {
         $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
+        if (!is_array($decoded) || (array_is_list($decoded) && !($decoded === [] && str_starts_with(trim($raw), '{')))) {
             throw new GatewayException('Sipay returned invalid JSON.', ['body' => $raw]);
         }
 
@@ -65,7 +65,8 @@ final class SipayJson
     public static function message(array $raw): ?string
     {
         $data = self::data($raw);
-        $text = trim((string) ($raw['status_description'] ?? $data['status_description'] ?? $raw['success_message'] ?? $data['error'] ?? $raw['message'] ?? ''));
+        $candidate = $raw['status_description'] ?? $data['status_description'] ?? $raw['success_message'] ?? $data['error'] ?? $raw['message'] ?? '';
+        $text = is_scalar($candidate) ? trim((string) $candidate) : '';
 
         return $text === '' ? null : $text;
     }

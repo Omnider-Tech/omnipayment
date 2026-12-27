@@ -433,6 +433,9 @@ class NestPayGateway implements PaymentGatewayInterface, SupportsQuery, Supports
     public function capture(CaptureRequest $request): CaptureResponse
     {
         NestPayPaymentFormRequest::assertCurrency($request->currency);
+        if ($request->amount < 0) {
+            throw new CaptureException('NestPay capture amount must be greater than 0.');
+        }
         $orderId = $this->orderId(null, $request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, CaptureException::class);
         $raw = $this->postApi(NestPayApiRequest::capture($orderId, $request->amount > 0 ? $request->amount : null, $request->currency));
 
@@ -759,6 +762,10 @@ class NestPayGateway implements PaymentGatewayInterface, SupportsQuery, Supports
         $resolved = trim((string) $orderId);
         if ($resolved === '') {
             throw new PaymentException('order.id is required for NestPay pay().');
+        }
+
+        if ($amount <= 0) {
+            throw new PaymentException('NestPay amount must be greater than 0.');
         }
 
         NestPayPaymentFormRequest::assertCurrency($currency);

@@ -115,6 +115,9 @@ final class ToslaGateway implements
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Tosla pay().');
         }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Tosla amount must be greater than 0.');
+        }
 
         if ($request->mpiTransactionId !== null && $request->mpiTransactionId !== '') {
             $query = $this->query(new QueryRequest(orderId: $orderId, amount: $request->amount));
@@ -225,6 +228,9 @@ final class ToslaGateway implements
     public function capture(CaptureRequest $request): CaptureResponse
     {
         $orderId = trim($request->referenceTransactionId);
+        if ($request->amount <= 0) {
+            throw new CaptureException('Tosla capture amount must be greater than 0.');
+        }
         $raw = $this->post('postAuth', [
             'orderId' => $orderId,
             'amount' => $request->amount,
@@ -253,6 +259,9 @@ final class ToslaGateway implements
         $orderId = trim($request->order->id);
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Tosla payment form.');
+        }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Tosla amount must be greater than 0.');
         }
         $this->assertHttpsUrl($request->successUrl, 'successUrl');
         $started = $this->startThreeD($orderId, $request->amount, $request->currency, 1, $request->successUrl, false);
@@ -306,6 +315,9 @@ final class ToslaGateway implements
         $orderId = trim((string) ($request->order !== null ? $request->order->id : ''));
         if ($orderId === '') {
             throw new PaymentException('order.id is required for Tosla 3D form.');
+        }
+        if ($request->amount <= 0) {
+            throw new PaymentException('Tosla amount must be greater than 0.');
         }
         $this->assertHttpsUrl($request->successUrl, 'successUrl');
         $started = $this->startThreeD($orderId, $request->amount, $request->currency, $request->installment, $request->successUrl, false);

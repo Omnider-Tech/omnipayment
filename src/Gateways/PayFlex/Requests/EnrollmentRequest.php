@@ -24,6 +24,10 @@ final class EnrollmentRequest
         ?string $subMerchantId = null,
     ): array
     {
+        if ($request->amount <= 0) {
+            throw new \OmniPayment\Exceptions\PaymentException('PayFlex amount must be greater than 0.');
+        }
+
         self::assertCallbackUrl($request->successUrl, 'successUrl');
         self::assertCallbackUrl($request->failureUrl, 'failureUrl');
         try {

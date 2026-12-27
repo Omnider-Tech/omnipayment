@@ -25,6 +25,9 @@ final class PaymentRequest
         bool $allowNonSecure = false,
     ): array {
         self::assertInstallment($request->installment);
+        if ($request->amount <= 0) {
+            throw new PaymentException('PayFlex amount must be greater than 0.');
+        }
 
         if ($request->isTokenPayment() || (($request->panCode ?? '') !== '') || (($request->customerNumber ?? '') !== '')) {
             return self::tokenSale($request, $merchantId, $password, $terminalNo);
@@ -55,6 +58,9 @@ final class PaymentRequest
         bool $allowNonSecure = false,
     ): array {
         self::assertInstallment($request->installment);
+        if ($request->amount <= 0) {
+            throw new PaymentException('PayFlex amount must be greater than 0.');
+        }
 
         $threeD = self::normalizeThreeD($request->eci, $request->cavv, $request->mpiTransactionId);
         if ($threeD === null && !$allowNonSecure) {

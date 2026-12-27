@@ -208,8 +208,9 @@ final class CallbackSecurityTest extends TestCase
             $this->assertStringNotContainsString(self::PAN, $e->getMessage());
             $this->assertStringNotContainsString(self::CVV, $e->getMessage());
             $encodedContext = json_encode($e->context(), JSON_THROW_ON_ERROR);
-            $this->assertStringContainsString(self::PAN, $encodedContext);
-            $this->assertSame(self::CVV, $e->context()['cv2'] ?? null);
+            $this->assertStringNotContainsString(self::PAN, $encodedContext);
+            $this->assertArrayNotHasKey('cv2', $e->context());
+            $this->assertSame('[redacted]', $e->context()['Pan'] ?? null);
         }
     }
 
@@ -286,7 +287,7 @@ final class CallbackSecurityTest extends TestCase
         $guzzle = $property->getValue($client);
         $this->assertInstanceOf(GuzzleClient::class, $guzzle);
         $verify = $guzzle->getConfig('verify');
-        $this->assertTrue($verify === null || $verify === true);
+        $this->assertTrue($verify);
     }
 
     /**

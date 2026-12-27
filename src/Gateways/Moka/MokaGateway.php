@@ -462,6 +462,7 @@ final class MokaGateway implements
     public function capture(CaptureRequest $request): CaptureResponse
     {
         $ids = $this->trxIds($request->referenceTransactionId, $request->transactionId);
+        $this->assertAmount($request->amount, CaptureException::class);
         $raw = $this->dealerPost('/PaymentDealer/DoCapture', [
             'VirtualPosOrderId' => $ids['virtual'],
             'OtherTrxCode' => $ids['other'],

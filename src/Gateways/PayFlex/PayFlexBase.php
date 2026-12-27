@@ -60,8 +60,12 @@ abstract class PayFlexBase
      */
     protected function parseXml(string $xml): array
     {
+        if (trim($xml) === '' || stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
+            throw new GatewayException('Gateway returned invalid XML.', ['body' => $xml]);
+        }
+
         $previous = libxml_use_internal_errors(true);
-        $element = simplexml_load_string($xml);
+        $element = simplexml_load_string($xml, SimpleXMLElement::class, LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
@@ -69,7 +73,26 @@ abstract class PayFlexBase
             throw new GatewayException('Gateway returned invalid XML.', ['body' => $xml]);
         }
 
-        return $this->xmlToArray($element);
+        return $this->sanitizeParsed($this->xmlToArray($element));
+    }
+
+    /**
+     * @param array<array-key, mixed> $raw
+     * @return array<array-key, mixed>
+     */
+    private function sanitizeParsed(array $raw): array
+    {
+        foreach (['Pan', 'PAN', 'pan', 'Cvv', 'CVV', 'Cvv2', 'CVV2', 'Password', 'MerchantPassword', 'ClientPassword'] as $secret) {
+            unset($raw[$secret]);
+        }
+
+        foreach ($raw as $key => $value) {
+            if (is_array($value)) {
+                $raw[$key] = $this->sanitizeParsed($value);
+            }
+        }
+
+        return $raw;
     }
 
     /**
