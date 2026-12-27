@@ -51,8 +51,9 @@ Related repository paths:
 - `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
 - `.github/workflows/ci.yml` — CI
 - `.github/dependabot.yml` — Dependabot version updates for Composer and GitHub Actions
+- `codecov.yml` — Codecov project and patch status configuration
+- `phpunit.xml.dist` — PHPUnit configuration; coverage source is `src/`
 - `phpstan.neon` — PHPStan Level 8 on `src/`
-- `phpunit.xml.dist` — PHPUnit configuration
 
 ### Layer responsibilities
 
@@ -291,8 +292,9 @@ On push and pull request:
 - PHPUnit job matrix: PHP 8.2, 8.3, 8.4, 8.5
 - Each matrix job runs Composer validation, Composer audit, and PHPUnit
 - Separate PHPStan job on PHP 8.2 runs `composer analyse`
+- Separate Coverage job on PHP 8.2 with PCOV writes a Clover XML report for `src/` and uploads it with `codecov/codecov-action`
 
-Do not skip, disable, or weaken failing CI checks.
+Do not skip, disable, or weaken failing CI checks. Do not change or weaken the PHP 8.2–8.5 test matrix or the PHPStan job when editing coverage.
 
 Dependabot version updates are configured in `.github/dependabot.yml`:
 
@@ -308,7 +310,18 @@ Dependabot version updates are configured in `.github/dependabot.yml`:
 
 Dependabot version-update configuration takes effect after `.github/dependabot.yml` is on the default branch. `composer.lock` is currently gitignored, so Composer lockfile updates may be incomplete until the lock file is tracked.
 
-Codecov, Gitleaks, and OpenSSF Scorecard are not configured in this repository. Do not document them as existing infrastructure.
+Codecov configuration is present locally in `codecov.yml` and the CI Coverage job, but the Codecov connection is not verified yet. Do not document Codecov as active infrastructure, and do not add a Codecov badge, until a successful upload is confirmed.
+
+Coverage rules:
+
+- Coverage job uses PHP 8.2 and PCOV. Xdebug is an acceptable fallback only if PCOV is unavailable.
+- PHPUnit coverage includes `src/` and excludes `tests/`, `vendor/`, and `example/`.
+- Project and patch Codecov statuses are informational. Do not fail CI on a coverage threshold until a real baseline is recorded.
+- Public-repository uploads to `main` need Codecov authentication unless the organization disables token authentication for public repositories.
+- Preferred GitHub Actions authentication is OIDC (`use_oidc: true` and `id-token: write`). A repository secret `CODECOV_TOKEN` is the token fallback. Do not commit tokens or secrets.
+- Install the Codecov GitHub App on `Omnider-Tech/omnipayment` before treating uploads as connected.
+
+Gitleaks and OpenSSF Scorecard are not configured in this repository. Do not document them as existing infrastructure.
 
 ## 10. Documentation Standards
 

@@ -1,0 +1,21 @@
+# Codecov repository configuration for OmniPayment.
+# Project and patch statuses are informational until a real baseline is known.
+# Do not fail CI on coverage thresholds at this stage.
+
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+        target: auto
+        threshold: 0%
+    patch:
+      default:
+        informational: true
+        target: auto
+        threshold: 0%
+
+ignore:
+  - "tests"
+  - "vendor"
+  - "example"

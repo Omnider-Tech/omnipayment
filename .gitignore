@@ -2,6 +2,8 @@
 composer.lock
 .phpunit.result.cache
 .phpunit.cache/
+coverage/
+clover.xml
 .idea/
 .vscode/
 *.swp
