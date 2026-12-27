@@ -315,7 +315,7 @@ composer audit
 
 Details: [testing documentation](readme/en/testing.md).
 
-GitHub Actions runs Composer validate, Composer audit, PHPUnit, and PHPStan level 8 on PHP 8.2, 8.3, 8.4, and 8.5.
+GitHub Actions runs Composer validate, Composer audit, PHPUnit, and PHPStan level 8 on PHP 8.2, 8.3, 8.4, and 8.5. A separate Coverage job on PHP 8.2 uploads results to Codecov.
 
 ## Contributing
 

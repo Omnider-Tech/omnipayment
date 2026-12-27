@@ -27,6 +27,24 @@ composer audit
 
 Do not treat a passing mock suite as sandbox or production verification.
 
+## Code coverage and Codecov
+
+PHPUnit coverage includes `src/` only. `tests/`, `vendor/`, and `example/` are outside the coverage source.
+
+Local report, when PCOV or Xdebug is available:
+
+```bash
+vendor/bin/phpunit --coverage-text --coverage-clover coverage/clover.xml
+```
+
+GitHub Actions has a separate Coverage job on PHP 8.2 with PCOV. It writes `coverage/clover.xml` and uploads that file to Codecov with OIDC.
+
+Codecov project and patch statuses are informational. CI does not fail on a coverage threshold.
+
+PHPUnit line coverage counts executable statements. Codecov processes the same Clover report with its own line rules, so the Codecov percentage and line totals can differ from the PHPUnit summary. Use each tool’s own totals; do not treat the two percentages as the same metric.
+
+Dashboard: [https://app.codecov.io/gh/Omnider-Tech/omnipayment](https://app.codecov.io/gh/Omnider-Tech/omnipayment)
+
 ## Mock HTTP
 
 Gateway tests inject a Guzzle client backed by `MockHandler`. Assertions cover request fields, hashes, and mapped response DTOs.
@@ -70,6 +88,7 @@ Workflow: `.github/workflows/ci.yml`
 - PHP matrix: 8.2, 8.3, 8.4, 8.5
 - Steps: Composer validate, install, audit, PHPUnit
 - Separate PHPStan job on PHP 8.2
+- Separate Coverage job on PHP 8.2 with PCOV that uploads Clover XML to Codecov
 
 ## Provider verification status
 

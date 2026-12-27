@@ -315,7 +315,7 @@ composer audit
 
 Ayrıntılar: [test dokümanı](readme/tr/testing.md).
 
-GitHub Actions; Composer validate, Composer audit, PHPUnit ve PHPStan level 8 komutlarını PHP 8.2, 8.3, 8.4 ve 8.5 üzerinde çalıştırır.
+GitHub Actions; Composer validate, Composer audit, PHPUnit ve PHPStan level 8 komutlarını PHP 8.2, 8.3, 8.4 ve 8.5 üzerinde çalıştırır. PHP 8.2 üzerindeki ayrı Coverage işi sonuçları Codecov’a yükler.
 
 ## Katkı
 

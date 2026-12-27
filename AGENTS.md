@@ -310,7 +310,7 @@ Dependabot version updates are configured in `.github/dependabot.yml`:
 
 Dependabot version-update configuration takes effect after `.github/dependabot.yml` is on the default branch. `composer.lock` is currently gitignored, so Composer lockfile updates may be incomplete until the lock file is tracked.
 
-Codecov is active for `Omnider-Tech/omnipayment`. The Coverage job uploads Clover XML with OIDC, and `README.md` plus `README.tr.md` show the dynamic coverage badge.
+Codecov is active for `Omnider-Tech/omnipayment`. The Coverage job uploads Clover XML with OIDC, and `README.md` plus `README.tr.md` show the dynamic coverage badge. PHPUnit line coverage counts executable statements. Codecov reports its own line totals after processing the Clover file, so the two percentages are different metrics.
 
 Coverage rules:
 

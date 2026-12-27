@@ -27,6 +27,24 @@ composer audit
 
 Geçen bir mock suite, sandbox veya production doğrulaması sayılmaz.
 
+## Kod coverage ve Codecov
+
+PHPUnit coverage yalnızca `src/` dizinini kapsar. `tests/`, `vendor/` ve `example/` coverage kaynağının dışındadır.
+
+PCOV veya Xdebug varsa yerel rapor:
+
+```bash
+vendor/bin/phpunit --coverage-text --coverage-clover coverage/clover.xml
+```
+
+GitHub Actions içinde PHP 8.2 ve PCOV kullanan ayrı bir Coverage işi vardır. Bu iş `coverage/clover.xml` üretir ve dosyayı OIDC ile Codecov’a yükler.
+
+Codecov project ve patch status’ları informational’dır. CI, coverage threshold nedeniyle başarısız olmaz.
+
+PHPUnit satır coverage değeri çalıştırılabilir statement’ları sayar. Codecov aynı Clover raporunu kendi satır kurallarıyla işler; bu yüzden Codecov yüzdesi ve satır toplamları PHPUnit özetinden farklı olabilir. Her aracın kendi toplamını kullanın; iki yüzdeyi aynı metrik saymayın.
+
+Panel: [https://app.codecov.io/gh/Omnider-Tech/omnipayment](https://app.codecov.io/gh/Omnider-Tech/omnipayment)
+
 ## Mock HTTP
 
 Gateway testleri `MockHandler` kullanan bir Guzzle istemcisi enjekte eder. Assertion’lar istek alanlarını, hash’leri ve eşlenen response DTO’larını kapsar.
@@ -70,6 +88,7 @@ Workflow: `.github/workflows/ci.yml`
 - PHP matrisi: 8.2, 8.3, 8.4, 8.5
 - Adımlar: Composer validate, install, audit, PHPUnit
 - PHP 8.2 üzerinde ayrı PHPStan işi
+- PHP 8.2 ve PCOV ile Clover XML üretip Codecov’a yükleyen ayrı Coverage işi
 
 ## Sağlayıcı doğrulama durumu
 
