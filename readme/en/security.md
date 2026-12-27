@@ -94,6 +94,14 @@ GitHub Actions verification of this workflow is **pending** until it has run on 
 
 Gitleaks is a secret scanner. It does not guarantee that every real secret will be found, and it is not a substitute for GitHub secret scanning, push protection, or private vulnerability reporting.
 
+### OpenSSF Scorecard
+
+`.github/workflows/scorecard.yml` runs the official OpenSSF Scorecard Action on the default branch and on a weekly schedule. The workflow publishes results, writes a SARIF report, and uploads that report to GitHub Code Scanning. It does not use a PAT, API key, or repository secret. `workflow_dispatch` is omitted because Scorecard Action treats that trigger as experimental and published results require the supported workflow restrictions.
+
+GitHub Actions verification of this workflow is **pending** until it has run on GitHub. The Scorecard badge is not shown until the first successful publication is verified. Prepared badge URL: `https://api.scorecard.dev/projects/github.com/Omnider-Tech/omnipayment/badge`. Results viewer: `https://scorecard.dev/viewer/?uri=github.com/Omnider-Tech/omnipayment`.
+
+Scorecard measures repository supply-chain practices. It is not a payment-security certification and does not replace Gitleaks, Composer audit, or private vulnerability reporting. PHPStan is static analysis for `src/`. It is not a Scorecard SAST tool. Codecov is coverage reporting. Gitleaks is secret scanning. Historical Gitleaks findings remain open and are not hidden to improve a Scorecard result.
+
 ## Application responsibilities
 
 The integrating application must:

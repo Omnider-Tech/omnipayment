@@ -55,6 +55,7 @@ Related repository paths:
 - `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
 - `.github/workflows/ci.yml` — CI
 - `.github/workflows/gitleaks.yml` — Gitleaks CLI secret scan
+- `.github/workflows/scorecard.yml` — OpenSSF Scorecard supply-chain scan
 - `.gitleaks.toml` — Gitleaks config that extends the default rules with OmniPayment credential rules
 - `.gitleaksignore` — fingerprint-only Gitleaks exceptions
 - `.github/dependabot.yml` — Dependabot version updates for Composer and GitHub Actions
@@ -274,6 +275,7 @@ vendor/bin/phpunit --colors=never
 - Do not add `ignoreErrors`, a baseline, or `@phpstan-ignore` unless the user explicitly approves a justified exception.
 - Do not change payment behavior to reach Level 9 or 10.
 - Do not lower the PHPStan level.
+- PHPStan is static analysis for type and code-quality checks on `src/`. Do not document PHPStan as a security-focused SAST tool or as the Scorecard SAST check.
 
 `composer.json` defines scripts `test` and `analyse`. `composer validate` and `composer audit` are Composer commands, not package scripts. CI runs all four.
 
@@ -337,7 +339,9 @@ Gitleaks CLI scanning is configured in `.github/workflows/gitleaks.yml`. It uses
 
 **Gitleaks History** runs on the weekly schedule and on workflow dispatch. It scans all reachable Git history with `--log-opts="--all"`, reports historical findings, and fails when a secret is found. Do not hide historical findings, rewrite Git history, or add an unapproved fingerprint exception.
 
-GitHub Actions verification of this workflow stays pending until it has run on GitHub. OpenSSF Scorecard is not configured in this repository. Do not document Scorecard as existing infrastructure.
+GitHub Actions verification of this workflow stays pending until it has run on GitHub.
+
+OpenSSF Scorecard is configured in `.github/workflows/scorecard.yml`. Use the official `ossf/scorecard-action` and pin every Action to a full commit SHA. Keep workflow-level `permissions: {}`. Grant `security-events: write` and `id-token: write` only on the Scorecard job. Do not add a PAT, API key, or Scorecard secret. Do not add top-level `env` or `defaults`, job-level `env` or `defaults`, containers, or services to the Scorecard workflow. The Scorecard job may use only the approved actions `actions/checkout`, `actions/upload-artifact`, `github/codeql-action/upload-sarif`, `ossf/scorecard-action`, and `step-security/harden-runner`. Keep `publish_results: true`, SARIF output, and GitHub Code Scanning upload. Supported Scorecard Action triggers are default-branch `push` and `schedule`. `workflow_dispatch` and `pull_request` are experimental; do not add them unless publishing restrictions change. Do not add an active Scorecard badge to README files until the first successful publication is verified. Prepared badge URL: `https://api.scorecard.dev/projects/github.com/Omnider-Tech/omnipayment/badge`. Do not describe PHPStan, Codecov, or Gitleaks as Scorecard SAST. Do not add CodeQL, fuzzing, an SBOM, a CII badge, branch protection, required reviews, or release signing only to raise the Scorecard score, and do not apply those repository-process changes without approval. GitHub Actions verification of the Scorecard workflow stays pending until it has run on GitHub.
 
 Custom OmniPayment rules detect hardcoded payment credentials in PHP arrays, JSON, XML, and ENV assignments. They cover `store_key`, `merchant_secret`, `client_secret`, `access_token`, bank and meal-card passwords, provider secrets, salts, merchant keys, PayPos `session_key`, and Param `guid`. Field matching includes snake_case, camelCase, PascalCase, and ENV prefixes. PHP and JSON matches require a quoted literal. Empty values, environment references, PHP variable references, credential field names, DTO properties, getters, setters, and explicit placeholders must not create findings. Password and store-key rules have no high entropy floor so short or repetitive bank values can still be found. Do not add a generic `token` or `public_key` rule.
 

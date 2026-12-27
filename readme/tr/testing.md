@@ -117,6 +117,20 @@ gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="--all"
 
 `vendor/` varsa, bu izlenmeyen dizini yalnızca dizin taramasından hariç tutun.
 
+## OpenSSF Scorecard
+
+Workflow: `.github/workflows/scorecard.yml`
+
+- Tam commit SHA ile sabitlenen resmi `ossf/scorecard-action`
+- Varsayılan dal push’u, haftalık zamanlama ve `branch_protection_rule`
+- `workflow_dispatch` yok; Scorecard Action bu tetikleyiciyi deneysel sayar
+- Workflow izinleri `{}`; iş izinleri `security-events: write` ve `id-token: write`
+- SARIF çıktısı, artifact yüklemesi, GitHub Code Scanning yüklemesi ve herkese açık sonuç yayını
+- PAT, API anahtarı veya depo secret’ı yok
+- 20 dakikalık timeout
+
+PHPStan, `src/` için statik analiz olarak kalır. Burada Scorecard SAST aracı olarak belgelenmez. Scorecard workflow’unun GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar **pending** durumundadır. İlk başarılı yayın doğrulanmadan Scorecard rozeti README dosyalarına eklenmez.
+
 ## Sağlayıcı doğrulama durumu
 
 | Durum | Anlamı |

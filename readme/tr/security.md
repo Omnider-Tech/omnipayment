@@ -94,6 +94,14 @@ Bu workflow’un GitHub Actions doğrulaması, GitHub üzerinde çalışana kada
 
 Gitleaks bir secret tarayıcıdır. Tüm gerçek secret’ları yakalama garantisi vermez ve GitHub secret scanning, push protection veya özel güvenlik açığı bildiriminin yerine geçmez.
 
+### OpenSSF Scorecard
+
+`.github/workflows/scorecard.yml` resmi OpenSSF Scorecard Action’ı varsayılan dalda ve haftalık zamanlamada çalıştırır. Workflow sonuçları yayımlar, SARIF raporu üretir ve bu raporu GitHub Code Scanning’e yükler. PAT, API anahtarı veya depo secret’ı kullanmaz. Scorecard Action bu tetikleyiciyi deneysel saydığı ve yayımlanan sonuçlar desteklenen workflow kısıtlarını istediği için `workflow_dispatch` eklenmez.
+
+Bu workflow’un GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar **pending** durumundadır. İlk başarılı yayın doğrulanmadan Scorecard rozeti gösterilmez. Hazırlanan rozet adresi: `https://api.scorecard.dev/projects/github.com/Omnider-Tech/omnipayment/badge`. Sonuç görüntüleyici: `https://scorecard.dev/viewer/?uri=github.com/Omnider-Tech/omnipayment`.
+
+Scorecard depo tedarik zinciri pratiklerini ölçer. Ödeme güvenliği sertifikasyonu değildir ve Gitleaks, Composer audit veya özel güvenlik açığı bildiriminin yerine geçmez. PHPStan, `src/` için statik analizdir. Scorecard SAST aracı değildir. Codecov coverage raporlamasıdır. Gitleaks secret taramasıdır. Tarihî Gitleaks bulguları açık kalır ve Scorecard sonucunu yükseltmek için gizlenmez.
+
 ## Uygulama sorumlulukları
 
 Entegre eden uygulama:

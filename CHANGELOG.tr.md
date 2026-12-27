@@ -29,6 +29,7 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - iyzico BKM başlatma ve sorgulama metotları: `initializeBkm()` ve `retrieveBkm()`.
 - iyzico blacklist metotları: `addBlacklistedCard()`, `retrieveBlacklistedCard()` ve `removeBlacklistedCard()`.
 - iyzico loyalty sorgusu: `inquireLoyalty()`.
+- `.github/workflows/scorecard.yml` içinde OpenSSF Scorecard taraması. Resmi Scorecard Action `v2.6.0` tam commit SHA ile sabitlenir. Workflow sonuçları yayımlar, SARIF üretir ve raporu GitHub Code Scanning’e yükler. Bu workflow’un GitHub Actions doğrulaması pending durumundadır. İlk başarılı yayın doğrulanmadan Scorecard rozeti eklenmez.
 
 ### Değiştirildi
 
@@ -57,6 +58,7 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - Özel Gitleaks kuralları, `tests/` veya `example/` dizinlerini hariç tutmadan PHP dizileri, JSON, XML ve ENV atamalarındaki sabit ödeme kimlik bilgilerini tespit eder.
 - iyzico örneğindeki PayPos `session_key` örneği artık `PAYPOS_SESSION_KEY_PLACEHOLDER` kullanır. Tarihî bulgu yok sayılmaz. Postman Collection eşleşmesi, tarihî değerin güvenli olduğunu kanıtlamaz.
 - Tarihî NestPay `store_key` ve `password` bulguları yok sayılmaz. Doğrulanamayan bu sandbox değerleri güncel İngilizce ve Türkçe NestPay dokümanlarından kaldırıldı ve placeholder ile değiştirildi. Tarihî bulgular henüz tamamen çözümlenmedi.
+- OpenSSF Scorecard bir tedarik zinciri taraması olarak yapılandırılır. PHPStan, Scorecard SAST aracı olarak tanımlanmaz. Tarihî Gitleaks bulguları Scorecard sonucunu değiştirmek için gizlenmez.
 
 Bu notlar `main` üzerinde bulunan sıkılaştırmayı anlatır. Yayınlanmış bir güvenlik advisory’si değildir.
 

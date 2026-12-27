@@ -29,6 +29,7 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - iyzico BKM initialize and retrieve methods: `initializeBkm()` and `retrieveBkm()`.
 - iyzico blacklist methods: `addBlacklistedCard()`, `retrieveBlacklistedCard()`, and `removeBlacklistedCard()`.
 - iyzico loyalty inquiry: `inquireLoyalty()`.
+- OpenSSF Scorecard scanning in `.github/workflows/scorecard.yml`, using official Scorecard Action `v2.6.0` pinned to a full commit SHA. The workflow publishes results, writes SARIF, and uploads the report to GitHub Code Scanning. GitHub Actions verification of this workflow is pending. The Scorecard badge is not added until the first successful publication is verified.
 
 ### Changed
 
@@ -57,6 +58,7 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - Custom Gitleaks rules detect hardcoded payment credentials in PHP arrays, JSON, XML, and ENV assignments without excluding `tests/` or `example/`.
 - The iyzico example PayPos `session_key` sample now uses `PAYPOS_SESSION_KEY_PLACEHOLDER`. The historical finding remains unignored. A Postman Collection match does not prove that historical value is safe.
 - Historical NestPay `store_key` and `password` findings remain unignored. Those unverified sandbox values were removed from the current English and Turkish NestPay documents and replaced with placeholders. Historical findings are not fully resolved.
+- OpenSSF Scorecard is configured as a supply-chain scan. PHPStan is not described as a Scorecard SAST tool. Historical Gitleaks findings are not hidden to change Scorecard results.
 
 These notes describe hardening already present on `main`. They are not a published security advisory.
 

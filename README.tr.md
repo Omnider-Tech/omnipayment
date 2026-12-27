@@ -305,6 +305,8 @@ SDK, exception ve HTTP hata bağlamındaki hassas değerleri sanitize eder, uygu
 
 Gitleaks CLI taraması `.github/workflows/gitleaks.yml` içinde yapılandırılmıştır. **Gitleaks Current**, push ve pull request’te çalışma dizinini ve yeni commit’leri tarar. **Gitleaks History**, haftalık zamanlamada ve elle çalıştırmada erişilebilir Git geçmişini tarar. Tarihî bulgular açık kalır; bunlar arasında iyzico PayPos `session_key` ile NestPay `store_key` / `password` değerleri vardır. Gitleaks tüm secret’ların bulunacağını garanti etmez. Bu workflow’un GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar pending durumundadır.
 
+OpenSSF Scorecard taraması `.github/workflows/scorecard.yml` içinde yapılandırılmıştır. Workflow resmi Scorecard Action kullanır, sonuçları Scorecard API’ye yayımlar, SARIF raporu üretir ve bu raporu GitHub Code Scanning’e yükler. Bu workflow’un GitHub Actions doğrulaması, GitHub üzerinde çalışana kadar pending durumundadır. İlk başarılı yayın doğrulanmadan Scorecard rozeti gösterilmez. Hazırlanan rozet adresi: `https://api.scorecard.dev/projects/github.com/Omnider-Tech/omnipayment/badge`. Sonuç görüntüleyici: `https://scorecard.dev/viewer/?uri=github.com/Omnider-Tech/omnipayment`. Scorecard bir tedarik zinciri kontrolüdür. Ödeme güvenliği sertifikasyonu değildir. PHPStan, `src/` için statik analiz olarak kalır ve Scorecard SAST aracı değildir.
+
 Şüphelenilen güvenlik açıklarını [GitHub Private Vulnerability Reporting](https://github.com/Omnider-Tech/omnipayment/security/advisories/new) üzerinden özel olarak bildirin. Güvenlik bildirimi için herkese açık Issue veya Pull Request açmayın.
 
 Bu proje PCI DSS sertifikasyonu iddiasında bulunmaz.
@@ -321,7 +323,7 @@ composer audit
 
 Ayrıntılar: [test dokümanı](readme/tr/testing.md).
 
-GitHub Actions; Composer validate, Composer audit, PHPUnit ve PHPStan level 8 komutlarını PHP 8.2, 8.3, 8.4 ve 8.5 üzerinde çalıştırır. PHP 8.2 üzerindeki ayrı Coverage işi sonuçları Codecov’a yükler.
+GitHub Actions; Composer validate, Composer audit, PHPUnit ve PHPStan level 8 komutlarını PHP 8.2, 8.3, 8.4 ve 8.5 üzerinde çalıştırır. PHP 8.2 üzerindeki ayrı Coverage işi sonuçları Codecov’a yükler. OpenSSF Scorecard varsayılan dalda ve haftalık zamanlamada çalışır.
 
 ## Katkı
 

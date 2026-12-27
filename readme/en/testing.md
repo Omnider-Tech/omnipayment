@@ -117,6 +117,20 @@ gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="--all"
 
 If `vendor/` is present, exclude that untracked tree from the directory scan only.
 
+## OpenSSF Scorecard
+
+Workflow: `.github/workflows/scorecard.yml`
+
+- Official `ossf/scorecard-action` pinned to a full commit SHA
+- Default-branch push, weekly schedule, and `branch_protection_rule`
+- No `workflow_dispatch`; Scorecard Action treats that trigger as experimental
+- Workflow permissions `{}`; job permissions `security-events: write` and `id-token: write`
+- SARIF output, artifact upload, GitHub Code Scanning upload, and public result publishing
+- No PAT, API key, or repository secret
+- Timeout of 20 minutes
+
+PHPStan remains static analysis for `src/`. It is not documented here as a Scorecard SAST tool. GitHub Actions verification of the Scorecard workflow is **pending** until it has run on GitHub. The Scorecard badge is not added to the README until the first successful publication is verified.
+
 ## Provider verification status
 
 | Status | Meaning |

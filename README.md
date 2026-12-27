@@ -305,6 +305,8 @@ The SDK sanitizes sensitive values in exception and HTTP error context, verifies
 
 Gitleaks CLI scanning is configured in `.github/workflows/gitleaks.yml`. **Gitleaks Current** scans the working tree and new commits on push and pull request. **Gitleaks History** scans reachable Git history on a weekly schedule and on manual dispatch. Historical findings remain open, including an iyzico PayPos `session_key` and NestPay `store_key` / `password` values. Gitleaks does not guarantee that every secret will be found. GitHub Actions verification of this workflow is pending until it has run on GitHub.
 
+OpenSSF Scorecard scanning is configured in `.github/workflows/scorecard.yml`. The workflow uses the official Scorecard Action, publishes results to the Scorecard API, writes a SARIF report, and uploads that report to GitHub Code Scanning. GitHub Actions verification of this workflow is pending until it has run on GitHub. The Scorecard badge is not shown until the first successful publication is verified. Prepared badge URL: `https://api.scorecard.dev/projects/github.com/Omnider-Tech/omnipayment/badge`. Results viewer: `https://scorecard.dev/viewer/?uri=github.com/Omnider-Tech/omnipayment`. Scorecard is a supply-chain check. It is not a payment-security certification. PHPStan remains static analysis for `src/` and is not a Scorecard SAST tool.
+
 Report suspected vulnerabilities privately through [GitHub Private Vulnerability Reporting](https://github.com/Omnider-Tech/omnipayment/security/advisories/new). Do not open a public Issue or Pull Request for a security report.
 
 This project does not claim PCI DSS certification.
@@ -321,7 +323,7 @@ composer audit
 
 Details: [testing documentation](readme/en/testing.md).
 
-GitHub Actions runs Composer validate, Composer audit, PHPUnit, and PHPStan level 8 on PHP 8.2, 8.3, 8.4, and 8.5. A separate Coverage job on PHP 8.2 uploads results to Codecov.
+GitHub Actions runs Composer validate, Composer audit, PHPUnit, and PHPStan level 8 on PHP 8.2, 8.3, 8.4, and 8.5. A separate Coverage job on PHP 8.2 uploads results to Codecov. OpenSSF Scorecard runs on the default branch and on a weekly schedule.
 
 ## Contributing
 
