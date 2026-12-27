@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace OmniPayment\Contracts;
 
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Request\PaymentFormRequest;
+use OmniPayment\Models\Request\ThreeDFormRequest;
 use OmniPayment\Models\Response\PaymentFormResponse;
+use OmniPayment\Models\Response\ThreeDFormResponse;
 
 interface SupportsIyzicoServices
 {
@@ -16,7 +19,37 @@ interface SupportsIyzicoServices
 
     public function createPayWithIyzicoForm(PaymentFormRequest $request): PaymentFormResponse;
 
-    public function createThreeDPreAuthForm(\OmniPayment\Models\Request\ThreeDFormRequest $request): \OmniPayment\Models\Response\ThreeDFormResponse;
+    /**
+     * @return array<string, mixed>
+     */
+    public function initializeBkm(PaymentFormRequest $request): array;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveBkm(string $token, ?string $conversationId = null): array;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function addBlacklistedCard(string $cardUserKey, string $cardToken, ?string $conversationId = null): array;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveBlacklistedCard(string $cardNumber, ?string $conversationId = null): array;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function removeBlacklistedCard(string $cardUserKey, string $cardToken, ?string $conversationId = null): array;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function inquireLoyalty(Card $card, string $currency = 'TRY', ?string $conversationId = null): array;
+
+    public function createThreeDPreAuthForm(ThreeDFormRequest $request): ThreeDFormResponse;
 
     /**
      * @param array<string, mixed> $payload

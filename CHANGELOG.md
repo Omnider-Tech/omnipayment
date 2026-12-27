@@ -22,6 +22,9 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - Codecov coverage upload from a PHP 8.2 Coverage job, with a README coverage badge.
 - Bilingual English and Turkish documentation under `readme/en/` and `readme/tr/`.
 - `SECURITY.md` and `SECURITY.tr.md` vulnerability disclosure policy, using GitHub Private Vulnerability Reporting.
+- iyzico BKM initialize and retrieve methods: `initializeBkm()` and `retrieveBkm()`.
+- iyzico blacklist methods: `addBlacklistedCard()`, `retrieveBlacklistedCard()`, and `removeBlacklistedCard()`.
+- iyzico loyalty inquiry: `inquireLoyalty()`.
 
 ### Changed
 
@@ -31,6 +34,10 @@ Changes on `main` after tag `v0.6.2` (`b4977e7`). These changes are not part of 
 - PayFlex XML parsing rejects empty bodies and `DOCTYPE`/`ENTITY`, and loads documents with `LIBXML_NONET`.
 - Amount checks reject additional non-positive sale and capture values.
 - `composer.json` gained the `phpstan/phpstan` development dependency and the `analyse` script. The package `version` remains `0.6.2`.
+- iyzico Link status updates now use `PATCH`, and Link delete now uses `DELETE /v2/iyzilink/products/{token}`.
+- iyzico PayPos agent calls use `PaynetMobile: 2`. Sale, check, and reversal calls use `Session-Key`. Test mode uses `https://pts-api.paynet.com.tr`.
+- iyzico checkout retrieve and 3D callback verification now require the provider signature.
+- iyzico `reversal()` now calls standard `POST /payment/cancel`. PayPos technical reversal stays on `payPos('init_reversal_transaction')`.
 
 ### Fixed
 

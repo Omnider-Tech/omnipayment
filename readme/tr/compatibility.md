@@ -172,6 +172,12 @@ Bağımsız ve aile gateway’leri tabloların okunabilir kalması için ayrılm
 | Webhook imza doğrulama (`verifyWebhook`) | Evet | — | — | — | — | — | — | — |
 | Webhook `OK` cevabı (`webhookAcknowledgement`) | — | Evet | — | — | — | Evet | — | — |
 | Pay with iyzico formu (`createPayWithIyzicoForm`) | Evet | — | — | — | — | — | — | — |
+| BKM başlatma (`initializeBkm`) | Evet | — | — | — | — | — | — | — |
+| BKM sorgulama (`retrieveBkm`) | Evet | — | — | — | — | — | — | — |
+| Blacklist kart ekleme (`addBlacklistedCard`) | Evet | — | — | — | — | — | — | — |
+| Blacklist kart sorgulama (`retrieveBlacklistedCard`) | Evet | — | — | — | — | — | — | — |
+| Blacklist kart kaldırma (`removeBlacklistedCard`) | Evet | — | — | — | — | — | — | — |
+| Loyalty sorgulama (`inquireLoyalty`) | Evet | — | — | — | — | — | — | — |
 | 3D ön provizyon formu (`createThreeDPreAuthForm`) | Evet | — | — | — | — | — | — | — |
 | Alt üye işyeri oluşturma (`createSubMerchant`) | Evet | — | — | — | — | — | — | — |
 | Alt üye işyeri güncelleme (`updateSubMerchant`) | Evet | — | — | — | — | — | — | — |

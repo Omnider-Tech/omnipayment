@@ -34,6 +34,69 @@ final class IyzicoHashTest extends TestCase
         $this->assertSame('/payment/iyzipos/checkoutform/initialize/auth/ecom', $hash->uriPath('https://sandbox-api.iyzipay.com/payment/iyzipos/checkoutform/initialize/auth/ecom'));
     }
 
+    public function testAuthorizationMatchesOfficialSdkGeneratorForSameInputs(): void
+    {
+        $hash = new IyzicoHash();
+        $secret = 'sandbox-secret';
+        $randomKey = '123456789';
+        $binBody = '{"locale":"tr","binNumber":"535805","conversationId":"docsTest-v1"}';
+        $checkoutBody = '{"locale":"tr","conversationId":"SIP-10045","token":"token-1"}';
+        $refundBody = '{"locale":"tr","conversationId":"24478123","paymentId":"24478123","price":"149.90","currency":"TRY","ip":"127.0.0.1"}';
+        $blacklistBody = '{"locale":"tr","conversationId":"iyzico","cardUserKey":"user-1","cardToken":"token-1"}';
+        $loyaltyBody = '{"locale":"tr","conversationId":"loyalty","currency":"TRY","paymentCard":{"cardNumber":"5528790000000008"}}';
+
+        $pathCases = [
+            ['/payment/bin/check', $binBody],
+            ['/payment/iyzipos/checkoutform/initialize/auth/ecom', $checkoutBody],
+            ['/payment/iyzipos/checkoutform/auth/ecom/detail', $checkoutBody],
+            ['/payment/cancel', '{"locale":"tr","conversationId":"24478123","paymentId":"24478123","ip":"127.0.0.1"}'],
+            ['/v2/payment/refund', $refundBody],
+            ['/cardstorage/blacklist/card', $blacklistBody],
+            ['/payment/loyalty/inquire', $loyaltyBody],
+            ['/payment/bkm/initialize', $checkoutBody],
+        ];
+        foreach ($pathCases as [$path, $body]) {
+            $this->assertSame(
+                $this->officialAuthorization($path, 'sandbox-api', $secret, $randomKey, $body),
+                $hash->authorization('sandbox-api', $secret, $path, $body, $randomKey),
+                $path,
+            );
+        }
+
+        $fullUriCases = [
+            ['https://sandbox-api.iyzipay.com/v2/reporting/payment/details?paymentId=24478123', ''],
+            ['https://sandbox-api.iyzipay.com/v2/reporting/payment/transactions?page=1&transactionDate=2025-12-16', ''],
+            ['https://sandbox-api.iyzipay.com/v2/iyzilink/products/LINK1?locale=tr', ''],
+            ['https://sandbox-api.iyzipay.com/v2/subscription/products?locale=tr', '{"name":"productName"}'],
+            ['https://sandbox-api.iyzipay.com/v2/ucs/init', '{"email":"email@example.com"}'],
+        ];
+        foreach ($fullUriCases as [$uri, $body]) {
+            $this->assertSame(
+                $this->officialAuthorization($uri, 'sandbox-api', $secret, $randomKey, $body),
+                $hash->authorization('sandbox-api', $secret, $hash->uriPath($uri), $body, $randomKey),
+                $uri,
+            );
+        }
+    }
+
+    public function testOfficialSdkPathAndFullUriInputsAreNotInterchangeable(): void
+    {
+        $hash = new IyzicoHash();
+        $secret = 'sandbox-secret';
+        $randomKey = '123456789';
+        $body = '{"locale":"tr","binNumber":"535805","conversationId":"docsTest-v1"}';
+        $path = '/payment/bin/check';
+        $fullUri = 'https://sandbox-api.iyzipay.com/payment/bin/check';
+
+        $pathAuthorization = $hash->authorization('sandbox-api', $secret, $path, $body, $randomKey);
+        $this->assertSame($this->officialAuthorization($path, 'sandbox-api', $secret, $randomKey, $body), $pathAuthorization);
+        $this->assertNotSame($this->officialAuthorization($fullUri, 'sandbox-api', $secret, $randomKey, $body), $pathAuthorization);
+        $this->assertNotSame(
+            $hash->authorization('sandbox-api', $secret, '/payment/iyzipos/checkoutform/auth/ecom/detail/', '{"token":"token-1"}', $randomKey),
+            $hash->authorization('sandbox-api', $secret, '/payment/iyzipos/checkoutform/auth/ecom/detail', '{"token":"token-1"}', $randomKey),
+        );
+    }
+
     public function testWebhookSignatureFollowsIyzicoV3Rules(): void
     {
         $hash = new IyzicoHash();
@@ -75,5 +138,37 @@ final class IyzicoHashTest extends TestCase
         );
         $this->assertSame('abc', $hash->webhookHeader(['X-IYZ-SIGNATURE-V3' => 'abc']));
         $this->assertSame('abc', $hash->webhookHeader(['x-iyz-signature-v3' => ['abc']]));
+    }
+
+    private function officialAuthorization(string $uri, string $apiKey, string $secretKey, string $randomKey, string $body): string
+    {
+        $signature = hash_hmac('sha256', $randomKey . $this->officialPayload($uri, $body), $secretKey);
+
+        return 'IYZWSv2 ' . base64_encode('apiKey:' . $apiKey . '&randomKey:' . $randomKey . '&signature:' . $signature);
+    }
+
+    private function officialPayload(string $uri, string $body): string
+    {
+        $uriPath = $uri;
+        $startsWithV2 = strpos($uri, '.com/v2');
+        $startNumber = strpos($uri, '/v2');
+        $endNumber = strpos($uri, '?');
+
+        if ($startNumber !== false && $startsWithV2 !== false) {
+            if (strpos($uri, 'subscription') !== false || strpos($uri, 'ucs') !== false) {
+                $endNumber = strlen($uri);
+                if (strpos($uri, '?') !== false) {
+                    $endNumber = strpos($uri, '?');
+                }
+            }
+            $endNumber = (int) $endNumber - $startNumber;
+            $uriPath = substr($uri, $startNumber, $endNumber);
+        }
+
+        if ($body !== '' && $body !== '[]') {
+            $uriPath .= $body;
+        }
+
+        return $uriPath;
     }
 }

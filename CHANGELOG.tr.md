@@ -22,6 +22,9 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - PHP 8.2 Coverage işinden Codecov coverage yüklemesi ve README coverage rozeti.
 - `readme/en/` ve `readme/tr/` altında iki dilli İngilizce ve Türkçe dokümantasyon.
 - GitHub Private Vulnerability Reporting kullanan `SECURITY.md` ve `SECURITY.tr.md` güvenlik açığı bildirim politikası.
+- iyzico BKM başlatma ve sorgulama metotları: `initializeBkm()` ve `retrieveBkm()`.
+- iyzico blacklist metotları: `addBlacklistedCard()`, `retrieveBlacklistedCard()` ve `removeBlacklistedCard()`.
+- iyzico loyalty sorgusu: `inquireLoyalty()`.
 
 ### Değiştirildi
 
@@ -31,6 +34,10 @@ Tarihler, Git annotated tag tarihleridir (`YYYY-MM-DD`). GitHub Release kaydı �
 - PayFlex XML işleme boş gövde ile `DOCTYPE`/`ENTITY` reddeder ve belgeleri `LIBXML_NONET` ile yükler.
 - Tutar kontrolleri ek pozitif olmayan satış ve capture değerlerini reddeder.
 - `composer.json` dosyasına `phpstan/phpstan` geliştirme bağımlılığı ve `analyse` betiği eklendi. Paket `version` değeri `0.6.2` olarak kalır.
+- iyzico Link durum güncellemesi artık `PATCH`, Link silme artık `DELETE /v2/iyzilink/products/{token}` kullanır.
+- iyzico PayPos agent çağrıları `PaynetMobile: 2` kullanır. Satış, sorgulama ve teknik iptal `Session-Key` kullanır. Test modu `https://pts-api.paynet.com.tr` adresine gider.
+- iyzico checkout retrieve ve 3D callback doğrulaması artık sağlayıcı imzasını zorunlu tutar.
+- iyzico `reversal()` artık standart `POST /payment/cancel` çağırır. PayPos teknik iptali `payPos('init_reversal_transaction')` üzerinde kalır.
 
 ### Düzeltildi
 

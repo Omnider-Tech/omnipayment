@@ -172,6 +172,12 @@ Independent and family gateways are split so the tables stay readable. VakıfBan
 | Webhook signature verification (`verifyWebhook`) | Yes | — | — | — | — | — | — | — |
 | Webhook acknowledgement (`webhookAcknowledgement`) | — | Yes | — | — | — | Yes | — | — |
 | Pay with iyzico form (`createPayWithIyzicoForm`) | Yes | — | — | — | — | — | — | — |
+| Initialize BKM (`initializeBkm`) | Yes | — | — | — | — | — | — | — |
+| Retrieve BKM (`retrieveBkm`) | Yes | — | — | — | — | — | — | — |
+| Add blacklisted card (`addBlacklistedCard`) | Yes | — | — | — | — | — | — | — |
+| Retrieve blacklisted card (`retrieveBlacklistedCard`) | Yes | — | — | — | — | — | — | — |
+| Remove blacklisted card (`removeBlacklistedCard`) | Yes | — | — | — | — | — | — | — |
+| Loyalty inquiry (`inquireLoyalty`) | Yes | — | — | — | — | — | — | — |
 | 3D pre-auth form (`createThreeDPreAuthForm`) | Yes | — | — | — | — | — | — | — |
 | Create sub-merchant (`createSubMerchant`) | Yes | — | — | — | — | — | — | — |
 | Update sub-merchant (`updateSubMerchant`) | Yes | — | — | — | — | — | — | — |

@@ -21,7 +21,7 @@ final class CallbackResponse
     {
         $signature = IyzicoJson::stringOrNull($raw['signature'] ?? null);
         if ($signature === null) {
-            return;
+            throw new VerificationException('iyzico checkout form signature is missing.', $raw);
         }
 
         $expected = $hash->responseSignature([

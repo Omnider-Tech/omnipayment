@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   php example/iyzico.php
  *
  * Canlı istek yalnızca kimlik bilgileri ve IYZICO_RUN_EXAMPLES=1 varken gider.
- * Desteklenmeyen metotlar (updateCard, verifyCard, puan, tarım, kampanya) bu dosyada yoktur.
+ * Desteklenmeyen metotlar (updateCard, verifyCard, queryPoints, payWithPoints, tarım, kampanya) bu dosyada yoktur.
  */
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -36,7 +36,6 @@ use OmniPayment\Models\Request\RecurringQueryRequest;
 use OmniPayment\Models\Request\RecurringRequest;
 use OmniPayment\Models\Request\RecurringUpdateRequest;
 use OmniPayment\Models\Request\RefundRequest;
-use OmniPayment\Models\Request\ReversalRequest;
 use OmniPayment\Models\Request\SettlementDetailRequest;
 use OmniPayment\Models\Request\SettlementRequest;
 use OmniPayment\Models\Request\ThreeDFormRequest;
@@ -266,6 +265,15 @@ echo $cancel->status->value . PHP_EOL;
 //     errorUrl: $errorUrl,
 // ));
 
+// BKM initialize / retrieve
+// $bkm = $client->initializeBkm(new PaymentFormRequest(
+//     amount: $amount,
+//     order: new Order('SIP-10055'),
+//     successUrl: $successUrl,
+//     errorUrl: $errorUrl,
+// ));
+// $bkmResult = $client->retrieveBkm((string) ($bkm['token'] ?? ''), 'SIP-10055');
+
 // Müşteri oluşturma / güncelleme
 // $customer = $client->createCustomer(new CreateCustomerRequest(
 //     customerNumber: '11111111111',
@@ -375,7 +383,15 @@ echo $cancel->status->value . PHP_EOL;
 // $retrievedLink = $client->retrieveLink('LINK1');
 // $deletedLink = $client->deleteLink('LINK1');
 
-// PayPos / SoftPOS teknik iptal. paypos_secret_key gerekir.
+// Blacklist ve loyalty
+// $client->addBlacklistedCard('card-user-1', 'card-token-1');
+// $client->retrieveBlacklistedCard('5528790000000008');
+// $client->removeBlacklistedCard('card-user-1', 'card-token-1');
+// $loyalty = $client->inquireLoyalty($card, 'TRY');
+
+// reversal() standart iyzico /payment/cancel kullanır. PayPos teknik iptali payPos() ile gider.
+// PayPos / SoftPOS. get_auth_key ve logout paypos_secret_key ister.
+// Satış, sorgulama ve teknik iptal Session-Key olarak session_key ister.
 // $payPosAuth = $client->payPos('get_auth_key', [
 //     'agent_id' => '1001',
 //     'user_id' => 'osmano',
@@ -384,16 +400,20 @@ echo $cancel->status->value . PHP_EOL;
 //     'amount' => 1.0,
 //     'reference_no' => 'SIP-10054',
 //     'callback_url' => $successUrl,
+//     'session_key' => 'PAYPOS_SESSION_KEY_PLACEHOLDER',
 // ]);
 // $payPosCheck = $client->payPos('check_transaction', [
 //     'payment_session_id' => 'BD0CECBFBF99508C',
+//     'session_key' => 'PAYPOS_SESSION_KEY_PLACEHOLDER',
 // ]);
-// $reversal = $client->reversal(new ReversalRequest(
-//     referenceTransactionId: 'xk_EAAAAD4DZMptlD2iZeG4h4qGr5oQmnfSkt9AJ7NEokv8hRIu',
-//     orderId: 'SIP-10054',
-// ));
+// $payPosReversal = $client->payPos('init_reversal_transaction', [
+//     'xact_id' => 'xk_example',
+//     'reference_no' => 'SIP-10054',
+//     'callback_url' => $successUrl,
+//     'session_key' => 'PAYPOS_SESSION_KEY_PLACEHOLDER',
+// ]);
 // $payPosLogout = $client->payPos('logout', [
-//     'session_key' => 'mbl_pcs_Na4utnxS3khk7FMQ0fguTYoL5ULFghs2',
+//     'session_key' => 'PAYPOS_SESSION_KEY_PLACEHOLDER',
 // ]);
 // $webhook = $client->verifyWebhook($payload, [
 //     'X-IYZ-SIGNATURE-V3' => $_SERVER['HTTP_X_IYZ_SIGNATURE_V3'] ?? '',

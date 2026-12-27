@@ -73,6 +73,7 @@ use OmniPayment\Gateways\Yapikredi\YapikrediGateway;
 use OmniPayment\Gateways\ZiraatKatilimPayfor\ZiraatKatilimPayforGateway;
 use OmniPayment\Gateways\ZiraatNestpay\ZiraatNestpayGateway;
 use OmniPayment\Gateways\ZiraatPayflex\ZiraatPayflexGateway;
+use OmniPayment\Models\Card;
 use OmniPayment\Models\Request\AgricultureCardRequest;
 use OmniPayment\Models\Request\AgricultureFlexRefundRequest;
 use OmniPayment\Models\Request\AgricultureFlexSaleRequest;
@@ -961,6 +962,54 @@ final class PaymentClient
     public function createPayWithIyzicoForm(PaymentFormRequest $request): PaymentFormResponse
     {
         return $this->iyzicoServices()->createPayWithIyzicoForm($request);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function initializeBkm(PaymentFormRequest $request): array
+    {
+        return $this->iyzicoServices()->initializeBkm($request);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveBkm(string $token, ?string $conversationId = null): array
+    {
+        return $this->iyzicoServices()->retrieveBkm($token, $conversationId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function addBlacklistedCard(string $cardUserKey, string $cardToken, ?string $conversationId = null): array
+    {
+        return $this->iyzicoServices()->addBlacklistedCard($cardUserKey, $cardToken, $conversationId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveBlacklistedCard(string $cardNumber, ?string $conversationId = null): array
+    {
+        return $this->iyzicoServices()->retrieveBlacklistedCard($cardNumber, $conversationId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function removeBlacklistedCard(string $cardUserKey, string $cardToken, ?string $conversationId = null): array
+    {
+        return $this->iyzicoServices()->removeBlacklistedCard($cardUserKey, $cardToken, $conversationId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function inquireLoyalty(Card $card, string $currency = 'TRY', ?string $conversationId = null): array
+    {
+        return $this->iyzicoServices()->inquireLoyalty($card, $currency, $conversationId);
     }
 
     public function createThreeDPreAuthForm(ThreeDFormRequest $request): ThreeDFormResponse

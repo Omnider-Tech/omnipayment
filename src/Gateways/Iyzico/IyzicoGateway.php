@@ -30,6 +30,7 @@ use OmniPayment\Exceptions\PaymentException;
 use OmniPayment\Exceptions\QueryException;
 use OmniPayment\Exceptions\RecurringException;
 use OmniPayment\Exceptions\RefundException;
+use OmniPayment\Exceptions\ReversalException;
 use OmniPayment\Exceptions\SettlementException;
 use OmniPayment\Exceptions\VerificationException;
 use OmniPayment\Gateways\Iyzico\Requests\ApiRequest as IyzicoApiRequest;
@@ -394,18 +395,19 @@ final class IyzicoGateway implements
         $mdStatus = IyzicoJson::stringOrNull($payload['mdStatus'] ?? $payload['md_status'] ?? null);
         $status = IyzicoJson::stringOrNull($payload['status'] ?? null);
         $signature = IyzicoJson::stringOrNull($payload['signature'] ?? null);
+        if ($signature === null) {
+            throw new VerificationException('iyzico 3D callback signature is missing.', $payload);
+        }
 
-        if ($signature !== null) {
-            $expected = $this->hash->responseSignature([
-                $conversationData,
-                $conversationId ?? '',
-                $mdStatus ?? '',
-                $paymentId ?? '',
-                $status ?? '',
-            ], $this->secretKey);
-            if (!$this->hash->verify($expected, $signature)) {
-                throw new VerificationException('iyzico 3D callback signature is invalid.', $payload);
-            }
+        $expected = $this->hash->responseSignature([
+            $conversationData,
+            $conversationId ?? '',
+            $mdStatus ?? '',
+            $paymentId ?? '',
+            $status ?? '',
+        ], $this->secretKey);
+        if (!$this->hash->verify($expected, $signature)) {
+            throw new VerificationException('iyzico 3D callback signature is invalid.', $payload);
         }
 
         $approved = $mdStatus === '1' && strtolower((string) $status) !== 'failure';
@@ -998,23 +1000,125 @@ final class IyzicoGateway implements
 
     public function reversal(ReversalRequest $request): ReversalResponse
     {
-        $raw = $this->payPos('init_reversal_transaction', [
-            'xact_id' => $request->referenceTransactionId,
-            'reference_no' => $request->orderId ?? '',
-            'callback_url' => '',
-        ]);
+        $paymentId = $this->paymentId($request->referenceTransactionId !== '' ? $request->referenceTransactionId : (string) $request->transactionId, ReversalException::class);
+        $raw = $this->post(self::PATH_CANCEL, IyzicoApiRequest::cancel(
+            $this->locale,
+            $paymentId,
+            $paymentId,
+            $request->clientIp ?? $this->clientIp,
+        ), ReversalException::class);
+
+        $mapped = IyzicoApiResponse::cancel($raw, $paymentId);
+        if (!$mapped->success) {
+            throw new ReversalException($mapped->resultDetail ?: 'iyzico reversal failed.', $raw);
+        }
 
         return new ReversalResponse(
-            success: true,
-            status: TransactionStatus::Cancelled,
-            transactionId: $request->referenceTransactionId,
-            orderId: $request->orderId,
-            authCode: null,
-            rrn: null,
-            resultCode: 'success',
-            resultDetail: 'success',
-            raw: $raw,
+            success: $mapped->success,
+            status: $mapped->status,
+            transactionId: $mapped->transactionId,
+            orderId: $request->orderId ?? $mapped->orderId,
+            authCode: $mapped->authCode,
+            rrn: $mapped->rrn,
+            resultCode: $mapped->resultCode,
+            resultDetail: $mapped->resultDetail,
+            raw: $mapped->raw,
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function initializeBkm(PaymentFormRequest $request): array
+    {
+        $payload = IyzicoPaymentFormRequest::payload(
+            $request,
+            $this->config,
+            $this->locale,
+            $this->clientIp,
+            (int) ($this->config['installment'] ?? 1),
+            'auth',
+        );
+        unset($payload['cardUserKey']);
+
+        return $this->post('/payment/bkm/initialize', $payload, PaymentException::class);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveBkm(string $token, ?string $conversationId = null): array
+    {
+        $token = trim($token);
+        if ($token === '') {
+            throw new QueryException('iyzico BKM token is required.');
+        }
+
+        return $this->post('/payment/bkm/auth/detail', [
+            'locale' => $this->locale,
+            'conversationId' => $conversationId !== null && $conversationId !== '' ? $conversationId : $token,
+            'token' => $token,
+        ], QueryException::class);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function addBlacklistedCard(string $cardUserKey, string $cardToken, ?string $conversationId = null): array
+    {
+        return $this->post('/cardstorage/blacklist/card', $this->blacklistCardPayload($cardUserKey, $cardToken, $conversationId), PaymentException::class);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function retrieveBlacklistedCard(string $cardNumber, ?string $conversationId = null): array
+    {
+        $cardNumber = preg_replace('/\D+/', '', $cardNumber) ?? '';
+        if ($cardNumber === '') {
+            throw new QueryException('iyzico blacklist retrieve requires cardNumber.');
+        }
+
+        $payload = [
+            'cardNumber' => $cardNumber,
+        ];
+        if ($conversationId !== null && $conversationId !== '') {
+            $payload['conversationId'] = $conversationId;
+        }
+
+        return $this->post('/cardstorage/blacklist/card/retrieve', $this->withLocale($payload), QueryException::class);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function removeBlacklistedCard(string $cardUserKey, string $cardToken, ?string $conversationId = null): array
+    {
+        return $this->post('/cardstorage/blacklist/card/inactive', $this->blacklistCardPayload($cardUserKey, $cardToken, $conversationId), PaymentException::class);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function inquireLoyalty(Card $card, string $currency = 'TRY', ?string $conversationId = null): array
+    {
+        $paymentCard = $this->paymentCard($card);
+        unset($paymentCard['registerCard']);
+        $cardNumber = trim((string) ($paymentCard['cardNumber'] ?? ''));
+        $cardToken = trim((string) ($paymentCard['cardToken'] ?? ''));
+        if ($cardNumber === '' && $cardToken === '') {
+            throw new QueryException('iyzico loyalty inquiry requires a card number or stored card token.');
+        }
+
+        $payload = [
+            'currency' => IyzicoPaymentFormRequest::requireCurrency($currency)->value,
+            'paymentCard' => $paymentCard,
+        ];
+        if ($conversationId !== null && $conversationId !== '') {
+            $payload['conversationId'] = $conversationId;
+        }
+
+        return $this->post('/payment/loyalty/inquire', $this->withLocale($payload), QueryException::class);
     }
 
     /**
@@ -1131,8 +1235,8 @@ final class IyzicoGateway implements
     public function updateLinkStatus(string $token, string $status): array
     {
         return $this->client->call(
-            'POST',
-            '/v2/iyzilink/products/' . rawurlencode($token) . '/status/' . rawurlencode($status),
+            'PATCH',
+            '/v2/iyzilink/products/' . rawurlencode($token) . '/status/' . rawurlencode($status) . '?locale=' . $this->locale,
             null,
             PaymentException::class,
         );
@@ -1155,7 +1259,12 @@ final class IyzicoGateway implements
 
     public function deleteLink(string $token): array
     {
-        return $this->client->call('POST', '/v2/iyzilink/products/' . rawurlencode($token) . '/delete', null, PaymentException::class);
+        return $this->client->call(
+            'DELETE',
+            '/v2/iyzilink/products/' . rawurlencode($token) . '?locale=' . $this->locale,
+            null,
+            PaymentException::class,
+        );
     }
 
     public function reportingScroll(?string $transactionDate = null, ?string $conversationId = null): array
@@ -1222,11 +1331,6 @@ final class IyzicoGateway implements
 
     public function payPos(string $operation, array $payload): array
     {
-        $secret = trim((string) ($this->config['paypos_secret_key'] ?? $this->config['payposSecretKey'] ?? ''));
-        if ($secret === '') {
-            throw new PaymentException('iyzico PayPos requires config paypos_secret_key.');
-        }
-
         $paths = [
             'get_auth_key' => '/v1/agent/get_auth_key',
             'init_sale_transaction' => '/v1/softpos/init_sale_transaction',
@@ -1238,10 +1342,32 @@ final class IyzicoGateway implements
             throw new PaymentException("iyzico PayPos operation [{$operation}] is not supported.");
         }
 
-        $base = rtrim((string) ($this->config['paypos_base_url'] ?? 'https://api.paynet.com.tr'), '/');
-        $mobile = $operation === 'get_auth_key' ? '2' : '1';
+        $agent = $operation === 'get_auth_key' || $operation === 'logout';
+        $secret = trim((string) ($this->config['paypos_secret_key'] ?? $this->config['payposSecretKey'] ?? ''));
+        if ($agent && $secret === '') {
+            throw new PaymentException('iyzico PayPos requires config paypos_secret_key.');
+        }
 
-        return $this->client->payPos($base . $paths[$operation], $payload, $secret, PaymentException::class, $mobile);
+        $sessionKey = null;
+        if (!$agent) {
+            $sessionKey = trim((string) ($payload['session_key'] ?? $payload['sessionKey'] ?? ''));
+            if ($sessionKey === '') {
+                throw new PaymentException('iyzico PayPos softpos operations require session_key.');
+            }
+            unset($payload['session_key'], $payload['sessionKey']);
+        }
+
+        $defaultBase = $this->testMode ? 'https://pts-api.paynet.com.tr' : 'https://api.paynet.com.tr';
+        $base = rtrim((string) ($this->config['paypos_base_url'] ?? $defaultBase), '/');
+
+        return $this->client->payPos(
+            $base . $paths[$operation],
+            $payload,
+            $secret,
+            PaymentException::class,
+            '2',
+            $sessionKey,
+        );
     }
 
     /**
@@ -1586,6 +1712,28 @@ final class IyzicoGateway implements
     private function withLocale(array $payload): array
     {
         return ['locale' => $this->locale, 'conversationId' => (string) ($payload['conversationId'] ?? 'iyzico')] + $payload;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function blacklistCardPayload(string $cardUserKey, string $cardToken, ?string $conversationId): array
+    {
+        $cardUserKey = trim($cardUserKey);
+        $cardToken = trim($cardToken);
+        if ($cardUserKey === '' || $cardToken === '') {
+            throw new PaymentException('iyzico blacklist requires cardUserKey and cardToken.');
+        }
+
+        $payload = [
+            'cardUserKey' => $cardUserKey,
+            'cardToken' => $cardToken,
+        ];
+        if ($conversationId !== null && $conversationId !== '') {
+            $payload['conversationId'] = $conversationId;
+        }
+
+        return $this->withLocale($payload);
     }
 
     private function hostedForm(

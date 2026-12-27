@@ -79,18 +79,29 @@ final class IyzicoClient
      * @param class-string<GatewayException> $exception
      * @return array<string, mixed>
      */
-    public function payPos(string $url, array $payload, string $secret, string $exception, string $mobile = '1'): array
-    {
+    public function payPos(
+        string $url,
+        array $payload,
+        string $secret,
+        string $exception,
+        string $mobile = '1',
+        ?string $sessionKey = null,
+    ): array {
         $this->assertHttps($url);
         $body = IyzicoJson::encode($payload);
+        $headers = [
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+        ];
+        if ($sessionKey !== null && $sessionKey !== '') {
+            $headers['Session-Key'] = $sessionKey;
+        } else {
+            $headers['Authorization'] = 'Basic ' . $secret;
+            $headers['PaynetMobile'] = $mobile;
+        }
 
         try {
-            $rawBody = $this->http->request('POST', $url, $body, [
-                'Authorization' => 'Basic ' . $secret,
-                'PaynetMobile' => $mobile,
-                'Content-Type' => 'application/json',
-                'Accept' => 'application/json',
-            ]);
+            $rawBody = $this->http->request('POST', $url, $body, $headers);
         } catch (GatewayException $e) {
             throw new $exception($e->getMessage() ?: 'iyzico PayPos request failed.', $e->context(), previous: $e);
         }

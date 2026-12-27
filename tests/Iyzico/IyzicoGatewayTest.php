@@ -272,6 +272,25 @@ final class IyzicoGatewayTest extends TestCase
         );
     }
 
+    public function testVerifyPaymentFormRejectsMissingSignature(): void
+    {
+        $payload = $this->retrieveResponse();
+        unset($payload['signature']);
+
+        $gateway = new IyzicoGateway($this->config(), [
+            'guzzle' => $this->guzzle([
+                $this->json($payload),
+            ]),
+        ]);
+
+        $this->expectException(VerificationException::class);
+        $gateway->verifyPaymentForm(new PaymentFormVerifyRequest(
+            payload: ['token' => 'token-1'],
+            orderId: 'SIP-10045',
+            amount: 14990,
+        ));
+    }
+
     public function testVerifyPaymentFormRejectsInvalidSignature(): void
     {
         $payload = $this->retrieveResponse();
