@@ -378,6 +378,18 @@ gitleaks git --config .gitleaks.toml --redact=100 --no-banner --log-opts="--all"
 
 If `vendor/` is present, exclude that untracked tree from the directory scan only.
 
+Packagist automatic updates for `omnipayment/php` use the official GitHub repository webhook documented at `https://packagist.org/about`. The Packagist GitHub App is the preferred Packagist setup; this repository currently uses the official manual webhook fallback.
+
+Keep this webhook configuration:
+
+- Payload URL: `https://packagist.org/api/github?username=omnidertech`
+- Content type: `application/json`
+- SSL verification enabled
+- Events: `push` only
+- Secret: the existing Packagist API token for maintainer `omnidertech`
+
+Do not create a new Packagist API token, GitHub secret, or GitHub Actions workflow for Packagist updates. Do not print the webhook secret, Packagist API token, or delivery payloads. After a push to `Omnider-Tech/omnipayment`, confirm that the latest webhook delivery returned HTTP `202` and that `https://packagist.org/packages/omnipayment/php` still says the package is auto-updated. Confirm that Packagist `dev-main` matches the GitHub `main` commit. The latest stable Packagist version changes only after an approved `vX.Y.Z` tag. Do not trigger a manual Packagist Update unless automatic update fails and the user approves that recovery step.
+
 ## 10. Documentation Standards
 
 English is the default documentation language. Turkish documents must stay technically equivalent.
@@ -452,7 +464,7 @@ Release a new package version only after explicit user approval. Use this proces
 4. Create the release commit with a Conventional Commit message.
 5. Create an annotated Git tag named `vX.Y.Z` on that commit.
 6. Create the GitHub Release for the same tag, using the changelog notes.
-7. Verify Packagist automatic update. Confirm that `https://packagist.org/packages/omnipayment/php` shows the new stable version and that `dev-main` matches the released default-branch commit. Do not publish a version by editing a `composer.json` `version` field.
+7. Verify Packagist automatic update through the repository webhook. Confirm that the push delivery returned HTTP `202`, that `https://packagist.org/packages/omnipayment/php` still says the package is auto-updated, that the new stable version is listed, and that `dev-main` matches the released default-branch commit. Do not publish a version by editing a `composer.json` `version` field. Do not trigger a manual Packagist Update as part of the normal release path.
 
 Do not create a release or tag without user approval.
 
