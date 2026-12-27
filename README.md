@@ -1,5 +1,7 @@
 # omnipayment/php
 
+[![CI](https://github.com/Omnider-Tech/omnipayment/actions/workflows/ci.yml/badge.svg)](https://github.com/Omnider-Tech/omnipayment/actions/workflows/ci.yml)
+
 **omnipayment**, PHP uygulamalarının yerli ve yabancı kart ödemelerini tek bir istemci üzerinden alması için yazılmış public bir SDK’dır.
 
 Uygulama kodu bankaya özel XML, hash veya uç adresleriyle uğraşmaz. `PaymentClient` üzerinden satış, 3D Secure, iptal, iade, sorgu ve bankanın desteklediği ek işlemler çağrılır. Her banka aynı sözleşme ile eklenir; yeni bir banka geldiğinde uygulama tarafındaki çağrı yüzeyi değişmez.
