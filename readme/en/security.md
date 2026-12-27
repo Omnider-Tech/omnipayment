@@ -4,7 +4,7 @@ English | [Türkçe](../tr/security.md)
 
 This document describes security behavior that exists in the current SDK source. It does not claim PCI DSS certification or full PCI DSS compliance.
 
-A repository `SECURITY.md` vulnerability-reporting policy is not published yet. Do not treat this page as that policy.
+Report suspected vulnerabilities privately through the repository [security policy](../../SECURITY.md). Do not open a public Issue or Pull Request for a security report. This page describes current SDK behavior; it is not the disclosure policy.
 
 ## SDK responsibilities
 

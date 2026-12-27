@@ -283,6 +283,7 @@ Webhook imza doğrulama (`verifyWebhook`) ile webhook acknowledgement (`webhookA
 | --- | --- | --- |
 | Uyumluluk matrisi | [readme/en/compatibility.md](readme/en/compatibility.md) | [readme/tr/compatibility.md](readme/tr/compatibility.md) |
 | Para birimleri | [readme/en/currencies.md](readme/en/currencies.md) | [readme/tr/currencies.md](readme/tr/currencies.md) |
+| Güvenlik politikası | [SECURITY.md](SECURITY.md) | [SECURITY.tr.md](SECURITY.tr.md) |
 | Güvenlik | [readme/en/security.md](readme/en/security.md) | [readme/tr/security.md](readme/tr/security.md) |
 | Test | [readme/en/testing.md](readme/en/testing.md) | [readme/tr/testing.md](readme/tr/testing.md) |
 | Sağlayıcı kılavuzları | [readme/en/](readme/en/) | [readme/tr/](readme/tr/) |
@@ -297,9 +298,11 @@ Her sağlayıcı dokümanı kendi örnek dosyasına bağlanır.
 
 ## Güvenlik
 
-Bkz. [güvenlik dokümanı](readme/tr/security.md).
+Desteklenen sürümler ve özel güvenlik açığı bildirimi için [güvenlik politikası](SECURITY.tr.md) belgesine bakın. Uygulanan SDK kontrolleri ve mevcut sınırlamalar için [güvenlik dokümanı](readme/tr/security.md) belgesine bakın.
 
 SDK, exception ve HTTP hata bağlamındaki hassas değerleri sanitize eder, uygulandığı yerde sağlayıcı hash veya imzasını doğrular ve TLS sertifika doğrulamasını varsayılan olarak açar. PCI kapsamı, secret saklama, callback replay koruması ve idempotency entegre eden uygulamanın sorumluluğundadır.
+
+Şüphelenilen güvenlik açıklarını [GitHub Private Vulnerability Reporting](https://github.com/Omnider-Tech/omnipayment/security/advisories/new) üzerinden özel olarak bildirin. Güvenlik bildirimi için herkese açık Issue veya Pull Request açmayın.
 
 Bu proje PCI DSS sertifikasyonu iddiasında bulunmaz.
 
@@ -321,7 +324,7 @@ GitHub Actions; Composer validate, Composer audit, PHPUnit ve PHPStan level 8 ko
 
 Issue ve pull request’ler [GitHub](https://github.com/Omnider-Tech/omnipayment) üzerinden kabul edilir. Değişiklikleri mock testlerle koruyun. Canlı üye iş yeri secret’ı, PAN veya CVV eklemeyin.
 
-Bu depoda henüz ayrı bir `CONTRIBUTING.md` ve `SECURITY.md` yoktur.
+Şüphelenilen güvenlik açıklarını [güvenlik politikası](SECURITY.tr.md) üzerinden bildirin. Bu depoda henüz ayrı bir `CONTRIBUTING.md` yoktur.
 
 ## Lisans
 

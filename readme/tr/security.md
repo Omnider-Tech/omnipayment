@@ -4,7 +4,7 @@
 
 Bu doküman, mevcut SDK kaynak kodunda bulunan güvenlik davranışını anlatır. PCI DSS sertifikasyonu veya tam PCI DSS uyumluluğu iddiasında bulunmaz.
 
-Depoda henüz bir `SECURITY.md` güvenlik açığı bildirim politikası yayınlanmamıştır. Bu sayfayı o politika olarak kullanmayın.
+Şüphelenilen güvenlik açıklarını depo [güvenlik politikası](../../SECURITY.tr.md) üzerinden özel olarak bildirin. Güvenlik bildirimi için herkese açık Issue veya Pull Request açmayın. Bu sayfa mevcut SDK davranışını anlatır; bildirim politikası değildir.
 
 ## SDK sorumlulukları
 

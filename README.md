@@ -283,6 +283,7 @@ Webhook signature verification (`verifyWebhook`) and webhook acknowledgement (`w
 | --- | --- | --- |
 | Compatibility matrix | [readme/en/compatibility.md](readme/en/compatibility.md) | [readme/tr/compatibility.md](readme/tr/compatibility.md) |
 | Currencies | [readme/en/currencies.md](readme/en/currencies.md) | [readme/tr/currencies.md](readme/tr/currencies.md) |
+| Security policy | [SECURITY.md](SECURITY.md) | [SECURITY.tr.md](SECURITY.tr.md) |
 | Security | [readme/en/security.md](readme/en/security.md) | [readme/tr/security.md](readme/tr/security.md) |
 | Testing | [readme/en/testing.md](readme/en/testing.md) | [readme/tr/testing.md](readme/tr/testing.md) |
 | Provider guides | [readme/en/](readme/en/) | [readme/tr/](readme/tr/) |
@@ -297,9 +298,11 @@ Each provider document links to its example file.
 
 ## Security
 
-See [security documentation](readme/en/security.md).
+See the [security policy](SECURITY.md) for supported versions and private vulnerability reporting. See [security documentation](readme/en/security.md) for implemented SDK controls and current limitations.
 
 The SDK sanitizes sensitive values in exception and HTTP error context, verifies provider hashes or signatures where implemented, and enables TLS certificate verification by default. The integrating application remains responsible for PCI scope, secret storage, callback replay protection, and idempotency.
+
+Report suspected vulnerabilities privately through [GitHub Private Vulnerability Reporting](https://github.com/Omnider-Tech/omnipayment/security/advisories/new). Do not open a public Issue or Pull Request for a security report.
 
 This project does not claim PCI DSS certification.
 
@@ -321,7 +324,7 @@ GitHub Actions runs Composer validate, Composer audit, PHPUnit, and PHPStan leve
 
 Issues and pull requests are accepted on [GitHub](https://github.com/Omnider-Tech/omnipayment). Keep changes covered by mock tests. Do not add live merchant secrets, PAN, or CVV to the repository.
 
-A dedicated `CONTRIBUTING.md` and `SECURITY.md` are not part of this repository yet.
+Report suspected vulnerabilities through the [security policy](SECURITY.md). A dedicated `CONTRIBUTING.md` is not part of this repository yet.
 
 ## License
 

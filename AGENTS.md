@@ -46,6 +46,8 @@ Related repository paths:
 - `example/` — usage scripts; live HTTP only when credentials and `*_RUN_EXAMPLES=1` are set
 - `README.md` — English default README
 - `README.tr.md` — Turkish README
+- `SECURITY.md` — English default vulnerability disclosure policy
+- `SECURITY.tr.md` — Turkish vulnerability disclosure policy
 - `readme/en/` — English provider and technical documentation
 - `readme/tr/` — Turkish provider and technical documentation
 - `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
@@ -210,6 +212,8 @@ Webhook behavior today:
 
 Do not document missing controls as complete. Do not claim PCI DSS compliance or certification.
 
+Report suspected vulnerabilities privately through GitHub Private Vulnerability Reporting at `https://github.com/Omnider-Tech/omnipayment/security/advisories/new`. Do not open a public Issue or Pull Request for a security report. Keep `SECURITY.md` and `SECURITY.tr.md` technically equivalent. Point implementation detail to `readme/en/security.md` and `readme/tr/security.md`. Codecov is coverage reporting; do not describe it as a security scanner.
+
 Known residual risks that must not be papered over:
 
 - 3D form `fields` and HTML must contain PAN/CVV when the provider requires the merchant to POST them
@@ -327,6 +331,8 @@ Gitleaks and OpenSSF Scorecard are not configured in this repository. Do not doc
 
 English is the default documentation language. Turkish documents must stay technically equivalent.
 
+`SECURITY.md` is the default vulnerability disclosure policy. `SECURITY.tr.md` must stay technically equivalent. Keep reporting instructions, supported versions, and documented limitations aligned with the current GitHub, Packagist, and source state.
+
 When adding a gateway:
 
 - Create `readme/en/<provider>.md` and `readme/tr/<provider>.md` together. A new provider is incomplete if either language file is missing.
@@ -344,6 +350,7 @@ When changing public behavior, update the same bilingual set:
 - supported operations and configuration parameters
 - test notes
 - known limitations
+- `SECURITY.md` and `SECURITY.tr.md` when the disclosure policy, supported versions, or documented security limitations change
 
 Do not update only one language, only one README, or only one compatibility matrix.
 
