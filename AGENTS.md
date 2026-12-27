@@ -310,7 +310,7 @@ Dependabot version updates are configured in `.github/dependabot.yml`:
 
 Dependabot version-update configuration takes effect after `.github/dependabot.yml` is on the default branch. `composer.lock` is currently gitignored, so Composer lockfile updates may be incomplete until the lock file is tracked.
 
-Codecov configuration is present locally in `codecov.yml` and the CI Coverage job, but the Codecov connection is not verified yet. Do not document Codecov as active infrastructure, and do not add a Codecov badge, until a successful upload is confirmed.
+Codecov is active for `Omnider-Tech/omnipayment`. The Coverage job uploads Clover XML with OIDC, and `README.md` plus `README.tr.md` show the dynamic coverage badge.
 
 Coverage rules:
 
@@ -318,8 +318,8 @@ Coverage rules:
 - PHPUnit coverage includes `src/` and excludes `tests/`, `vendor/`, and `example/`.
 - Project and patch Codecov statuses are informational. Do not fail CI on a coverage threshold until a real baseline is recorded.
 - Public-repository uploads to `main` need Codecov authentication unless the organization disables token authentication for public repositories.
-- Preferred GitHub Actions authentication is OIDC (`use_oidc: true` and `id-token: write`). A repository secret `CODECOV_TOKEN` is the token fallback. Do not commit tokens or secrets.
-- Install the Codecov GitHub App on `Omnider-Tech/omnipayment` before treating uploads as connected.
+- GitHub Actions authentication uses OIDC (`use_oidc: true` and `id-token: write`). A repository secret `CODECOV_TOKEN` remains the token fallback. Do not commit tokens or secrets.
+- The Codecov GitHub App is installed on `Omnider-Tech` with access to `omnipayment`.
 
 Gitleaks and OpenSSF Scorecard are not configured in this repository. Do not document them as existing infrastructure.
 

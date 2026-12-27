@@ -3,6 +3,7 @@
 # OmniPayment
 
 [![CI](https://github.com/Omnider-Tech/omnipayment/actions/workflows/ci.yml/badge.svg)](https://github.com/Omnider-Tech/omnipayment/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/Omnider-Tech/omnipayment/branch/main/graph/badge.svg)](https://app.codecov.io/gh/Omnider-Tech/omnipayment)
 [![Latest Stable Version](https://img.shields.io/packagist/v/omnipayment/php.svg)](https://packagist.org/packages/omnipayment/php)
 [![Packagist Downloads](https://img.shields.io/packagist/dt/omnipayment/php.svg)](https://packagist.org/packages/omnipayment/php)
 [![PHP Version](https://img.shields.io/packagist/php-v/omnipayment/php.svg)](https://packagist.org/packages/omnipayment/php)
