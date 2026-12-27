@@ -286,6 +286,7 @@ Webhook imza doğrulama (`verifyWebhook`) ile webhook acknowledgement (`webhookA
 | Güvenlik politikası | [SECURITY.md](SECURITY.md) | [SECURITY.tr.md](SECURITY.tr.md) |
 | Güvenlik | [readme/en/security.md](readme/en/security.md) | [readme/tr/security.md](readme/tr/security.md) |
 | Test | [readme/en/testing.md](readme/en/testing.md) | [readme/tr/testing.md](readme/tr/testing.md) |
+| Değişiklik günlüğü | [CHANGELOG.md](CHANGELOG.md) | [CHANGELOG.tr.md](CHANGELOG.tr.md) |
 | Sağlayıcı kılavuzları | [readme/en/](readme/en/) | [readme/tr/](readme/tr/) |
 
 `readme/*.md` altındaki önceki sağlayıcı adresleri, iki dilli dokümanlara yönlendirme olarak durur.

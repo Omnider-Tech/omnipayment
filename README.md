@@ -286,6 +286,7 @@ Webhook signature verification (`verifyWebhook`) and webhook acknowledgement (`w
 | Security policy | [SECURITY.md](SECURITY.md) | [SECURITY.tr.md](SECURITY.tr.md) |
 | Security | [readme/en/security.md](readme/en/security.md) | [readme/tr/security.md](readme/tr/security.md) |
 | Testing | [readme/en/testing.md](readme/en/testing.md) | [readme/tr/testing.md](readme/tr/testing.md) |
+| Changelog | [CHANGELOG.md](CHANGELOG.md) | [CHANGELOG.tr.md](CHANGELOG.tr.md) |
 | Provider guides | [readme/en/](readme/en/) | [readme/tr/](readme/tr/) |
 
 Previous provider URLs under `readme/*.md` remain as redirects to the bilingual documents.

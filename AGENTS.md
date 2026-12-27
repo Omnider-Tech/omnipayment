@@ -48,6 +48,8 @@ Related repository paths:
 - `README.tr.md` — Turkish README
 - `SECURITY.md` — English default vulnerability disclosure policy
 - `SECURITY.tr.md` — Turkish vulnerability disclosure policy
+- `CHANGELOG.md` — English default changelog
+- `CHANGELOG.tr.md` — Turkish changelog
 - `readme/en/` — English provider and technical documentation
 - `readme/tr/` — Turkish provider and technical documentation
 - `readme/<provider>.md` — redirect stubs that point to the bilingual provider documents
@@ -351,10 +353,21 @@ When changing public behavior, update the same bilingual set:
 - test notes
 - known limitations
 - `SECURITY.md` and `SECURITY.tr.md` when the disclosure policy, supported versions, or documented security limitations change
+- `CHANGELOG.md` and `CHANGELOG.tr.md` for every notable feature and bug fix
 
 Do not update only one language, only one README, or only one compatibility matrix.
 
-There is currently no `CHANGELOG` file. Add or update one only when the user asks for release documentation.
+Changelog rules:
+
+- Update both `CHANGELOG.md` and `CHANGELOG.tr.md` for every notable feature and bug fix.
+- Put unpublished changes in the Unreleased section.
+- When a version is released, move the Unreleased content into that version section.
+- Do not change the package version without user approval.
+- Follow Semantic Versioning.
+- Document breaking changes explicitly.
+- Do not fill the changelog with noisy commit messages.
+
+Keep a Changelog categories in English are Added, Changed, Deprecated, Removed, Fixed, and Security. Turkish headings are Eklendi, Değiştirildi, Kullanımdan kaldırılacak, Kaldırıldı, Düzeltildi, and Güvenlik.
 
 Include official provider documentation links only when the URL is verified. Do not present MockHandler success as sandbox or production verification.
 
@@ -380,6 +393,7 @@ A feature is Sandbox Verified or Production Verified only after a real provider 
 - Use Conventional Commits.
 - Follow Semantic Versioning.
 - Report backward-incompatible changes explicitly.
+- Keep `CHANGELOG.md` and `CHANGELOG.tr.md` aligned with the Unreleased and released sections described above.
 
 ## 12. Definition of Done
 
